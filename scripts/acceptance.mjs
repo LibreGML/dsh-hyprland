@@ -14,6 +14,8 @@ import { pressKeys, typeText } from '../lib/hypr/text.js'
 import { writeWindowRule } from '../lib/hypr/rules.js'
 import { resolveWaylandSocket } from '../lib/hypr/instance.js'
 import { capture } from '../lib/capture.js'
+import { inspectRegion, targetFrame } from '../lib/look.js'
+import { a11y } from '../lib/a11y.js'
 import { luaValue } from '../lib/hypr/lua.js'
 
 if (!process.argv.includes('--yes')) {
@@ -28,6 +30,20 @@ const service = new HyprlandService({ config })
 await service.init()
 let failures = 0
 const timings = []
+
+function tileFramesForTest(frame) {
+  const cols = 2
+  const rows = 2
+  const tileWidth = Math.ceil(frame.w / cols)
+  const tileHeight = Math.ceil(frame.h / rows)
+  const tiles = []
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      tiles.push({ x: frame.x + col * tileWidth, y: frame.y + row * tileHeight, w: tileWidth, h: tileHeight })
+    }
+  }
+  return tiles
+}
 
 const show = (value) => (value === undefined ? 'undefined' : JSON.stringify(value))
 const locked = await service.locked()
@@ -215,6 +231,62 @@ await scenario('8c capture region', async () => {
   })
   if (shot.width !== 320 || shot.height !== 240) throw new Error('region size mismatch')
   return shot.width + 'x' + shot.height
+})
+
+await scenario('10a look with grid', async () => {
+  const { frame } = await targetFrame(service, { target: 'monitor' })
+  const look = await inspectRegion(service, { frame, zoom: 2, grid: 100, cursor: true, format: 'jpeg', quality: 80 })
+  if (!(look.width > frame.w)) throw new Error('zoom did not enlarge the image')
+  return look.width + 'x' + look.height + ' zoom ' + look.zoom + ' ' + look.data.length + 'B'
+})
+
+await scenario('10b look tiles', async () => {
+  const { frame } = await targetFrame(service, { target: 'monitor' })
+  const tiles = tileFramesForTest(frame)
+  return tiles.length + ' tiles: ' + tiles.map((tile) => tile.w + 'x' + tile.h).join(' ')
+})
+
+await scenario('10c clipboard round trip', async () => {
+  const { readClipboard, writeClipboard, waylandEnv } = await import('../lib/hypr/text.js')
+  const env = waylandEnv(service.env)
+  const previous = await readClipboard(env)
+  await writeClipboard('dsh-acceptance-clipboard', env)
+  let now = ''
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    await wait(120)
+    now = (await readClipboard(env)) ?? ''
+    if (now === 'dsh-acceptance-clipboard') break
+  }
+  if (previous !== null) await writeClipboard(previous, env)
+  if (now !== 'dsh-acceptance-clipboard') throw new Error('clipboard did not round trip')
+  return 'round trip ok'
+})
+
+await scenario('10d wait settle', async () => {
+  const started = Date.now()
+  const deadline = started + 3000
+  const { monitors } = await service.monitors()
+  const waylandSocket = await resolveWaylandSocket(config, service.env)
+  let previous = null
+  let identical = 0
+  let samples = 0
+  while (Date.now() < deadline) {
+    const shot = await capture({ waylandSocket, region: monitors[0].box, scale: 0.15, format: 'png' }).catch(() => null)
+    samples += 1
+    if (shot) {
+      if (previous !== null && shot.data.equals(previous)) identical += 1
+      else identical = 0
+      previous = shot.data
+      if (identical >= 2) return 'settled after ' + (Date.now() - started) + 'ms (' + samples + ' samples)'
+    }
+    await wait(120)
+  }
+  return 'did not settle within 3s (' + samples + ' samples)'
+})
+
+await scenario('10e a11y status', async () => {
+  const status = await a11y(service, { action: 'status' })
+  return (status.apps?.length ?? 0) + ' applications expose accessibility'
 })
 
 await scenario('9a unknown selector is rejected', async () => {

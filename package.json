@@ -1,7 +1,7 @@
 {
   "name": "dsh-hyprland",
   "version": "0.1.0",
-  "description": "DeepSeek Harness plugin: native, smooth control of a Hyprland desktop — windows, workspaces, layouts, monitors, input, screenshots, events, runtime config and a Lua escape hatch.",
+  "description": "DeepSeek Harness computer-use plugin for Hyprland: look at the desktop with a labelled grid, read accessibility trees, click, drag, type, arrange windows and workspaces, capture and wait — all through Hyprland own IPC and Wayland protocols.",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -28,7 +28,10 @@
     "hyprland",
     "wayland",
     "desktop",
-    "automation"
+    "automation",
+    "computer-use",
+    "a11y",
+    "ocr-free"
   ],
   "dsh": {
     "bundle": {

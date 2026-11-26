@@ -66,6 +66,44 @@ appear automatically.
 | \`hypr_lua\` | Run a Lua function body in Hyprland's own state. |
 | \`hypr_help\` | Embedded reference: dispatchers, rules, events, selectors, layout messages, coordinates. |
 
+## Computer use
+
+The plugin is a computer-use surface: it can **see** what an application shows and
+**operate** it on the same coordinates.
+
+```
+look            hypr_look     image + labelled logical grid + crosshair
+identify        hypr_a11y     roles, labels, text, absolute rects, centers
+act             hypr_input    click / drag / scroll / keys / text
+verify          hypr_a11y · hypr_events · hypr_wait · hypr_look
+```
+
+- `hypr_look` magnifies with a point filter (no invented detail) and draws grid
+  lines every N logical pixels with their coordinate labels. The long edge is
+  capped so the harness never downscales the image.
+- `hypr_a11y` joins AT-SPI window-relative rectangles with the Hyprland window
+  origin, so an element's `center` can be clicked directly.
+- `hypr_wait action:"settle"` resolves when the pixels stop changing, which is
+  what a rendering app or an animation needs; no polling required.
+- `hypr_clipboard` moves text in and out, including a paste that restores the
+  previous clipboard.
+
+### Enabling accessibility
+
+GTK and Qt applications only publish their tree when accessibility is enabled
+inside that process. `hypr_exec` takes `env`, so launch with it:
+
+```json
+{"action": "run", "command": "nautilus", "env": {"GTK_MODULES": "gail:atk-bridge"}}
+```
+
+```json
+{"action": "run", "command": "some-qt-app", "env": {"QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"}}
+```
+
+Firefox needs `accessibility.force_disabled=0` in its own prefs; terminals and
+games usually expose nothing, so use `hypr_look` for those.
+
 ## Coordinates
 
 Everything is a **logical layout pixel**: window \`at\`/\`size\`, the cursor, the
@@ -105,6 +143,10 @@ capture:
   maxBytes: 8388608
   attach: auto          # auto | always | never
   keepFiles: 50
+a11y:
+  enabled: true
+  python: python3
+  timeoutMs: 8000
 viewer:
   enabled: true
   fps: 5
@@ -220,6 +262,7 @@ Measured on Hyprland 0.57.2 (Lua configuration, eDP-1 1920x1080 at scale 1.25):
 | `scripts/smoke.mjs` | 13 read-only checks pass |
 | `scripts/acceptance.mjs --yes` | 23 live scenarios pass (window, workspace, layout, config, rules, events, Lua, capture, error mapping, safety) |
 | `scripts/nested-e2e.sh` | click focuses a window, typed text reaches the app verbatim, drag/scroll/window move applied |
+| `scripts/nested-computer-use.sh` | a GTK dialog is read through AT-SPI and its OK button is clicked by accessible name; the process exits, proving the click landed |
 | JSON read | about 0.2 ms per request (50 requests in 9.3 ms) |
 | Lua dispatch | about 1–4 ms round trip |
 | Monitor capture | JPEG 1536x864 in 50–110 ms, about 100 KB |

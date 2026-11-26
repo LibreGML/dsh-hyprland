@@ -48,6 +48,26 @@ dsh plugin --profile web add /path/to/dsh-hyprland
 | \`hypr_lua\` | 在 Hyprland 自己的 Lua 状态里执行函数体。 |
 | \`hypr_help\` | 内置参考：dispatcher/规则/事件/选择器/布局消息/坐标模型。 |
 
+## Computer use（像人一样用电脑）
+
+插件同时具备"看"和"操作"：`hypr_look` 看清画面，`hypr_a11y` 拿到元素级坐标，
+`hypr_input` 执行点击/拖拽/滚轮/按键/输入，再用 `hypr_a11y`/`hypr_events`/`hypr_wait` 验证。
+
+### 开启无障碍
+
+GTK/Qt 应用只有在进程内开启无障碍时才会暴露树结构。`hypr_exec` 支持 `env`：
+
+```json
+{"action": "run", "command": "nautilus", "env": {"GTK_MODULES": "gail:atk-bridge"}}
+```
+
+```json
+{"action": "run", "command": "some-qt-app", "env": {"QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"}}
+```
+
+Firefox 需要自己的 `accessibility.force_disabled=0`；终端和游戏通常不暴露，改用
+`hypr_look` 看像素。
+
 ## 坐标
 
 一切坐标都是**逻辑布局像素**：窗口 \`at/size\`、光标、截图 frame、\`hypr_input\` 共用同一空间。
@@ -72,6 +92,7 @@ timeouts: { socket: 2000, lua: 3000, capture: 6000 }
 events: { buffer: 500, reconnectMinMs: 250, reconnectMaxMs: 5000 }
 input: { enabled: true }
 capture: { format: jpeg, quality: 80, scale: 1, dir: "", maxBytes: 8388608, attach: auto, keepFiles: 50 }
+a11y: { enabled: true, python: python3, timeoutMs: 8000 }
 viewer: { enabled: true, fps: 5, scale: 0.5, quality: 60 }
 safety: { allowExit: false, allowKill: false }
 dryRun: false
@@ -148,6 +169,7 @@ focus dispatcher 也不会改变焦点。`hypr_state` 会报告 `locked: true`�
 | `scripts/smoke.mjs` | 13 项只读检查通过 |
 | `scripts/acceptance.mjs --yes` | 23 个真实场景通过（窗口/工作区/布局/配置/规则/事件/Lua/截图/错误映射/安全） |
 | `scripts/nested-e2e.sh` | 点击聚焦窗口、输入文本原样到达应用、拖拽/滚轮/窗口移动生效 |
+| `scripts/nested-computer-use.sh` | 通过 AT-SPI 读到 GTK 对话框并用无障碍名称点击 OK，进程退出，证明点击真实生效 |
 | JSON 读 | 单次约 0.2ms（50 次共 9.3ms） |
 | Lua 写 | 往返约 1–4ms |
 | 显示器截图 | JPEG 1536x864 约 50–110ms、约 100KB |
