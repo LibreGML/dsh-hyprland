@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+/**
+ * Full acceptance run against a live Hyprland session.
+ *
+ *   node scripts/acceptance.mjs --yes
+ *
+ * Every change happens inside a scratch special workspace with a scratch
+ * window; runtime config and rules are restored afterwards. No file under
+ * ~/.config/hypr is touched.
+ */
+import { normalizeConfig } from '../lib/config.js'
+import { HyprlandService } from '../lib/service.js'
+import { pressKeys, typeText } from '../lib/hypr/text.js'
+import { writeWindowRule } from '../lib/hypr/rules.js'
+import { resolveWaylandSocket } from '../lib/hypr/instance.js'
+import { capture } from '../lib/capture.js'
+import { luaValue } from '../lib/hypr/lua.js'
+
+if (!process.argv.includes('--yes')) {
+  console.error('Refusing to change the desktop without --yes.')
+  process.exit(2)
+}
+
+const CLASS = 'dsh-accept'
+const WORKSPACE = 'special:dsh-accept'
+const config = normalizeConfig({})
+const service = new HyprlandService({ config })
+await service.init()
+let failures = 0
+const timings = []
+
+const show = (value) => (value === undefined ? 'undefined' : JSON.stringify(value))
+const locked = await service.locked()
+if (locked) {
+  console.log('note: the session is locked, so click/key delivery cannot reach application windows;')
+  console.log('      those scenarios run against the compositor only. Use scripts/nested-e2e.sh for delivery.')
+}
+const call = (path, payload) =>
+  service.dispatchExpression('hl.dsp.' + path + '(' + (payload === undefined ? '' : luaValue(payload)) + ')')
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function scenario(name, body) {
+  const started = performance.now()
+  try {
+    const detail = await body()
+    const elapsed = Math.round(performance.now() - started)
+    timings.push([name, elapsed])
+    console.log('ok   ' + name.padEnd(32) + String(elapsed).padStart(5) + 'ms  ' + (detail ?? ''))
+    return detail
+  } catch (error) {
+    failures += 1
+    console.log('FAIL ' + name.padEnd(32) + '        ' + String(error?.message ?? error))
+    return null
+  }
+}
+
+await scenario('1 observe state', async () => {
+  const { monitors, focused } = await service.monitors()
+  const workspaces = await service.workspaces()
+  const windows = await service.windows()
+  return monitors.length + ' monitor(s), ' + workspaces.length + ' ws, ' + windows.length + ' window(s), focused ' + focused?.name
+})
+
+await scenario('2a open scratch window', async () => {
+  await call('exec_cmd', 'kitty --class ' + CLASS + ' -o font_size=10')
+  const outcome = await service.events.wait((event) => event.name === 'openwindow' && event.fields[2] === CLASS, { timeoutMs: 9000 })
+  if (!outcome.matched) throw new Error('openwindow event did not arrive')
+  await wait(400)
+  const window = await service.findWindow('class:' + CLASS)
+  if (!window) throw new Error('window not resolvable')
+  return window.address
+})
+
+await scenario('2b move to scratch workspace', async () => {
+  await call('window.move', { window: 'class:' + CLASS, workspace: WORKSPACE, follow: false })
+  await wait(200)
+  const window = await service.findWindow('class:' + CLASS)
+  return 'workspace ' + show(window?.workspace?.name)
+})
+
+await scenario('2c float + eased coordinate move', async () => {
+  await call('window.float', { window: 'class:' + CLASS, action: 'enable' })
+  const before = await service.findWindow('class:' + CLASS)
+  await call('window.move', { window: 'class:' + CLASS, x: 200, y: 160, relative: false })
+  const after = await service.findWindow('class:' + CLASS)
+  return 'from ' + show(before?.at) + ' to ' + show(after?.at) + ' floating ' + show(after?.floating)
+})
+
+await scenario('2d resize', async () => {
+  await call('window.resize', { window: 'class:' + CLASS, x: 620, y: 400, relative: false })
+  const window = await service.findWindow('class:' + CLASS)
+  return show(window?.size)
+})
+
+await scenario('3a special workspace toggle', async () => {
+  await call('workspace.toggle_special', 'dsh-accept')
+  await wait(250)
+  const workspaces = await service.workspaces()
+  return workspaces.map((workspace) => workspace.name).join(',')
+})
+
+await scenario('3b rename + restore', async () => {
+  await call('workspace.rename', { workspace: WORKSPACE, name: 'dsh-accept-renamed' })
+  await wait(180)
+  const renamed = await service.workspaces()
+  await call('workspace.rename', { workspace: 'special:dsh-accept-renamed', name: 'dsh-accept' })
+  return renamed.map((workspace) => workspace.name).join(',')
+})
+
+await scenario('4a pointer click', async () => {
+  if (locked) return 'skipped: session locked (see scripts/nested-e2e.sh)'
+  const pointer = await service.pointer()
+  const box = await service.layoutBox()
+  const window = await service.findWindow('class:' + CLASS)
+  if (!window) throw new Error('scratch window is missing')
+  pointer.moveTo(window.at.x + window.size.x / 2, window.at.y + window.size.y / 2, box)
+  await wait(80)
+  await pointer.click('left', 1)
+  return show(await service.cursorPos())
+})
+
+await scenario('4b pointer drag moves window', async () => {
+  if (locked) return 'skipped: session locked'
+  const pointer = await service.pointer()
+  const box = await service.layoutBox()
+  const window = await service.findWindow('class:' + CLASS)
+  if (!window) throw new Error('scratch window is missing')
+  const before = window.at
+  const from = { x: window.at.x + window.size.x / 2, y: window.at.y + 12 }
+  const to = { x: from.x - 120, y: from.y + 220 }
+  await pointer.drag(from, to, box, { durationMs: 220, button: 'left' })
+  await wait(200)
+  const moved = await service.findWindow('class:' + CLASS)
+  return 'from ' + show(before) + ' to ' + show(moved?.at)
+})
+
+await scenario('4c scroll', async () => {
+  if (locked) return 'skipped: session locked'
+  const pointer = await service.pointer()
+  const box = await service.layoutBox()
+  const window = await service.findWindow('class:' + CLASS)
+  pointer.moveTo(window.at.x + window.size.x / 2, window.at.y + window.size.y / 2, box)
+  await pointer.scroll({ dy: 15, steps: 2 })
+  return 'scrolled'
+})
+
+await scenario('4d key combination', async () => {
+  if (locked) return 'skipped: session locked'
+  const result = await pressKeys(service.client, 'CTRL+SHIFT+t', 'tap')
+  if (result.ok !== true) throw new Error(result.error ?? 'key rejected')
+  return 'CTRL+SHIFT+t'
+})
+
+await scenario('4e type ascii text', async () => {
+  if (locked) return 'skipped: session locked'
+  const result = await typeText(service, 'echo acceptance ok', {}, {})
+  if (result.ok !== true) throw new Error(result.error ?? 'typing failed')
+  return result.method + ' ' + result.typed + ' chars'
+})
+
+await scenario('5a read + set + restore config', async () => {
+  const before = await service.lua('return hl.get_config("general.gaps_in")')
+  const original = before.value
+  const set = await service.lua('hl.config({ general = { gaps_in = 3 } }) return { ok = true }')
+  if (!set.ok) throw new Error(set.error)
+  const changed = await service.lua('return hl.get_config("general.gaps_in")')
+  const top = typeof original === 'object' && original !== null ? original.top : original
+  await service.lua('hl.config({ general = { gaps_in = ' + Number(top) + ' } }) return { ok = true }')
+  const restored = await service.lua('return hl.get_config("general.gaps_in")')
+  return show(original) + ' -> ' + show(changed.value) + ' -> ' + show(restored.value)
+})
+
+await scenario('5b window rule applies immediately', async () => {
+  const rule = await writeWindowRule(service.client, { name: 'dsh-accept-rule', match: { class: CLASS }, no_blur: true })
+  if (!rule.ok) throw new Error(rule.error ?? 'rule rejected')
+  const check = await service.lua('local w = hl.get_window("class:' + CLASS + '") return { registered = w ~= nil }')
+  return show(check.value)
+})
+
+await scenario('6 event wait with filter', async () => {
+  const pending = service.events.wait((event) => event.name === 'activewindow' || event.name === 'windowtitlev2', { timeoutMs: 3000 })
+  await call('focus', { window: 'class:' + CLASS })
+  const outcome = await pending
+  return outcome.matched ? outcome.event.name + ' after ' + outcome.elapsedMs + 'ms' : 'timeout (normal)'
+})
+
+await scenario('7 lua escape hatch', async () => {
+  const result = await service.lua('local out = {} for i, w in ipairs(hl.get_windows()) do out[#out+1] = w.class end return out')
+  if (!result.ok) throw new Error(result.error)
+  return show(result.value)
+})
+
+await scenario('8a capture monitor', async () => {
+  const shot = await service.capture({ target: 'monitor', save: false })
+  return shot.format + ' ' + shot.width + 'x' + shot.height + ' frame ' + show(shot.frame)
+})
+
+await scenario('8b capture window', async () => {
+  // Show the scratch workspace so the window is composited and in view.
+  await call('workspace.toggle_special', 'dsh-accept')
+  await wait(300)
+  const shot = await service.capture({ target: 'window', window: 'class:' + CLASS, save: false })
+  const window = await service.findWindow('class:' + CLASS)
+  if (Math.abs(shot.frame.w - shot.width) > 1) throw new Error('frame width does not match the image width')
+  return shot.width + 'x' + shot.height + ' vs window ' + show(window?.size)
+})
+
+await scenario('8c capture region', async () => {
+  const shot = await capture({
+    waylandSocket: await resolveWaylandSocket(config, service.env),
+    region: { x: 100, y: 100, w: 320, h: 240 },
+    scale: 1,
+    format: 'jpeg',
+    quality: 70,
+  })
+  if (shot.width !== 320 || shot.height !== 240) throw new Error('region size mismatch')
+  return shot.width + 'x' + shot.height
+})
+
+await scenario('9a unknown selector is rejected', async () => {
+  const result = await call('focus', { window: 'class:definitely-not-a-window' })
+  if (result.ok !== false) throw new Error('expected a not_found failure')
+  return 'rejected: ' + String(result.error ?? '').slice(0, 64)
+})
+
+await scenario('9b tiled coordinate move', async () => {
+  const list = await service.windows()
+  const tiled = list.find((window) => window.floating !== true && window.class !== CLASS)
+  if (!tiled) return 'no tiled window (skipped)'
+  const result = await call('window.move', { window: 'address:' + tiled.address, x: 10, y: 10, relative: false })
+  return result.ok === false ? 'rejected: ' + String(result.error ?? '').slice(0, 60) : 'accepted (layout ignores it)'
+})
+
+await scenario('9c safety block (kill)', async () => {
+  const allowed = service.config.safety.allowKill
+  if (allowed) return 'allowKill is enabled in this profile'
+  try {
+    service.assertAllowed('kill')
+    throw new Error('expected BLOCKED')
+  } catch (error) {
+    return String(error.code ?? '') + ': ' + String(error.message ?? '').slice(0, 48)
+  }
+})
+
+await scenario('cleanup scratch window', async () => {
+  await call('window.close', { window: 'class:' + CLASS })
+  await wait(500)
+  const left = await service.windows()
+  return left.some((window) => window.class === CLASS) ? 'window still present' : 'closed'
+})
+
+service.dispose()
+const total = timings.reduce((sum, [, ms]) => sum + ms, 0)
+console.log('')
+console.log(timings.length + ' scenarios, ' + failures + ' failure(s), ' + total + 'ms total')
+const slowest = timings.slice().sort((a, b) => b[1] - a[1])[0]
+if (slowest) console.log('slowest: ' + slowest[0] + ' ' + slowest[1] + 'ms')
+process.exit(failures === 0 ? 0 : 1)

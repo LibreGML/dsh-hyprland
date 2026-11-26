@@ -1,0 +1,42 @@
+{
+  "name": "dsh-hyprland",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness plugin: native, smooth control of a Hyprland desktop — windows, workspaces, layouts, monitors, input, screenshots, events, runtime config and a Lua escape hatch.",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0",
+    "node": ">=22"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "hyprland",
+    "wayland",
+    "desktop",
+    "automation"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}

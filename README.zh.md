@@ -1,0 +1,169 @@
+# dsh-hyprland
+
+让 DeepSeek Harness 里的模型**原生、丝滑地完全操控 Hyprland 桌面**。
+
+不需要给 Hyprland 写任何插件、不需要编译、不 spawn \`hyprctl\`：插件直接走 Hyprland
+自己的 IPC socket 与标准 Wayland 虚拟指针协议。
+
+## 能力
+
+- **快**：一次 JSON 读约 0.2ms，一次 Lua 写约 2ms。
+- **真输入**：点击/拖拽/滚轮走 \`zwlr_virtual_pointer_manager_v1\`，经过 Hyprland
+  正常的命中测试、焦点与交付管线，和真鼠标一致。
+- **丝滑**：浮动窗口移动/缩放默认 60Hz 缓动，最终精确落点。
+- **看得见**：截图 1:1 逻辑像素，直接作为图片块交给支持图片的模型；可选实时查看页面。
+- **安全**：不修改 \`~/.config/hypr\`、不重启会话、支持 dryRun、默认拒绝退出 Hyprland
+  与 SIGKILL 窗口。
+- **零依赖**：不 import 任何 harness 包，任何 profile 都能加载。
+
+## 要求
+
+- Hyprland **0.57+**（Lua 配置提供者）。
+- \`grim\`（截图）、\`wl-copy\`/\`wl-paste\`（非 ASCII 输入）。
+- Wayland 会话；插件自动发现 \`WAYLAND_DISPLAY\` 与实例签名。
+
+## 安装
+
+\`\`\`sh
+dsh plugin --profile web add /path/to/dsh-hyprland
+\`\`\`
+
+重启 \`dsh web\`（或让 profile 插件管理器热应用）后，新会话即可看到 12 个 \`hypr_*\`
+工具与 \`hyprland-control\` 技能。
+
+## 工具
+
+| 工具 | 作用 |
+| --- | --- |
+| \`hypr_state\` | 读版本/显示器/工作区/窗口/层/设备/绑定/子映射/光标/配置错误/插件/布局/输入可用性，\`raw\` 可达任意读命令。 |
+| \`hypr_window\` | 聚焦/关闭/杀/浮动/全屏/置顶/伪平铺/居中/移动（缓动）/缩放/交换/轮换/标签/分组/层级/动态属性/信号。 |
+| \`hypr_workspace\` | 切换/新建/重命名/移动/移窗/交换显示器工作区/特殊工作区/改编号。 |
+| \`hypr_layout\` | 查看布局、按工作区或全局设置布局、发送布局消息（\`colresize\`/\`splitratio\`/\`orientation*\`/\`cyclenext\`…）。 |
+| \`hypr_monitor\` | 聚焦/DPMS/配置（分辨率/位置/缩放/旋转/镜像/禁用/保留区/VRR）/假输出。 |
+| \`hypr_input\` | 移动/点击/双击/右键/中键/拖拽/滚轮（虚拟指针）+ 组合键 + 文本输入。 |
+| \`hypr_capture\` | 截显示器/窗口/区域/整布局，返回精确的像素↔逻辑坐标映射。 |
+| \`hypr_events\` | 最近事件与事件等待（带字段过滤，无轮询）。 |
+| \`hypr_config\` | 读写运行时配置、检索 400+ 选项、注册窗口/工作区/层/显示器规则、管理绑定、reload、读错误。 |
+| \`hypr_exec\` | 启动应用（可带窗口规则）、等待窗口、发通知。 |
+| \`hypr_lua\` | 在 Hyprland 自己的 Lua 状态里执行函数体。 |
+| \`hypr_help\` | 内置参考：dispatcher/规则/事件/选择器/布局消息/坐标模型。 |
+
+## 坐标
+
+一切坐标都是**逻辑布局像素**：窗口 \`at/size\`、光标、截图 frame、\`hypr_input\` 共用同一空间。
+
+\`\`\`
+显示器逻辑盒 = { x, y, width / scale, height / scale }
+图像像素 (px, py)  ->  逻辑坐标 (frame.x + px, frame.y + py)   # scale = 1
+\`\`\`
+
+\`hypr_capture\` 默认 scale 1，所以映射就是相加；\`hypr_input\` 也支持窗口/显示器的
+比例坐标（\`fx\`/\`fy\`）。
+
+## 配置
+
+全部可选：
+
+\`\`\`yaml
+instance: ""
+runtimeDir: ""
+waylandDisplay: ""
+timeouts: { socket: 2000, lua: 3000, capture: 6000 }
+events: { buffer: 500, reconnectMinMs: 250, reconnectMaxMs: 5000 }
+input: { enabled: true }
+capture: { format: jpeg, quality: 80, scale: 1, dir: "", maxBytes: 8388608, attach: auto, keepFiles: 50 }
+viewer: { enabled: true, fps: 5, scale: 0.5, quality: 60 }
+safety: { allowExit: false, allowKill: false }
+dryRun: false
+\`\`\`
+
+在 profile 的 \`cordis.patch.yml\` 里覆盖：
+
+\`\`\`yaml
+- id: hyprland
+  name: dsh-hyprland
+  config:
+    capture: { quality: 70 }
+\`\`\`
+
+## 安全与权限
+
+- 不写 \`~/.config/hypr\`，运行时改动 reload 后消失。
+- \`allowExit\`/\`allowKill\` 默认 false（退出 Hyprland 会同时结束本会话）。
+- \`dryRun: true\` 下所有变更工具只返回计划。
+- \`hypr_lua\`/\`hypr_exec\` 是全权兜底工具。
+- 合成指针会移动共享光标，真人使用桌面时请勿自动化。
+- 若开启 \`ecosystem.enforce_permissions\`，需给 grim 授权：
+  \`hl.permission({ binary = "/usr/bin/grim", type = "screencopy", mode = "allow" })\`。
+
+## 实时查看器
+
+\`http://127.0.0.1:3080/dsh-hyprland/viewer\`：只读镜像，loopback-only，经 grim 按
+配置帧率推流。
+
+## 架构
+
+\`\`\`
+工具 -> service -> S1 socket（JSON 读、Lua 写）-> Hyprland
+                -> S2 socket（事件）
+                -> Wayland 虚拟指针（鼠标输入）
+                -> grim / wl-copy（截图、剪贴板）
+\`\`\`
+
+- \`lib/hypr/client.js\` 每请求一条连接、用完立即关闭（Hyprland 同步处理连接，
+  空闲连接会阻塞 5 秒）。
+- \`lib/hypr/lua.js\` 每个 chunk 内嵌 JSON 编码器，并用 \`__DSH_\` 标记结果。
+- \`lib/wayland/\` 是最小 Wayland wire 客户端（虚拟指针不需要传 fd）。
+
+## 排错
+
+- \`HYPRLAND_NOT_FOUND\`：Hyprland 没运行或看不到 socket；运行 \`node scripts/smoke.mjs\`。
+- \`INPUT_UNAVAILABLE\`：compositor 未提供虚拟指针协议，或 \`input.enabled=false\`；
+  键盘/窗口/布局/配置/截图仍可用。
+- \`CAPTURE_FAILED\`：安装 grim 或授予 screencopy 权限。
+- \`NOT_SUPPORTED\`：动作不适用（例如对平铺窗口做坐标移动，先 float 或改用 hypr_layout）。
+
+## 锁屏状态
+
+锁屏时锁屏客户端独占 seat：插件仍能移动光标并注入事件（到达合成器），但应用窗口收不到，
+focus dispatcher 也不会改变焦点。`hypr_state` 会报告 `locked: true`，每个 `hypr_input`
+结果都会带上 `locked: true` 与说明。自动化点击/输入前请先解锁。
+
+需要验证真实投递时，用嵌套检查（会自己启动未锁定的合成器）：`scripts/nested-e2e.sh`。
+
+## 限制
+
+- 仅 Hyprland 0.57+（Lua 配置）。
+- 不支持触摸板手势注入。
+- 不支持虚拟键盘协议（需要 fd 传递）；文本用按键 + 剪贴板。
+- 混合缩放的多显示器下 native 截图按单显示器映射，统一坐标请用 \`scale: 1\`。
+
+## 验证
+
+在 Hyprland 0.57.2（Lua 配置，eDP-1 1920x1080 @ scale 1.25）上实测：
+
+| 检查 | 结果 |
+| --- | --- |
+| `node --test test/` | 29 个单元测试通过（假 S1/S2/Wayland socket） |
+| `scripts/smoke.mjs` | 13 项只读检查通过 |
+| `scripts/acceptance.mjs --yes` | 23 个真实场景通过（窗口/工作区/布局/配置/规则/事件/Lua/截图/错误映射/安全） |
+| `scripts/nested-e2e.sh` | 点击聚焦窗口、输入文本原样到达应用、拖拽/滚轮/窗口移动生效 |
+| JSON 读 | 单次约 0.2ms（50 次共 9.3ms） |
+| Lua 写 | 往返约 1–4ms |
+| 显示器截图 | JPEG 1536x864 约 50–110ms、约 100KB |
+| 窗口截图 | 620x400 约 31ms，frame 与窗口矩形完全一致 |
+
+会话锁屏时，真实会话的验收会跳过点击/键盘投递并明确说明；未锁屏的路径由嵌套脚本覆盖。
+
+## 开发
+
+\`\`\`sh
+node --test test/                        # 单元测试（无需 Hyprland）
+node scripts/smoke.mjs                   # 只读联调
+node scripts/smoke-mutating.mjs --yes     # 可选变更联调
+scripts/nested-test.sh                   # 嵌套 Hyprland 输入验证
+\`\`\`
+
+## 许可
+
+MIT

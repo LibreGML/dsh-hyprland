@@ -1,0 +1,16 @@
+# dsh-hyprland bundle patch: mounts the plugin into a profile layer stack.
+# The profile's own cordis.patch.yml and any --patch overlays still apply after
+# this layer; rows here can be overridden by id in later layers.
+#
+# Configuration lives on this row. Every value is optional; defaults are
+# declared by the plugin's Config schema (lib/config.js). Example:
+#
+#   config:
+#     instance: ""              # Hyprland instance signature override
+#     dryRun: false
+#     safety:
+#       allowExit: false
+#       allowKill: false
+- insert:
+    - id: hyprland
+      name: 'dsh-hyprland'

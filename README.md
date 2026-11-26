@@ -1,0 +1,242 @@
+# dsh-hyprland
+
+Native, smooth control of a [Hyprland](https://hypr.land) desktop from a
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) agent.
+
+The model can look at the desktop, arrange windows, switch and move workspaces,
+drive columns and split layouts, click and type into applications, take
+screenshots, wait for events, change runtime configuration and rules, and drop
+into raw Hyprland Lua for anything the typed tools do not cover.
+
+No Hyprland-side plugin, no compiled code, no \`hyprctl\` child processes: the
+plugin talks to the compositor over its own IPC sockets and its standard
+Wayland virtual-pointer protocol.
+
+## Highlights
+
+- **Fast.** One JSON read or one Lua dispatch per request: about 0.2 ms for a
+  read and about 2 ms for a mutation on a local compositor.
+- **Real input.** Clicks, drags and scrolls go through
+  \`zwlr_virtual_pointer_manager_v1\`, so they enter Hyprland's normal input
+  pipeline: hit testing, focus, window dragging and client delivery all apply.
+- **Smooth.** Floating window moves and resizes are eased at 60 Hz by default
+  and always finish at the exact target.
+- **Visible.** Captures run at 1:1 logical pixels and are returned to
+  image-capable models as image blocks, so the agent can *see* what it did.
+  An optional live viewer page streams the desktop at a few frames per second.
+- **Safe.** No writes to your Hyprland configuration, no reload of your session,
+  dry-run mode, and refusal to quit Hyprland or SIGKILL windows unless enabled.
+- **Honest.** `hypr_state` reports whether the session is locked; input results
+  then say plainly that injected events reach the lock surface, not apps.
+- **Dependency-free.** The package has no runtime dependencies and imports no
+  harness packages; it loads in any profile that can run Hyprland.
+
+## Requirements
+
+- Hyprland **0.57 or newer** with the Lua configuration provider (the only
+  provider in 0.57).
+- \`grim\` for screenshots, \`wl-copy\`/\`wl-paste\` for typing non-ASCII text.
+- A Wayland session (the plugin discovers \`WAYLAND_DISPLAY\` and the Hyprland
+  instance signature automatically).
+
+## Install
+
+\`\`\`sh
+dsh plugin --profile web add /path/to/dsh-hyprland
+\`\`\`
+
+Restart \`dsh web\` (or let the profile plugin manager hot-apply the bundle) and
+open a session. The twelve \`hypr_*\` tools and the \`hyprland-control\` skill
+appear automatically.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| \`hypr_state\` | Read version, monitors, workspaces, windows, layers, devices, binds, submap, cursor, config errors, plugins, layouts, input availability; \`raw\` reaches any other read command. |
+| \`hypr_window\` | Focus, close, kill, float, fullscreen, pin, pseudo-tile, center, move (eased), resize, swap, cycle, tag, groups, z-order, dynamic properties, signals. |
+| \`hypr_workspace\` | Switch, create, rename, move, move a window, swap monitor workspaces, toggle special workspaces, renumber. |
+| \`hypr_layout\` | Inspect layouts, assign a layout per workspace or globally, send layout messages (\`colresize\`, \`splitratio\`, \`orientation*\`, \`cyclenext\`, ...). |
+| \`hypr_monitor\` | Focus, DPMS, configure (mode/position/scale/transform/mirror/disabled/reserved/vrr), create or remove fake outputs. |
+| \`hypr_input\` | Move, click, double-click, right/middle-click, drag, scroll (virtual pointer) and key combinations, plus text typing. |
+| \`hypr_capture\` | Screenshot a monitor, window, region or the whole layout, with an exact pixel-to-layout mapping. |
+| \`hypr_events\` | Recent events and event waits with field filters (no polling). |
+| \`hypr_config\` | Read/write runtime options, search all 400+ options, register window/workspace/layer/monitor rules, manage binds, reload, list errors. |
+| \`hypr_exec\` | Launch an application (through the compositor or directly), wait for its window, push a notification. |
+| \`hypr_lua\` | Run a Lua function body in Hyprland's own state. |
+| \`hypr_help\` | Embedded reference: dispatchers, rules, events, selectors, layout messages, coordinates. |
+
+## Coordinates
+
+Everything is a **logical layout pixel**: window \`at\`/\`size\`, the cursor, the
+capture frame and \`hypr_input\` coordinates share one space.
+
+\`\`\`
+monitor logical box = { x, y, width / scale, height / scale }
+image pixel (px, py)  ->  layout (frame.x + px, frame.y + py)      # scale = 1
+\`\`\`
+
+\`hypr_capture\` defaults to scale 1, so the mapping is a plain addition.
+\`hypr_input\` also accepts fractions of a window or monitor (\`fx\`, \`fy\`).
+
+## Configuration
+
+All options are optional; defaults are shown.
+
+\`\`\`yaml
+instance: ""            # Hyprland instance signature override
+runtimeDir: ""          # defaults to XDG_RUNTIME_DIR or /run/user/<uid>
+waylandDisplay: ""      # defaults to WAYLAND_DISPLAY
+timeouts:
+  socket: 2000
+  lua: 3000
+  capture: 6000
+events:
+  buffer: 500
+  reconnectMinMs: 250
+  reconnectMaxMs: 5000
+input:
+  enabled: true
+capture:
+  format: jpeg          # jpeg | png | webp
+  quality: 80
+  scale: 1              # 1 = one image pixel per layout pixel
+  dir: ""               # defaults to the plugin cache
+  maxBytes: 8388608
+  attach: auto          # auto | always | never
+  keepFiles: 50
+viewer:
+  enabled: true
+  fps: 5
+  scale: 0.5
+  quality: 60
+safety:
+  allowExit: false      # refuse actions that quit Hyprland
+  allowKill: false      # refuse SIGKILL on windows
+dryRun: false           # mutating tools only report what they would do
+\`\`\`
+
+Set options on the bundle row in the profile \`cordis.patch.yml\`:
+
+\`\`\`yaml
+- id: hyprland
+  name: dsh-hyprland
+  config:
+    capture: { quality: 70 }
+\`\`\`
+
+## Safety
+
+- The plugin never edits \`~/.config/hypr\`; all changes are runtime-only and
+  disappear on the next reload.
+- \`safety.allowExit\` and \`safety.allowKill\` default to false because quitting
+  Hyprland also ends this harness session and SIGKILL is unrecoverable.
+- \`dryRun: true\` turns every mutating tool into a plan: nothing reaches the
+  compositor.
+- \`hypr_lua\` and \`hypr_exec\` are full-power escape hatches by design.
+- The synthetic pointer moves the shared cursor. Do not automate while a human is
+  using the desktop.
+
+## Permission system
+
+If you enable \`ecosystem.enforce_permissions = true\`, \`grim\` needs the
+\`screencopy\` permission:
+
+\`\`\`lua
+hl.permission({ binary = "/usr/bin/grim", type = "screencopy", mode = "allow" })
+\`\`\`
+
+## Live viewer
+
+With the web UI, open \`http://127.0.0.1:3080/dsh-hyprland/viewer\` for a
+read-only mirror fed by \`grim\` at the configured frame rate. The page is
+loopback-only and passes the harness connection fence when that service is
+present.
+
+## Skill
+
+The bundle contributes a \`hyprland-control\` skill with the workflow: observe,
+act with an assertion, verify only when needed. It also documents the coordinate
+model, layout messages, event names and failure modes, so the model does not
+need to consult the wiki between tool calls.
+
+## Architecture
+
+\`\`\`
+tools -> service -> S1 socket (JSON reads, Lua writes) -> Hyprland
+                 -> S2 socket (events)
+                 -> Wayland virtual pointer (mouse input)
+                 -> grim / wl-copy (screenshots, clipboard)
+\`\`\`
+
+- \`lib/hypr/client.js\` opens one connection per request and closes it
+  immediately, because Hyprland evaluates a connection synchronously and blocks
+  for five seconds on an idle one.
+- \`lib/hypr/lua.js\` ships a compact JSON encoder inside every chunk and marks
+  the reply with \`__DSH_\`, so prints and multi-value replies cannot corrupt
+  the payload.
+- \`lib/wayland/\` is a minimal Wayland wire client (no file descriptor passing
+  is needed for wlr-virtual-pointer).
+
+## Troubleshooting
+
+- \`HYPRLAND_NOT_FOUND\`: Hyprland is not running, or the harness process cannot
+  see its sockets. Check \`echo $HYPRLAND_INSTANCE_SIGNATURE\` and run
+  \`node scripts/smoke.mjs\`.
+- \`INPUT_UNAVAILABLE\`: the compositor does not advertise
+  \`zwlr_virtual_pointer_manager_v1\`, or \`input.enabled\` is false. Keyboard,
+  window, layout, config and capture tools still work.
+- \`CAPTURE_FAILED\`: install \`grim\`, or grant it the screencopy permission.
+- \`NOT_SUPPORTED\`: the action does not apply, for example a coordinate move on
+  a tiled window (float it first, or use \`hypr_layout\`).
+
+## Locked sessions
+
+A session-lock client owns the seat while the screen is locked. The plugin still
+moves the cursor and injects events (they reach the compositor), but application
+windows receive nothing and focus dispatchers are ignored. `hypr_state` reports
+`locked: true`, and every `hypr_input` result carries
+`locked: true` plus a note. Unlock the session before automating clicks or keys.
+
+To verify real delivery, run the nested check, which boots its own unlocked
+compositor: `scripts/nested-e2e.sh`.
+
+## Limitations
+
+- Hyprland 0.57+ only (Lua configuration provider).
+- No touchpad gesture injection.
+- No virtual keyboard protocol (it needs file-descriptor passing); typing uses
+  key events plus the clipboard.
+- Native-scale captures on multi-monitor setups with mixed scales are mapped
+  per monitor; use \`scale: 1\` for a uniform coordinate space.
+
+## Verification
+
+Measured on Hyprland 0.57.2 (Lua configuration, eDP-1 1920x1080 at scale 1.25):
+
+| Check | Result |
+| --- | --- |
+| `node --test test/` | 29 unit tests pass (fake S1/S2/Wayland sockets) |
+| `scripts/smoke.mjs` | 13 read-only checks pass |
+| `scripts/acceptance.mjs --yes` | 23 live scenarios pass (window, workspace, layout, config, rules, events, Lua, capture, error mapping, safety) |
+| `scripts/nested-e2e.sh` | click focuses a window, typed text reaches the app verbatim, drag/scroll/window move applied |
+| JSON read | about 0.2 ms per request (50 requests in 9.3 ms) |
+| Lua dispatch | about 1–4 ms round trip |
+| Monitor capture | JPEG 1536x864 in 50–110 ms, about 100 KB |
+| Window capture | 620x400 in 31 ms, frame exactly matches the window box |
+
+The live acceptance run skips click/key delivery while the session is locked and
+says so; the nested script covers that path on an unlocked compositor.
+
+## Development
+
+\`\`\`sh
+node --test test/          # unit tests (no Hyprland needed)
+node scripts/smoke.mjs     # read-only live checks
+node scripts/smoke-mutating.mjs --yes   # opt-in scratch-window checks
+scripts/nested-test.sh     # pointer injection inside a nested compositor
+\`\`\`
+
+## License
+
+MIT
