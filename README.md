@@ -155,6 +155,7 @@ viewer:
 safety:
   allowExit: false      # refuse actions that quit Hyprland
   allowKill: false      # refuse SIGKILL on windows
+  allowUnlock: false    # allow clearing a crashed lockscreen
 dryRun: false           # mutating tools only report what they would do
 \`\`\`
 

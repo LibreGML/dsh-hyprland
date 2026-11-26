@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """AT-SPI reader for dsh-hyprland.
 
-Reads one JSON request from stdin, prints one JSON document on stdout.
+Reads one JSON request from stdin and prints one JSON document on stdout.
 
 The accessibility tree is the only precise, text-level description of what an
-application is showing. GTK/Qt expose it over AT-SPI once accessibility is
-enabled for that application (GTK_MODULES=gail:atk-bridge,
-QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1, or the desktop toolkit-accessibility
-flag). Extents reported here are WINDOW-RELATIVE: Wayland has no global
-surface coordinates, so the caller adds the window origin from the compositor.
+application shows. GTK/Qt expose it over AT-SPI once accessibility is enabled
+for that application (GTK_MODULES=gail:atk-bridge, QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1,
+or the desktop toolkit-accessibility flag). Extents are WINDOW-RELATIVE: Wayland
+has no global surface coordinates, so the caller adds the window/layer origin
+from the compositor.
 """
 
 import json
@@ -32,21 +32,15 @@ def load_atspi():
 
         Atspi.init()
         return Atspi
-    except Exception as error:  # noqa: BLE001 - reported to the caller
-        emit(
-            {
-                "ok": False,
-                "code": "A11Y_UNAVAILABLE",
-                "error": "PyGObject Atspi typelib is not usable: {}".format(error),
-            }
-        )
+    except Exception as error:  # noqa: BLE001
+        emit({"ok": False, "code": "A11Y_UNAVAILABLE", "error": "PyGObject Atspi typelib is not usable: {}".format(error)})
         sys.exit(0)
 
 
 def safe(fn, fallback=None):
     try:
         return fn()
-    except Exception:  # noqa: BLE001 - a broken node must not abort the walk
+    except Exception:  # noqa: BLE001
         return fallback
 
 
@@ -64,7 +58,7 @@ def states(node, Atspi):
     raw = safe(lambda: node.get_state_set())
     if raw is None:
         return {}
-    names = {}
+    out = {}
     for name, state in (
         ("enabled", Atspi.StateType.ENABLED),
         ("visible", Atspi.StateType.VISIBLE),
@@ -73,26 +67,37 @@ def states(node, Atspi):
         ("focusable", Atspi.StateType.FOCUSABLE),
         ("editable", Atspi.StateType.EDITABLE),
         ("checked", Atspi.StateType.CHECKED),
+        ("selected", Atspi.StateType.SELECTED),
+        ("expanded", Atspi.StateType.EXPANDED),
         ("sensitive", Atspi.StateType.SENSITIVE),
     ):
-        names[name] = bool(safe(lambda s=state: raw.contains(s), False))
-    return names
+        out[name] = bool(safe(lambda s=state: raw.contains(s), False))
+    return out
 
 
-def actions(node):
+def action_names(node):
     count = safe(lambda: node.get_action_count(), 0) or 0
     names = []
     for index in range(min(count, 8)):
         name = safe(lambda i=index: node.get_action_name(i))
         if name:
-            names.append(name)
+            entry = name
+            keys = safe(lambda i=index: node.get_key_binding(i))
+            if keys and keys != name:
+                entry = name + " (" + keys + ")"
+            names.append(entry)
     return names
 
 
-def text_value(node):
+def text_of(node):
     value = safe(lambda: node.get_text(0, -1))
-    if isinstance(value, str):
-        return value[:2000]
+    return value[:2000] if isinstance(value, str) else None
+
+
+def description_of(node):
+    value = safe(lambda: node.get_description())
+    if isinstance(value, str) and value.strip():
+        return value.strip()[:400]
     return None
 
 
@@ -105,13 +110,18 @@ def walk(node, Atspi, depth, limits, out):
     rect = extents(node, Atspi)
     state = states(node, Atspi)
     entry = {"i": len(out), "depth": depth, "role": role, "name": name[:200], "rect": rect, "state": state}
-    if role in ("push button", "toggle button", "menu item", "check box", "radio button", "tab", "link", "entry", "text", "label", "spin button", "combo box", "slider"):
-        entry["actions"] = actions(node)
+    desc = description_of(node)
+    if desc:
+        entry["description"] = desc
+    if role in ("push button", "toggle button", "menu item", "check box", "radio button", "tab", "link",
+                "entry", "text", "label", "spin button", "combo box", "slider", "list item", "tree item"):
+        entry["actions"] = action_names(node)
         if role in ("entry", "spin button", "combo box"):
-            text = text_value(node)
+            text = text_of(node)
             if text:
                 entry["text"] = text
     if rect and not rect.get("offscreen"):
+        entry["_node"] = node
         out.append(entry)
     if depth >= limits["depth"]:
         return
@@ -142,18 +152,21 @@ def matches(entry, query, role_filter):
         return False
     if not query:
         return True
-    haystack = " ".join(
-        [
-            str(entry.get("role") or ""),
-            str(entry.get("name") or ""),
-            str(entry.get("text") or ""),
-        ]
-    ).lower()
+    haystack = " ".join([str(entry.get("role") or ""), str(entry.get("name") or ""), str(entry.get("text") or ""),
+                         str(entry.get("description") or "")]).lower()
     if query.startswith("/") and query.endswith("/") and len(query) > 2:
         import re
 
         return re.search(query[1:-1], haystack, re.IGNORECASE) is not None
     return query.lower() in haystack
+
+
+def clean(value):
+    if isinstance(value, dict):
+        return {k: clean(v) for k, v in value.items() if k != "_node"}
+    if isinstance(value, list):
+        return [clean(item) for item in value]
+    return value
 
 
 def main():
@@ -168,10 +181,8 @@ def main():
     app_filter = (request.get("app") or "").strip().lower()
     query = request.get("query")
     role_filter = request.get("role")
-    depth = int(request.get("depth") or MAX_DEPTH_DEFAULT)
-    max_nodes = int(request.get("maxNodes") or MAX_NODES_DEFAULT)
-    depth = max(1, min(40, depth))
-    max_nodes = max(20, min(5000, max_nodes))
+    depth = max(1, min(40, int(request.get("depth") or MAX_DEPTH_DEFAULT)))
+    max_nodes = max(20, min(5000, int(request.get("maxNodes") or MAX_NODES_DEFAULT)))
 
     desktop = Atspi.get_desktop(0)
     if desktop is None:
@@ -188,12 +199,9 @@ def main():
         pid = safe(lambda: app.get_process_id(), 0)
         if app_filter and app_filter not in name.lower():
             continue
-        limits = {"depth": depth, "nodes": max_nodes}
-        frames = app_tree(app, Atspi, limits)
-        if not frames:
-            continue
-        apps.append({"name": name, "pid": pid, "frames": frames})
-        max_nodes -= limits["nodes"] if False else 0
+        frames = app_tree(app, Atspi, {"depth": depth, "nodes": max_nodes})
+        if frames:
+            apps.append({"name": name, "pid": pid, "frames": frames})
 
     if action == "find":
         results = []
@@ -201,23 +209,44 @@ def main():
             for frame in app["frames"]:
                 for element in frame["elements"]:
                     if matches(element, query, role_filter):
-                        results.append(
-                            {
-                                "app": app["name"],
-                                "pid": app["pid"],
-                                "frame": frame["title"],
-                                "frameRect": frame["rect"],
-                                "element": element,
-                            }
-                        )
-        emit({"ok": True, "action": "find", "count": len(results), "results": results[:200]})
+                        results.append({"app": app["name"], "pid": app["pid"], "frame": frame["title"],
+                                        "frameRect": frame["rect"], "element": element})
+        emit({"ok": True, "action": "find", "count": len(results), "results": clean(results[:200])})
+        return
+
+    if action == "set-text":
+        flat = []
+        for app in apps:
+            for frame in app["frames"]:
+                for element in frame["elements"]:
+                    if matches(element, query, role_filter):
+                        flat.append((app, frame, element))
+        if not flat:
+            emit({"ok": False, "code": "NOT_FOUND", "error": "No accessible element matched."})
+            return
+        index = int(request.get("index") or 0)
+        app, frame, element = flat[min(max(index, 0), len(flat) - 1)]
+        node = element.get("_node")
+        iface = safe(lambda: node.get_editable_text_iface()) if node is not None else None
+        if iface is None:
+            text_iface = safe(lambda: node.get_text_iface()) if node is not None else None
+            if text_iface is None:
+                emit({"ok": False, "code": "INVALID_ARGUMENT", "error": "The matched element is not editable."})
+                return
+            safe(lambda: text_iface.set_text(0, request.get("text") or ""))
+            emit({"ok": True, "action": "set-text", "app": app["name"], "frame": frame["title"], "via": "text_iface"})
+            return
+        value = request.get("text") or ""
+        safe(lambda: iface.set_text_contents(value))
+        emit({"ok": True, "action": "set-text", "app": app["name"], "frame": frame["title"], "length": len(value)})
         return
 
     if action == "status":
-        emit({"ok": True, "action": "status", "apps": [{"name": app["name"], "pid": app["pid"], "frames": len(app["frames"])} for app in apps]})
+        emit({"ok": True, "action": "status",
+              "apps": [{"name": app["name"], "pid": app["pid"], "frames": len(app["frames"])} for app in apps]})
         return
 
-    emit({"ok": True, "action": "tree", "apps": apps})
+    emit({"ok": True, "action": "tree", "apps": clean(apps)})
 
 
 if __name__ == "__main__":

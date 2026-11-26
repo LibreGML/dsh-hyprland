@@ -94,7 +94,7 @@ input: { enabled: true }
 capture: { format: jpeg, quality: 80, scale: 1, dir: "", maxBytes: 8388608, attach: auto, keepFiles: 50 }
 a11y: { enabled: true, python: python3, timeoutMs: 8000 }
 viewer: { enabled: true, fps: 5, scale: 0.5, quality: 60 }
-safety: { allowExit: false, allowKill: false }
+safety: { allowExit: false, allowKill: false, allowUnlock: false }
 dryRun: false
 \`\`\`
 

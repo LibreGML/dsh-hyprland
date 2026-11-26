@@ -16,6 +16,10 @@ import { resolveWaylandSocket } from '../lib/hypr/instance.js'
 import { capture } from '../lib/capture.js'
 import { inspectRegion, targetFrame } from '../lib/look.js'
 import { a11y } from '../lib/a11y.js'
+import { overview } from '../lib/overview.js'
+import { samplePixel } from '../lib/pixel.js'
+import { readBars, barsVisible, signalBars } from '../lib/shell.js'
+import { readClipboardHistory } from '../lib/clipboard.js'
 import { luaValue } from '../lib/hypr/lua.js'
 
 if (!process.argv.includes('--yes')) {
@@ -282,6 +286,40 @@ await scenario('10d wait settle', async () => {
     await wait(120)
   }
   return 'did not settle within 3s (' + samples + ' samples)'
+})
+
+await scenario('10f pixel point + average', async () => {
+  const point = await samplePixel(service, { x: 100, y: 100 })
+  const average = await samplePixel(service, { x: 0, y: 0, w: 200, h: 100 })
+  if (!/^#[0-9a-f]{6}$/.test(point.hex) || !/^#[0-9a-f]{6}$/.test(average.hex)) throw new Error('unexpected colour format')
+  return point.hex + ' / ' + average.hex
+})
+
+await scenario('10g overview contact sheet', async () => {
+  const sheet = await overview(service, { maxWindows: 4 })
+  if (sheet.cells.length === 0) throw new Error('no cells')
+  return sheet.columns + 'x' + sheet.rows + ' ' + sheet.data.length + 'B ' + sheet.cells.map((cell) => cell.window.class).join(',')
+})
+
+await scenario('10h bar read + toggle', async () => {
+  const before = await readBars(service)
+  const visible = await barsVisible(service)
+  let toggled = visible
+  if (visible) {
+    await signalBars('SIGUSR1')
+    await wait(250)
+    const hidden = !(await barsVisible(service))
+    await signalBars('SIGUSR1')
+    await wait(250)
+    toggled = hidden && (await barsVisible(service))
+  }
+  return before.bars.length + ' bar(s), ' + (before.bars[0]?.modules.length ?? 0) + ' modules, toggle+restore ' + toggled
+})
+
+await scenario('10i clipboard history', async () => {
+  const { waylandEnv } = await import('../lib/hypr/text.js')
+  const entries = await readClipboardHistory(waylandEnv(service.env), { limit: 5 })
+  return entries.length + ' entries'
 })
 
 await scenario('10e a11y status', async () => {
