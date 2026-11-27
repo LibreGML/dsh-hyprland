@@ -225,6 +225,23 @@ the ledger so `hypr_config action:"restore-runtime"` puts it back.
 truth: the socket may listen, but without the binary handshake the DOM stays
 unreachable. Read those windows by pixels with `hypr_look` and act with `hypr_input`.
 
+### Undoing a runtime change, even after a crash
+
+Every change this plugin makes lives in the compositor only: a bind, a device
+flag, a workspace rule, a config value. Nothing is written to a config file, so
+a restart discards it, and the ledger keeps the undo for each change.
+
+The ledger is also written to `~/.cache/dsh-hyprland/ledger.json` on every
+change. A process killed between a change and its undo (a test stopped
+mid-scenario) therefore no longer leaves the desktop changed: the next start
+applies the recorded state once and clears the file. `safety.restoreOnStart`
+(default `true`) controls that, and `hypr_config action:"restore-runtime"`
+does the same on demand.
+
+Hyprland does not report a per-device `enabled` flag back, so an unknown
+previous value is recorded as **enabled**: a touchpad that stays off is never
+the sane default. That is exactly how it stayed disabled before this fix.
+
 ## Actions, not keybinds
 
 A keybinding is personal: one user's `XF86AudioRaiseVolume` calls `pamixer`, another's

@@ -148,6 +148,19 @@ Wayland 定义了应用能收到的指针事件；Hyprland 另外定义了用户
 `hypr_app action:"probe-webview"` 会探测 `WEBKIT_INSPECTOR_SERVER` 并如实报告：端口可能在监听，
 但没有二进制握手就读不到 DOM。这类窗口用 `hypr_look` 看像素、`hypr_input` 操作。
 
+### 运行时改动可撤销，崩溃后也能恢复
+
+插件对桌面的所有改动都只存在于合成器内存里（绑定、设备开关、工作区规则、配置值），
+不写任何配置文件，所以重启即消失；ledger 为每个改动保留撤销。
+
+现在 ledger 还会**同步写入** `~/.cache/dsh-hyprland/ledger.json`。如果进程在「改动」和
+「撤销」之间被杀掉（测试跑到一半被中断），下次启动会把记录的状态应用一次并清空文件。
+`safety.restoreOnStart`（默认 `true`）控制这个行为，`hypr_config action:"restore-runtime"`
+也可以随时手动恢复。
+
+Hyprland 不会回报每个设备的 `enabled` 状态，因此**未知的历史值按「启用」恢复**：
+触摸板一直关着从来不是合理默认——之前它就是这样被留在关闭状态的。
+
 ## 动作，而不是快捷键
 
 快捷键是私人的：有人 `XF86AudioRaiseVolume` 调 `pamixer`，有人调 `wpctl`，还有人根本没有媒体键。

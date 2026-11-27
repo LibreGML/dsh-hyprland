@@ -115,6 +115,13 @@ async function staticSurface() {
 
 const dispatch = (path, payload) =>
   service.dispatchExpression("hl.dsp." + path + "(" + (payload === undefined ? "" : luaValue(payload)) + ")")
+
+/** Run one hypr_config action through its tool, the way the suite does. */
+const dispatchConfig = async (action) => {
+  const { createConfigTool } = await import("../lib/tools/config.js")
+  const tool = createConfigTool({ service })
+  return tool.execute({ action }, { signal: new AbortController().signal })
+}
 const windowByClass = (name) => service.findWindow("class:" + name)
 
 /** Focus a workspace, retrying while compositor animations settle. */
@@ -889,6 +896,27 @@ try {
     const roles = new Set((loose.results ?? []).map((entry) => entry.role))
     if (roles.size < 1) throw new Error("the substring role matched nothing")
     return tabs.count + " exact page tab(s), substring roles: " + [...roles].join(",")
+  })
+
+  await check("40 a runtime device change is undone by restore-runtime", async () => {
+    const before = await act(service, "touchpad-status")
+    if (before.available !== true) return "unavailable: " + (before.error ?? "no touchpad")
+    let restored = false
+    try {
+      await act(service, "touchpad-disable")
+      const off = await act(service, "touchpad-status")
+      if (off.enabled !== false) throw new Error("the disable was not applied")
+      // the ledger puts the device back without reloading the config, which is
+      // what a killed test run relies on at the next start
+      const runtime = await dispatchConfig("restore-runtime")
+      if (runtime.failed?.length > 0) throw new Error("restore failed: " + JSON.stringify(runtime.failed))
+      const after = await act(service, "touchpad-status")
+      if (after.enabled !== true) throw new Error("touchpad stayed at " + after.enabled)
+      restored = true
+      return "disabled then restored by the ledger (" + (runtime.reverted?.length ?? 0) + " change(s))"
+    } finally {
+      if (!restored) await act(service, "touchpad-enable").catch(() => {})
+    }
   })
   await check("34 a11y apps explain every toolkit", async () => {
     const { applications } = await import("../lib/a11y/session.js")
