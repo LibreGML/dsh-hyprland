@@ -20,6 +20,8 @@ import { readKeybinds } from "../lib/keys.js"
 import { listScripts, runScript } from "../lib/keys.js"
 import { readBars, barsVisible, signalBars } from "../lib/shell.js"
 import { readClipboard, waylandEnv, writeClipboard, typeText, pressKeys } from "../lib/hypr/text.js"
+import { capture } from "../lib/capture.js"
+import { resolveWaylandSocket } from "../lib/hypr/instance.js"
 import { spawn } from "node:child_process"
 import { readFile, rm, stat } from "node:fs/promises"
 
@@ -551,6 +553,136 @@ try {
     return "checkbox " + node.state.checked + " -> " + after.state.checked + " at " + node.center.x + "," + node.center.y
   })
 
+  await check("26 wheel scroll moves content (pixels)", async () => {
+    const { createInputTool } = await import("../lib/tools/input.js")
+    const tool = createInputTool({ service })
+    const signal = { signal: new AbortController().signal }
+    const MOUSE = "dsh-live-mouse"
+    await dispatch("exec_cmd", "kitty --class " + MOUSE + " -o font_size=10 sh -c \"seq 1 400; sleep 30\"")
+    await service.events.wait((event) => event.name === "openwindow" && event.fields[2] === MOUSE, { timeoutMs: 9000 })
+    await wait(900)
+    await focusWindow("class:" + MOUSE)
+    const frame = async () => {
+      const window = await windowByClass(MOUSE)
+      return { x: window.at.x, y: window.at.y, w: window.size.w, h: window.size.h }
+    }
+    const sample = async () => {
+      const box = await frame()
+      const shot = await capture({ waylandSocket: await resolveWaylandSocket(config, service.env), env: service.env, region: box, scale: 0.5, format: "png", timeoutMs: 6000 })
+      return shot.data.toString("base64").slice(0, 20000)
+    }
+    const start = await sample()
+    const scrolled = await tool.execute({ action: "pointer", kind: "scroll", at: { window: "class:" + MOUSE, fx: 0.5, fy: 0.5 }, dy: -15, steps: 4, source: "wheel" }, signal)
+    if (scrolled.applied !== "scroll") throw new Error("scroll did not run")
+    await wait(400)
+    const after = await sample()
+    if (start === after) throw new Error("the window content did not change")
+    await tool.execute({ action: "pointer", kind: "scroll", dy: 15, steps: 4, source: "wheel" }, signal)
+    await wait(400)
+    const back = await sample()
+    await dispatch("window.close", { window: "class:" + MOUSE })
+    if (start !== back) return "content changed and scrolled back differently"
+    return "4 wheel notches changed the pixels and restored them"
+  })
+
+  await check("27 wheel binds fire for the wheel source only", async () => {
+    const { createInputTool } = await import("../lib/tools/input.js")
+    const { createConfigTool } = await import("../lib/tools/config.js")
+    const tool = createInputTool({ service })
+    const configTool = createConfigTool({ service })
+    const signal = { signal: new AbortController().signal }
+    const marker = "/tmp/dsh-wheel-bind"
+    await rm(marker, { force: true })
+    const bound = await configTool.execute(
+      { action: "bind", keys: "mouse_down", dispatcher: "exec_cmd", dispatcher_args: "touch " + marker },
+      signal,
+    )
+    if (bound.bound !== "mouse_down") throw new Error("the wheel bind was not registered")
+    const fire = async () => {
+      await wait(400)
+      await tool.execute({ action: "pointer", kind: "scroll", dy: 15, steps: 1, source: "wheel", intervalMs: 400 }, signal)
+      return until("wheel bind fired", async () => {
+        try {
+          await stat(marker)
+          return true
+        } catch {
+          return false
+        }
+      }, { timeoutMs: 2500 }).catch(() => false)
+    }
+    try {
+      // hyprctl only names mouse_down for delta > 0 (a wheel scroll down)
+      if (!(await fire())) throw new Error("a wheel scroll down did not fire the mouse_down bind")
+      await rm(marker, { force: true })
+      // the same download through the other axis must not fire it
+      await wait(400)
+      await tool.execute({ action: "pointer", kind: "scroll", dy: -15, steps: 1, source: "wheel", intervalMs: 400 }, signal)
+      await wait(800)
+      let upFired = true
+      try {
+        await stat(marker)
+      } catch {
+        upFired = false
+      }
+      if (upFired) throw new Error("a wheel scroll up fired mouse_down")
+      // a touchpad (finger) scroll must not fire a wheel bind either
+      await wait(400)
+      await tool.execute({ action: "pointer", kind: "scroll", dy: 60, source: "finger", stop: true }, signal)
+      await wait(800)
+      let fingerFired = true
+      try {
+        await stat(marker)
+      } catch {
+        fingerFired = false
+      }
+      if (fingerFired) throw new Error("a finger scroll fired a wheel bind")
+      return "wheel down fired it; wheel up and finger did not"
+    } finally {
+      await configTool.execute({ action: "unbind", keys: "mouse_down" }, signal).catch(() => {})
+      await rm(marker, { force: true })
+    }
+  })
+
+  await check("28 button down then up is a real click", async () => {
+    const { createInputTool } = await import("../lib/tools/input.js")
+    const tool = createInputTool({ service })
+    const signal = { signal: new AbortController().signal }
+    const env = { ...service.env, GTK_MODULES: "gail:atk-bridge" }
+    const dialog = spawn("yad", ["--title=dsh-live-hold", "--form", "--field=Toggle:CHK", "--button=OK:0", "--center"], { env, stdio: "ignore", detached: true })
+    dialog.unref()
+    await until("hold dialog", async () => (await service.findWindow("class:yad")) ?? null, { timeoutMs: 8000 })
+    const node = await until("hold checkbox", async () => {
+      const read = await a11y(service, { action: "find", app: "yad", role: "check" }).catch(() => null)
+      return read?.results?.[0]?.element?.center ? read.results[0].element : null
+    }, { timeoutMs: 8000 })
+    await tool.execute({ action: "pointer", kind: "move", at: node.center }, signal)
+    await tool.execute({ action: "pointer", kind: "down", button: "left" }, signal)
+    await wait(120)
+    await tool.execute({ action: "pointer", kind: "up", button: "left" }, signal)
+    const toggled = await until("hold toggled the checkbox", async () => {
+      const read = await a11y(service, { action: "find", app: "yad", role: "check" }).catch(() => null)
+      return read?.results?.[0]?.element?.state?.checked === true ? read : null
+    }, { timeoutMs: 4000 })
+    void toggled
+    await dispatch("window.close", { window: "class:yad" })
+    return "down + up toggled the checkbox"
+  })
+
+  await check("29 relative motion moves the cursor by the delta", async () => {
+    const { createInputTool } = await import("../lib/tools/input.js")
+    const tool = createInputTool({ service })
+    const signal = { signal: new AbortController().signal }
+    const before = await service.cursorPos()
+    const moved = await tool.execute({ action: "pointer", kind: "move", dx: 40, dy: 20 }, signal)
+    const after = await service.cursorPos()
+    await dispatch("cursor.move", before)
+    const dx = after.x - before.x
+    const dy = after.y - before.y
+    if (Math.abs(dx - 40) > 2 || Math.abs(dy - 20) > 2) throw new Error("cursor moved " + dx + "," + dy)
+    if (moved.applied !== "move-relative") throw new Error("wrong report " + moved.applied)
+    return before.x + "," + before.y + " -> " + after.x + "," + after.y
+  })
+
   await check("24 lock state is truthful", async () => {
     const locked = await service.locked()
     if (locked === true) return "session is locked, input scenarios were skipped"
@@ -576,6 +708,17 @@ try {
   if (baseline.dnd?.available === true && baseline.dnd.dnd === "false") {
     const now = await act(service, "notification-status").catch(() => null)
     if (now?.dnd === "true") await act(service, "dnd-toggle").catch(() => {})
+  }
+  // Nothing may stay changed: the ledger reverts whatever this run created.
+  const leftover = await import("../lib/hypr/ledger.js").then((module) => module.list())
+  if (leftover.length > 0) {
+    const reverted = await act(service, "capabilities").then(() => import("../lib/hypr/ledger.js")).then((module) => module.restore())
+    if (reverted.failed.length > 0) {
+      failures += 1
+      console.log("FAIL runtime state was not restored: " + JSON.stringify(reverted.failed))
+    } else {
+      console.log("ok   runtime state restored        " + reverted.reverted.length + " change(s) reverted")
+    }
   }
   service.dispose()
 }

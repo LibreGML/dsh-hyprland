@@ -22,6 +22,7 @@ import { readBars, barsVisible, signalBars } from '../lib/shell.js'
 import { readClipboardHistory } from '../lib/clipboard.js'
 import { readKeybinds, runBind } from '../lib/keys.js'
 import { act } from '../lib/act.js'
+import { createInputTool } from '../lib/tools/input.js'
 import { luaValue } from '../lib/hypr/lua.js'
 
 if (!process.argv.includes('--yes')) {
@@ -454,6 +455,68 @@ await scenario('12j screenshot to a file', async () => {
   const shot = await act(service, 'screenshot', { mode: 'full', destination: 'file', notify: false })
   if (!shot.path) throw new Error('no file written')
   return shot.width + 'x' + shot.height + ' ' + shot.bytes + 'B'
+})
+
+await scenario('13a pointer state is readable', async () => {
+  const state = await service.lua('return { ok = true }')
+  void state
+  const devices = await service.json('j/devices')
+  const cursor = await service.cursorPos()
+  if (!Number.isFinite(cursor?.x)) throw new Error('no cursor position')
+  return 'cursor ' + cursor.x + ',' + cursor.y + ', ' + (devices.mice ?? []).length + ' mouse device(s)'
+})
+
+await scenario('13b wheel scroll changes content', async () => {
+  const tool = createInputTool({ service })
+  const signal = { signal: new AbortController().signal }
+  const MOUSE = 'dsh-accept-mouse'
+  await call('exec_cmd', 'kitty --class ' + MOUSE + ' -o font_size=10 sh -c \"seq 1 300; sleep 20\"')
+  await service.events.wait((event) => event.name === 'openwindow' && event.fields[2] === MOUSE, { timeoutMs: 9000 })
+  await wait(800)
+  await service.dispatchExpression('hl.dsp.focus(' + luaValue({ window: 'class:' + MOUSE }) + ')', {})
+  const frame = async () => {
+    const window = await service.findWindow('class:' + MOUSE)
+    return { x: window.at.x, y: window.at.y, w: window.size.w, h: window.size.h }
+  }
+  const sample = async () => {
+    const region = await frame()
+    const shot = await capture({ waylandSocket: await resolveWaylandSocket(config, service.env), env: service.env, region, scale: 0.5, format: 'png', timeoutMs: 6000 })
+    return shot.data.toString('base64').slice(0, 16000)
+  }
+  const before = await sample()
+  const scrolled = await tool.execute({ action: 'pointer', kind: 'scroll', at: { window: 'class:' + MOUSE }, dy: 15, steps: 3, source: 'wheel', intervalMs: 30 }, signal)
+  await wait(400)
+  const after = await sample()
+  await call('window.close', { window: 'class:' + MOUSE })
+  if (scrolled.applied !== 'scroll') throw new Error('scroll did not run')
+  if (before === after) throw new Error('the content did not change')
+  return '3 wheel notches scrolled the window'
+})
+
+await scenario('13c relative move changes the cursor', async () => {
+  const tool = createInputTool({ service })
+  const signal = { signal: new AbortController().signal }
+  const before = await service.cursorPos()
+  await tool.execute({ action: 'pointer', kind: 'move', dx: 30, dy: 15 }, signal)
+  const after = await service.cursorPos()
+  await call('cursor.move', before)
+  if (Math.abs(after.x - before.x - 30) > 2 || Math.abs(after.y - before.y - 15) > 2) {
+    throw new Error('cursor moved ' + (after.x - before.x) + ',' + (after.y - before.y))
+  }
+  return before.x + ',' + before.y + ' -> ' + after.x + ',' + after.y
+})
+
+await scenario('13d button hold + release is a click', async () => {
+  const tool = createInputTool({ service })
+  const signal = { signal: new AbortController().signal }
+  const down = await tool.execute({ action: 'pointer', kind: 'down', button: 'left' }, signal)
+  await wait(120)
+  const up = await tool.execute({ action: 'pointer', kind: 'up', button: 'left' }, signal)
+  if (down.applied !== 'down' || up.applied !== 'up') throw new Error('hold did not run')
+  const side = await tool.execute({ action: 'pointer', kind: 'down', button: 'side' }, signal)
+  await tool.execute({ action: 'pointer', kind: 'up', button: 'side' }, signal)
+  if (side.button !== 0x113) throw new Error('side button resolved to ' + side.button)
+  return 'left hold/release and side button 0x113'
 })
 
 await scenario('10e a11y status', async () => {

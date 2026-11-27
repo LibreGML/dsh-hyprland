@@ -68,6 +68,49 @@ GTK/Qt 应用只有在进程内开启无障碍时才会暴露树结构。`hypr_e
 Firefox 需要自己的 `accessibility.force_disabled=0`；终端和游戏通常不暴露，改用
 `hypr_look` 看像素。
 
+## 指针事件：完整清单
+
+Wayland 定义了应用能收到的指针事件；Hyprland 另外定义了用户能绑定的键和能执行的 dispatcher。
+下面每一条要么已实现，要么**明确不可能**，不含猜测：
+
+| Wayland 事件 | 含义 | 这里 |
+| --- | --- | --- |
+| `enter` / `leave` | 焦点进入/离开表面 | 由 `move` 产生 |
+| `motion` | 相对移动 | `pointer kind:"move" dx dy` |
+| `motion_absolute` | 绝对定位 | `pointer kind:"move" at` |
+| `button` | 按下/抬起 0x110..0x11f | `kind:"click"/"down"/"up" button` |
+| `axis` | 纵向/横向滚动矢量 | `kind:"scroll" dx dy` |
+| `axis_source` | wheel、finger、continuous、wheel_tilt | `source` |
+| `axis_discrete` | 滚轮格（120 单位） | `steps` |
+| `axis_stop` | 触摸板滚动结束 | `stop: true` |
+| `axis_value120` | 高精度滚动（wl_pointer v8） | 本协议没有 |
+| `frame` | 把上面的事件分组 | 自动 |
+| `swipe_begin/update/end` | 触摸板滑动 | **无法注入**（用 `hypr_events` 读取） |
+| `pinch_begin/update/end` | 触摸板捏合 | **无法注入**（用 `hypr_events` 读取） |
+| `hold_begin/end` | 触摸板长按 | **无法注入**（用 `hypr_events` 读取） |
+
+用户可绑定的键，以及 `hl.bind` 需要什么才能生效：
+
+| 绑定键 | 含义 |
+| --- | --- |
+| `mouse:272` … `mouse:279+` | 任意 evdev 按键（272 左、273 右、274 中、275 侧） |
+| `mouse_down` / `mouse_up` | 纵向滚轮（原始 delta > 0 为 down） |
+| `mouse_left` / `mouse_right` | 横向滚轮（原始 delta < 0 为 left） |
+| `switch:...`、`catchall` | 盖子开关、兜底 |
+
+- 只有带 `mouse = true` 注册的绑定才会收到指针事件；`hypr_config bind` 现在会为
+  `mouse:` / `mouse_` 键自动加上。
+- 滚轮绑定**只对 `axis_source wheel`** 生效：触摸板滚动永远不会触发它
+  （Hyprland 在 `onAxisEvent` 里判断 source）。
+- `binds:scroll_event_delay`（默认 300ms）会丢弃过近的第二次滚轮，测试滚轮绑定需要
+  `intervalMs: 350` 以上。
+
+驱动指针本身的 dispatcher：`hl.dsp.cursor.move({x,y})`、`hl.dsp.cursor.move_to_corner({corner})`、
+`hl.dsp.window.drag()`、`hl.dsp.window.resize()`、`hl.dsp.pass({window?})`。
+
+`hypr_state what:["pointer"]` 会返回实时状态：光标、设备、按键与轴编码、能注入什么，
+以及影响行为的选项（`follow_mouse`、`scroll_event_delay`、`drag_threshold`）。
+
 ## 动作，而不是快捷键
 
 快捷键是私人的：有人 `XF86AudioRaiseVolume` 调 `pamixer`，有人调 `wpctl`，还有人根本没有媒体键。

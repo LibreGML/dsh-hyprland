@@ -120,6 +120,52 @@ are broken). Escape cancels such a drag, and the plugin does that safely:
 `clear-drag` focuses an empty workspace (no overlay), sends Escape there so no
 application sees it, restores the previous window and the cursor.
 
+## Pointer events: the complete surface
+
+Wayland defines the pointer events an application can receive; Hyprland adds
+the bind keys a user can attach and the dispatchers it can run. Everything
+below is implemented or explicitly impossible, never guessed at:
+
+| Wayland event | Meaning | Here |
+| --- | --- | --- |
+| `enter` / `leave` | focus moved onto/off a surface | produced by `move` |
+| `motion` | relative movement | `pointer kind:"move" dx dy` |
+| `motion_absolute` | warp to a point | `pointer kind:"move" at` |
+| `button` | press/release 0x110..0x11f | `kind:"click"/"down"/"up" button` |
+| `axis` | vertical/horizontal scroll vector | `kind:"scroll" dx dy` |
+| `axis_source` | wheel, finger, continuous, wheel_tilt | `source` |
+| `axis_discrete` | wheel notches (120 units) | `steps` |
+| `axis_stop` | touchpad scroll ended | `stop: true` |
+| `axis_value120` | high-resolution scroll (wl_pointer v8) | not in this protocol |
+| `frame` | groups the events above | automatic |
+| `swipe_begin/update/end` | touchpad swipe | **cannot inject** (read via `hypr_events`) |
+| `pinch_begin/update/end` | touchpad pinch | **cannot inject** (read via `hypr_events`) |
+| `hold_begin/end` | touchpad hold | **cannot inject** (read via `hypr_events`) |
+
+Bind keys a user can write, and what `hl.bind` needs to make them work:
+
+| Bind key | Means |
+| --- | --- |
+| `mouse:272` … `mouse:279+` | any evdev button (272 left, 273 right, 274 middle, 275 side) |
+| `mouse_down` / `mouse_up` | vertical wheel (raw delta > 0 is down) |
+| `mouse_left` / `mouse_right` | horizontal wheel (raw delta < 0 is left) |
+| `switch:...`, `catchall` | lid switch, catch-all |
+
+- A bind only receives pointer events when registered with `mouse = true`,
+  which `hypr_config bind` now adds for `mouse:` / `mouse_` keys.
+- A wheel bind fires **only** for `axis_source wheel`: a touchpad scroll never
+  triggers it (Hyprland checks the source in `onAxisEvent`).
+- `binds:scroll_event_delay` (300 ms) drops a wheel bind when two scrolls
+  arrive closer, so a bind test needs `intervalMs: 350` or more.
+
+Dispatchers that drive the pointer itself: `hl.dsp.cursor.move({x,y})`,
+`hl.dsp.cursor.move_to_corner({corner})`, `hl.dsp.window.drag()`,
+`hl.dsp.window.resize()`, `hl.dsp.pass({window?})`.
+
+`hypr_state what:["pointer"]` reports the live surface: cursor, devices,
+button and axis codes, what can be injected, and the options that change how
+it behaves (`follow_mouse`, `scroll_event_delay`, `drag_threshold`).
+
 ## Actions, not keybinds
 
 A keybinding is personal: one user's `XF86AudioRaiseVolume` calls `pamixer`, another's
