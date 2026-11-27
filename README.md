@@ -239,6 +239,35 @@ SUPER + SHIFT + F6  Run ~/.config/hypr/scripts/ScreenShot.sh --area     line 190
 the very expression the key would, so custom Lua actions work too. Verified live: pressing
 the swaync bind opens the panel and pressing it again closes it.
 
+## Seeing the screen precisely
+
+A look is captured at the monitor **native** buffer resolution (1.25x on a
+1.25-scale display), then resized with a point filter, so no detail is lost and
+no detail is invented. Every reply reports the exact scale it used:
+
+```
+layout = frame.xy + imagePixel / scale     scale = pixelRatio * zoom
+```
+
+| Field | Means |
+| --- | --- |
+| `pixelRatio` | native pixels per logical pixel (1.25 here) |
+| `zoom` / `zoomRequested` / `capped` | applied magnification, asked-for, and whether the readable cap reduced it |
+| `scale` | the one number the mapping needs |
+| `width`/`height` | exact image size = frame x scale |
+
+`markers`, `rectangles` and `measure` draw overlays at logical coordinates, so
+a click target can be *seen* before it is clicked. `probe` samples logical points
+from the **raw** capture and returns their colours, which no overlay can change.
+
+- `grid` draws ruler **ticks** at the edges by default; `gridStyle:"lines"` draws
+  the full grid when covering content is acceptable.
+- `decorate:false` returns the raw capture for pixel-critical work.
+- `maxEdge` (default 1800) caps the long edge so the harness never downscales;
+  raise it up to 4096 when more magnification matters more than that.
+- `hypr_pixel` takes `points: [{x,y}]` (up to 64) and samples them in one
+  capture; a `w`/`h` box is averaged.
+
 ## Coordinates
 
 Everything is a **logical layout pixel**: window \`at\`/\`size\`, the cursor, the

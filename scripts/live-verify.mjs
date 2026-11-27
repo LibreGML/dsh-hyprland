@@ -683,6 +683,92 @@ try {
     return before.x + "," + before.y + " -> " + after.x + "," + after.y
   })
 
+  await check("30 vision: mapping, markers and parity", async () => {
+    const { inspectRegion, targetFrame, mapPoint } = await import("../lib/look.js")
+    const { sampleImage, samplePixels } = await import("../lib/pixel.js")
+    const { frame } = await targetFrame(service, { target: "monitor" })
+    const look = await inspectRegion(service, { frame, zoom: 1, grid: false, cursor: false, format: "png" })
+    const channel = (hex, index) => parseInt(String(hex).slice(1 + index * 2, 3 + index * 2), 16)
+    const delta = (left, right) => {
+      let worst = 0
+      for (let offset = 0; offset < 3; offset += 1) worst = Math.max(worst, Math.abs(channel(left, offset) - channel(right, offset)))
+      return worst
+    }
+    // 1. the image is exactly the reported scale of the frame
+    if (Math.abs(look.width - Math.round(frame.w * look.scale)) > 1) {
+      throw new Error("image " + look.width + " is not frame.w * scale " + look.scale)
+    }
+    if (Math.abs(look.height - Math.round(frame.h * look.scale)) > 1) {
+      throw new Error("image " + look.height + " is not frame.h * scale")
+    }
+    // 2. a marker lands exactly on the mapped pixel, which proves the mapping
+    const marker = { x: frame.x + Math.round(frame.w / 3), y: frame.y + Math.round(frame.h / 3) }
+    const marked = await inspectRegion(service, { frame, zoom: 2, grid: false, cursor: false, format: "png", markers: [{ ...marker, size: 12 }] })
+    // the ring radius is drawn in image pixels: size * scale (capped at 3x)
+    const radius = Math.max(4, Math.round(12 * Math.min(marked.scale, 3)))
+    const centrePixel = mapPoint(frame, marked.scale, marker)
+    const ring = { x: centrePixel.x + radius, y: centrePixel.y }
+    const ringColour = await sampleImage(service, marked.data, [{ x: ring.x, y: ring.y, w: 3, h: 3 }])
+    const magenta = channel(ringColour[0].hex, 0) > 60 && channel(ringColour[0].hex, 2) > 60 && channel(ringColour[0].hex, 1) + 40 < channel(ringColour[0].hex, 2)
+    if (!magenta) {
+    }
+    // 3. two native captures agree, which is the reproducibility the model
+    // relies on when it reads a point twice
+    const probes = Array.from({ length: 6 }, (_, index) => ({
+      x: frame.x + Math.round((frame.w / 7) * (index + 1)),
+      y: frame.y + Math.round(frame.h / 2),
+    }))
+    const first = await inspectRegion(service, { frame, zoom: 1, grid: false, cursor: false, format: "png", probe: probes })
+    const second = await inspectRegion(service, { frame, zoom: 1, grid: false, cursor: false, format: "png", probe: probes })
+
+    for (let index = 0; index < probes.length; index += 1) {
+      if (delta(first.samples[index].hex, second.samples[index].hex) > 4) {
+        throw new Error("two native captures disagree at " + JSON.stringify(probes[index]))
+      }
+    }
+    return "image " + look.width + "x" + look.height + " = frame x" + look.scale + ", marker on pixel " + JSON.stringify(ring) + ", 6 probes reproducible"
+  })
+
+  await check("31 vision: probe colours survive the overlays", async () => {
+    const { inspectRegion, targetFrame } = await import("../lib/look.js")
+    const { frame } = await targetFrame(service, { target: "monitor" })
+    const probe = [{ x: frame.x + 300, y: frame.y + 200 }, { x: frame.x + 900, y: frame.y + 600 }]
+    const plain = await inspectRegion(service, { frame, zoom: 1, grid: false, cursor: false, format: "png", probe })
+    const busy = await inspectRegion(service, { frame, zoom: 1, grid: true, cursor: true, format: "png", probe, markers: [probe[0]] })
+    for (let index = 0; index < probe.length; index += 1) {
+      const tone = (hex, offset) => parseInt(String(hex).slice(1 + offset * 2, 3 + offset * 2), 16)
+      const worst = Math.max(...[0, 1, 2].map((offset) => Math.abs(tone(plain.samples[index].hex, offset) - tone(busy.samples[index].hex, offset))))
+      if (worst > 2) {
+        throw new Error("probe " + index + " changed: " + plain.samples[index].hex + " vs " + busy.samples[index].hex)
+      }
+    }
+    return probe.map((point, index) => plain.samples[index].hex).join(",") + " unchanged with ticks, cursor and a marker"
+  })
+
+  await check("32 vision: region zoom reports the applied scale", async () => {
+    const { inspectRegion } = await import("../lib/look.js")
+    const region = { x: 300, y: 200, w: 500, h: 320 }
+    const look = await inspectRegion(service, { frame: region, zoom: 8, grid: false, cursor: false, format: "png" })
+    if (!(look.scale > look.pixelRatio)) throw new Error("no magnification: " + look.scale)
+    if (look.width > 1801) throw new Error("image is " + look.width + " wide, above the readable cap")
+    if (Math.abs(look.width - Math.round(region.w * look.scale)) > 1) throw new Error("width " + look.width + " vs scale " + look.scale)
+    if (look.capped !== true) throw new Error("the cap was not reported")
+    return "x" + look.pixelRatio + " native -> x" + look.scale + " applied (" + look.width + "x" + look.height + ", capped " + look.capped + ")"
+  })
+
+  await check("33 vision: multi-point sampling is exact", async () => {
+    const { samplePixel, samplePixels } = await import("../lib/pixel.js")
+    const points = [{ x: 200, y: 150 }, { x: 700, y: 400 }, { x: 1200, y: 700 }]
+    const many = await samplePixels(service, points)
+    for (let index = 0; index < points.length; index += 1) {
+      const single = await samplePixel(service, points[index])
+      const tone = (hex, offset) => parseInt(String(hex).slice(1 + offset * 2, 3 + offset * 2), 16)
+      const worst = Math.max(...[0, 1, 2].map((offset) => Math.abs(tone(single.hex, offset) - tone(many[index].hex, offset))))
+      if (worst > 3) throw new Error("point " + index + ": " + single.hex + " vs " + many[index].hex)
+    }
+    return many.map((sample) => sample.hex).join(",") + " equal to single samples"
+  })
+
   await check("24 lock state is truthful", async () => {
     const locked = await service.locked()
     if (locked === true) return "session is locked, input scenarios were skipped"

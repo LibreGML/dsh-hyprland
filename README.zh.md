@@ -171,6 +171,30 @@ Wayland 定义了应用能收到的指针事件；Hyprland 另外定义了用户
 然后恢复原来的窗口与光标位置。
 
 
+## 精准看屏
+
+`hypr_look` 以显示器**原生**分辨率截图（1.25 缩放屏就是 1.25 倍），再用点采样缩放，
+既不丢细节也不造细节。每次都会报告它真正使用的缩放：
+
+```
+layout = frame.xy + imagePixel / scale     scale = pixelRatio * zoom
+```
+
+| 字段 | 含义 |
+| --- | --- |
+| `pixelRatio` | 每个逻辑像素对应的原生像素数（本机 1.25） |
+| `zoom` / `zoomRequested` / `capped` | 实际放大、请求放大、是否被可读上限压低 |
+| `scale` | 换算只需要这一个数 |
+| `width`/`height` | 图片精确尺寸 = frame x scale |
+
+`markers`、`rectangles`、`measure` 按逻辑坐标画标注，所以点击目标可以**先看见再点**。
+`probe` 从**原始**截图采样逻辑点并返回颜色，任何标注都改不了它。
+
+- `grid` 默认只在边缘画**刻度**；`gridStyle:"lines"` 才画整条网格线（会遮住内容）。
+- `decorate:false` 返回无标注的原始截图，用于像素级工作。
+- `maxEdge`（默认 1800）限制长边，避免 harness 再压缩；需要更大放大可提到 4096。
+- `hypr_pixel` 支持 `points: [{x,y}]`（最多 64 点）一次采样；带 `w`/`h` 时取平均色。
+
 ## 坐标
 
 一切坐标都是**逻辑布局像素**：窗口 \`at/size\`、光标、截图 frame、\`hypr_input\` 共用同一空间。
