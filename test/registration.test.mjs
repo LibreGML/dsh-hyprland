@@ -14,7 +14,7 @@ test('apply registers the full tool set with valid definitions', async () => {
     llm: undefined,
   }
   apply(ctx, { instance: 'nonexistent', runtimeDir: '/nonexistent', viewer: { enabled: false } })
-  assert.equal(tools.size, 22)
+  assert.equal(tools.size, 23)
   for (const definition of tools.values()) {
     assert.equal(typeof definition.name, 'string')
     assert.ok(definition.description.length > 20)
@@ -25,11 +25,38 @@ test('apply registers the full tool set with valid definitions', async () => {
     JSON.stringify(definition.parameters)
     validateNode(definition.parameters)
   }
-  assert.deepEqual([...tools.keys()].sort(), [
-    'hypr_a11y', 'hypr_act', 'hypr_bar', 'hypr_capture', 'hypr_clipboard', 'hypr_config', 'hypr_events', 'hypr_exec',
-    'hypr_help', 'hypr_input', 'hypr_keys', 'hypr_layout', 'hypr_lock', 'hypr_look', 'hypr_lua', 'hypr_monitor',
-    'hypr_overview', 'hypr_pixel', 'hypr_state', 'hypr_wait', 'hypr_window', 'hypr_workspace',
-  ])
+  const expected = [
+    'hypr_a11y',
+    'hypr_act',
+    'hypr_app',
+    'hypr_bar',
+    'hypr_capture',
+    'hypr_clipboard',
+    'hypr_config',
+    'hypr_events',
+    'hypr_exec',
+    'hypr_help',
+    'hypr_input',
+    'hypr_keys',
+    'hypr_layout',
+    'hypr_lock',
+    'hypr_look',
+    'hypr_lua',
+    'hypr_monitor',
+    'hypr_overview',
+    'hypr_pixel',
+    'hypr_state',
+    'hypr_wait',
+    'hypr_window',
+    'hypr_workspace',
+  ]
+  assert.equal(tools.size, expected.length)
+  for (const name of expected) assert.ok(tools.has(name), name + " is missing")
+  for (const tool of tools.values()) {
+    assert.equal(typeof tool.name, "string")
+    assert.equal(typeof tool.execute, "function")
+    assert.equal(typeof tool.parameters, "object")
+  }
   for (const dispose of disposers) await dispose()
 })
 

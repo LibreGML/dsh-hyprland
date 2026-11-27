@@ -1,0 +1,746 @@
+#!/usr/bin/env python3
+"""Resident AT-SPI bridge for dsh-hyprland.
+
+One process, many requests, one object cache. Every line on stdin is one JSON
+request, every line on stdout one JSON response:
+
+    {"id": 1, "op": "tree", "args": {"app": "firefox", "maxDepth": 12}}
+
+    {"id": 1, "ok": true, "value": {...}}
+
+Protocol facts this bridge is built on (at-spi2-core/xml):
+  Accessible   Name/Description/ChildCount/GetChildAtIndex/GetRoleName
+  Action       NActions/GetActions/DoAction/GetKeyBinding
+  Component    GetExtents(SCREEN)/GrabFocus/ScrollTo/Contains
+  Text         GetText/CharacterCount/GetStringAtOffset/SetCaretOffset
+  EditableText SetTextContents/InsertText/PasteText
+  Value        CurrentValue (readwrite)/MinimumValue/MaximumValue/Text
+  Selection    NSelectedChildren/GetSelectedChild/SelectChild/ClearSelection
+  Table        NRows/NColumns/GetAccessibleAt
+  Hypertext    GetNLinks/GetLink;  Hyperlink GetURI
+  Document     PageCount/GetLocale;  Application ToolkitName/Version
+
+Every rectangle is a logical layout rectangle once the caller adds the window
+origin: Wayland exposes no global surface coordinates.
+"""
+
+import json
+import os
+import sys
+import time
+import traceback
+
+MAX_DEPTH = 16
+MAX_NODES = 1200
+EVENT_TYPES = [
+    "object:state-changed:focused",
+    "object:state-changed:checked",
+    "object:state-changed:selected",
+    "object:state-changed:expanded",
+    "object:state-changed:showing",
+    "object:property-change:accessible-name",
+    "object:property-change:accessible-value",
+    "object:text-changed:insert",
+    "object:text-changed:delete",
+    "object:children-changed:add",
+    "object:children-changed:remove",
+    "window:activate",
+    "window:deactivate",
+    "window:create",
+    "window:close",
+    "focus:focus",
+]
+
+_STATE = {"running": True, "atspi": None, "cache": {}, "events": [], "listeners": []}
+
+
+def emit(payload):
+    sys.stdout.write(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+
+
+def load_atspi():
+    if _STATE["atspi"] is not None:
+        return _STATE["atspi"]
+    import gi
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
+    Atspi.init()
+    _STATE["atspi"] = Atspi
+    return Atspi
+
+
+def safe(fn, fallback=None):
+    try:
+        return fn()
+    except Exception:
+        return fallback
+
+
+def rect_of(node, Atspi, absolute=True):
+    kind = Atspi.CoordType.SCREEN if absolute else Atspi.CoordType.WINDOW
+    rect = safe(lambda: node.get_extents(kind))
+    if rect is None:
+        return None
+    x, y, w, h = rect.x, rect.y, rect.width, rect.height
+    if x <= -2147483000 or y <= -2147483000 or w < 0 or h < 0:
+        return {"x": 0, "y": 0, "w": max(w, 0), "h": max(h, 0), "offscreen": True}
+    return {"x": x, "y": y, "w": w, "h": h, "offscreen": w == 0 or h == 0}
+
+
+def state_flags(node, Atspi):
+    raw = safe(lambda: node.get_state_set())
+    if raw is None:
+        return {}
+    flags = {}
+    for name in (
+        "enabled", "visible", "showing", "focused", "focusable", "editable", "checked",
+        "selected", "expanded", "sensitive", "selectable", "active", "busy", "checked",
+    ):
+        flags[name] = bool(safe(lambda name=name: raw.contains(getattr(Atspi.StateType, name.upper())), False))
+    return flags
+
+
+def interfaces_of(node, Atspi):
+    found = []
+
+    def has(getter):
+        try:
+            return getattr(node, getter)() is not None
+        except Exception:
+            return False
+
+    if safe(lambda: (node.get_action_count() or 0) > 0, False):
+        found.append("action")
+    if safe(lambda: node.get_extents(Atspi.CoordType.SCREEN) is not None, False):
+        found.append("component")
+    if has("get_text_iface"):
+        found.append("text")
+    if has("get_editable_text_iface"):
+        found.append("editable-text")
+    if has("get_value_iface"):
+        found.append("value")
+    if has("get_selection_iface"):
+        found.append("selection")
+    if has("get_table_iface"):
+        found.append("table")
+    if has("get_hypertext_iface") or has("get_hyperlink_iface"):
+        found.append("hypertext")
+    if has("get_document_iface"):
+        found.append("document")
+    if has("get_image_iface"):
+        found.append("image")
+    if has("get_application_iface"):
+        found.append("application")
+    return found
+
+
+def action_names(node, Atspi):
+    count = safe(lambda: node.get_action_count(), 0) or 0
+    names = []
+    for index in range(min(count, 12)):
+        name = safe(lambda index=index: node.get_action_name(index))
+        if not name:
+            continue
+        keys = safe(lambda index=index: node.get_key_binding(index))
+        desc = safe(lambda index=index: node.get_action_description(index))
+        entry = {"index": index, "name": name}
+        if keys and keys != name:
+            entry["keyBinding"] = keys
+        if desc:
+            entry["description"] = desc
+        names.append(entry)
+    return names
+
+
+def text_of(node):
+    value = safe(lambda: node.get_text(0, -1))
+    return value if isinstance(value, str) else None
+
+
+def describe_role(node):
+    return safe(lambda: node.get_role_name(), "unknown")
+
+
+def serialize(node, Atspi, depth, absolute=True, withActions=False, withRect=True):
+    role = describe_role(node)
+    name = safe(lambda: node.get_name(), "") or ""
+    entry = {
+        "role": role,
+        "name": name[:200],
+        "path": None,
+        "rect": rect_of(node, Atspi, absolute) if withRect else None,
+        "state": state_flags(node, Atspi),
+    }
+    desc = safe(lambda: node.get_description())
+    if isinstance(desc, str) and desc.strip():
+        entry["description"] = desc.strip()[:400]
+    help_text = safe(lambda: node.get_help_text())
+    if isinstance(help_text, str) and help_text.strip():
+        entry["helpText"] = help_text.strip()[:200]
+    children = safe(lambda: node.get_child_count(), 0) or 0
+    entry["children"] = children
+    if withActions:
+        entry["actions"] = action_names(node, Atspi)
+    if role in ("entry", "text", "paragraph", "spin button", "combo box", "document web", "document frame"):
+        text = text_of(node)
+        if text:
+            entry["text"] = text[:4000]
+    return entry
+
+
+class Locator:
+    """A node is addressed by the application index and the child indices."""
+
+    def __init__(self, app, path):
+        self.app = int(app)
+        self.path = [int(index) for index in path]
+
+    def resolve(self, Atspi):
+        desktop = Atspi.get_desktop(0)
+        if desktop is None:
+            raise RuntimeError("the AT-SPI desktop is not available")
+        node = desktop
+        hops = [self.app] + self.path
+        for hop in hops:
+            node = safe(lambda node=node, hop=hop: node.get_child_at_index(hop))
+            if node is None:
+                raise LookupError("no node at index " + str(hop))
+        return node
+
+
+def app_nodes(Atspi):
+    desktop = Atspi.get_desktop(0)
+    if desktop is None:
+        return []
+    apps = []
+    count = safe(lambda: desktop.get_child_count(), 0) or 0
+    for index in range(min(count, 128)):
+        node = safe(lambda index=index: desktop.get_child_at_index(index))
+        if node is None:
+            continue
+        name = safe(lambda node=node: node.get_name(), "") or ""
+        apps.append({
+            "index": index,
+            "name": name,
+            "pid": safe(lambda node=node: node.get_process_id(), 0),
+            "children": safe(lambda node=node: node.get_child_count(), 0),
+            "toolkit": safe(lambda node=node: node.get_toolkit_name(), None),
+            "toolkitVersion": safe(lambda node=node: node.get_toolkit_version(), None),
+            "atspiVersion": safe(lambda node=node: node.get_version(), None),
+        })
+    return apps
+
+
+def op_apps(args):
+    Atspi = load_atspi()
+    apps = app_nodes(Atspi)
+    query = str(args.get("app") or "").lower()
+    if query:
+        apps = [app for app in apps if query in app["name"].lower()]
+    return {"apps": apps, "count": len(apps)}
+
+
+def walk(node, Atspi, depth, limits, out, prefix):
+    if limits["nodes"] <= 0:
+        return
+    limits["nodes"] -= 1
+    entry = serialize(node, Atspi, depth, withRect=limits.get("rect", True))
+    entry["path"] = prefix
+    entry["_node"] = node
+    out.append(entry)
+    if depth >= limits["depth"]:
+        return
+    children = safe(lambda: node.get_child_count(), 0) or 0
+    for index in range(min(children, 200)):
+        child = safe(lambda index=index: node.get_child_at_index(index))
+        if child is None:
+            continue
+        walk(child, Atspi, depth + 1, limits, out, prefix + [index])
+
+
+def op_tree(args):
+    Atspi = load_atspi()
+    apps = app_nodes(Atspi)
+    if args.get("app") is not None:
+        wanted = str(args["app"]).lower()
+        apps = [app for app in apps if wanted in app["name"].lower()]
+    depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 10)))
+    nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 600)))
+    all_entries = []
+    for app in apps:
+        atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
+        if atspi_app is None:
+            continue
+        entries = []
+        walk(atspi_app, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]])
+        for entry in entries:
+            entry["app"] = app["name"]
+            entry["pid"] = app["pid"]
+            entry.pop("_node", None)
+        all_entries.extend(entries)
+    return {"nodes": len(all_entries), "entries": all_entries}
+
+
+def matches(entry, args):
+    role = str(args.get("role") or "").lower()
+    if role and role not in str(entry["role"]).lower():
+        return False
+    state = str(args.get("state") or "").lower()
+    if state and entry.get("state"):
+        wanted = state in ("true", "1", "yes")
+        for name in state.split(","):
+            name = name.strip()
+            if not name:
+                continue
+            actual = entry["state"].get(name)
+            if actual is None or actual != wanted:
+                return False
+    interface = str(args.get("interface") or "").lower()
+    if interface and interface not in [value.lower() for value in entry.get("interfaces", [])]:
+        return False
+    query = str(args.get("query") or "")
+    if query:
+        haystack = " ".join([str(entry["role"]), str(entry["name"]), str(entry.get("description") or ""), str(entry.get("text") or "")])
+        if query.startswith("/") and query.endswith("/") and len(query) > 2:
+            import re
+            if re.search(query[1:-1], haystack, re.IGNORECASE) is None:
+                return False
+        elif query.lower() not in haystack.lower():
+            return False
+    return True
+
+
+def walk_cheap(node, Atspi, depth, limits, out, prefix):
+    """Walk without extents: one D-Bus round trip per node would dominate."""
+    if limits["nodes"] <= 0:
+        return
+    limits["nodes"] -= 1
+    role = describe_role(node)
+    name = safe(lambda: node.get_name(), "") or ""
+    entry = {
+        "role": role,
+        "name": name[:200],
+        "path": prefix,
+        "children": safe(lambda: node.get_child_count(), 0) or 0,
+    }
+    text_value = None
+    if role in ("entry", "text", "paragraph", "spin button", "combo box"):
+        text_value = text_of(node)
+        if text_value:
+            entry["text"] = text_value[:4000]
+    desc = safe(lambda: node.get_description())
+    if isinstance(desc, str) and desc.strip():
+        entry["description"] = desc.strip()[:300]
+    entry["_node"] = node
+    out.append(entry)
+    if depth >= limits["depth"]:
+        return
+    children = safe(lambda: node.get_child_count(), 0) or 0
+    for index in range(min(children, 200)):
+        child = safe(lambda index=index: node.get_child_at_index(index))
+        if child is not None:
+            walk_cheap(child, Atspi, depth + 1, limits, out, prefix + [index])
+
+
+def op_find(args):
+    Atspi = load_atspi()
+    apps = app_nodes(Atspi)
+    if args.get("app") is not None:
+        wanted = str(args["app"]).lower()
+        apps = [app for app in apps if wanted in app["name"].lower()]
+    depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 12)))
+    nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 600)))
+    results = []
+    wants_rect = True
+    wants_interfaces = args.get("interfaces", True) is not False
+    for app in apps:
+        atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
+        if atspi_app is None:
+            continue
+        entries = []
+        pipe_walk = [app["index"]]
+        walk_cheap(atspi_app, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, pipe_walk)
+        for entry in entries:
+            node = entry.pop("_node", None)
+            if not matches(entry, args):
+                continue
+            if node is not None:
+                entry["rect"] = rect_of(node, Atspi, True)
+                entry["state"] = state_flags(node, Atspi)
+                if wants_interfaces:
+                    entry["interfaces"] = interfaces_of(node, Atspi)
+            entry["app"] = app["name"]
+            entry["pid"] = app["pid"]
+            result = dict(entry)
+            results.append(result)
+            if len(results) >= int(args.get("limit") or 400):
+                break
+        if len(results) >= int(args.get("limit") or 400):
+            break
+    return {"matches": len(results), "entries": results}
+
+
+def op_inspect(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    entry = serialize(node, Atspi, 0, withActions=True)
+    entry["path"] = [int(args["app"])] + [int(index) for index in (args.get("path") or [])]
+    entry["interfaces"] = interfaces_of(node, Atspi)
+    values = {}
+    value_iface = safe(lambda: node.get_value_iface())
+    if value_iface is not None:
+        values["current"] = safe(lambda: value_iface.get_current_value())
+        values["minimum"] = safe(lambda: value_iface.get_minimum_value())
+        values["maximum"] = safe(lambda: value_iface.get_maximum_value())
+        values["text"] = safe(lambda: value_iface.get_text())
+    if values:
+        entry["value"] = values
+    selection = safe(lambda: node.get_selection_iface())
+    if selection is not None:
+        entry["selection"] = {
+            "count": safe(lambda: selection.get_n_selected_children(), 0),
+            "selected": [
+                safe(lambda index=index: selection.get_selected_child(index))
+                for index in range(min(safe(lambda: selection.get_n_selected_children(), 0) or 0, 32))
+            ],
+        }
+    table = safe(lambda: node.get_table_iface())
+    if table is not None:
+        entry["table"] = {
+            "rows": safe(lambda: table.get_n_rows(), 0),
+            "columns": safe(lambda: table.get_n_columns(), 0),
+            "caption": safe(lambda: table.get_caption()),
+        }
+    document = safe(lambda: node.get_document_iface())
+    if document is not None:
+        entry["document"] = {
+            "pages": safe(lambda: document.get_page_count(), 0),
+            "locale": safe(lambda: document.get_locale()),
+        }
+    text = safe(lambda: node.get_text_iface())
+    if text is not None:
+        entry["textInfo"] = {
+            "characters": safe(lambda: text.get_character_count(), 0),
+            "caret": safe(lambda: text.get_caret_offset(), 0),
+        }
+    return {"entry": entry}
+
+
+def op_actions(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    return {"actions": action_names(node, Atspi), "role": describe_role(node)}
+
+
+def op_activate(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    wanted = str(args.get("actionName") or "").strip().lower()
+    actions = action_names(node, Atspi)
+    if not actions:
+        return {"ok": False, "code": "NO_ACTION", "error": "the node exposes no accessibility action", "actions": []}
+    chosen = actions[0]
+    if wanted:
+        for action in actions:
+            if str(action["name"]).lower() == wanted:
+                chosen = action
+                break
+        else:
+            return {"ok": False, "code": "NO_ACTION", "error": "no action named " + wanted, "actions": actions}
+    result = safe(lambda: node.do_action(chosen["index"]))
+    return {
+        "ok": bool(result),
+        "actionName": chosen["name"],
+        "index": chosen["index"],
+        "actions": actions,
+    }
+
+
+def op_set_text(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    text = str(args.get("text") or "")
+    iface = safe(lambda: node.get_editable_text_iface())
+    if iface is None:
+        text_iface = safe(lambda: node.get_text_iface())
+        if text_iface is None:
+            return {"ok": False, "code": "NOT_EDITABLE", "error": "the node is not editable"}
+        safe(lambda: text_iface.set_text(0, text))
+        return {"ok": True, "method": "text-iface", "length": len(text)}
+    safe(lambda: iface.set_text_contents(text))
+    return {"ok": True, "method": "editable-text", "length": len(text)}
+
+
+def op_type_text(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_editable_text_iface())
+    text = str(args.get("text") or "")
+    if iface is None:
+        return {"ok": False, "code": "NOT_EDITABLE", "error": "the node is not editable"}
+    if args.get("replace") is True:
+        safe(lambda: iface.set_text_contents(text))
+        return {"ok": True, "method": "replace", "length": len(text)}
+    safe(lambda: iface.insert_text(len(text), text) if False else iface.insert_text(text))
+    return {"ok": True, "method": "insert", "length": len(text)}
+
+
+def op_value(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_value_iface())
+    if iface is None:
+        return {"ok": False, "code": "NO_VALUE", "error": "the node has no value interface"}
+    before = safe(lambda: iface.get_current_value())
+    if "value" in args and args["value"] is not None:
+        safe(lambda: iface.set_current_value(float(args["value"])))
+        time.sleep(0.05)
+    return {
+        "ok": True,
+        "before": before,
+        "current": safe(lambda: iface.get_current_value()),
+        "minimum": safe(lambda: iface.get_minimum_value()),
+        "maximum": safe(lambda: iface.get_maximum_value()),
+        "text": safe(lambda: iface.get_text()),
+    }
+
+
+def op_select(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_selection_iface())
+    if iface is None:
+        return {"ok": False, "code": "NO_SELECTION", "error": "the node has no selection interface"}
+    if args.get("all") is True:
+        safe(lambda: iface.select_all())
+    elif args.get("clear") is True:
+        safe(lambda: iface.clear_selection())
+        if args.get("selected") is not None:
+            safe(lambda: iface.select_child(int(args["selected"])))
+    elif args.get("selected") is not None:
+        safe(lambda: iface.select_child(int(args["selected"])))
+    count = safe(lambda: iface.get_n_selected_children(), 0) or 0
+    return {"ok": True, "count": count, "selected": [safe(lambda index=index: iface.get_selected_child(index)) for index in range(min(count, 32))]}
+
+
+def op_focus(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_component_iface())
+    if iface is None:
+        return {"ok": False, "code": "NO_COMPONENT", "error": "the node has no component interface"}
+    result = safe(lambda: iface.grab_focus())
+    time.sleep(0.05)
+    return {"ok": bool(result), "focused": state_flags(node, Atspi).get("focused")}
+
+
+def op_scroll_to(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_component_iface())
+    if iface is None:
+        return {"ok": False, "code": "NO_COMPONENT", "error": "the node has no component interface"}
+    kinds = {
+        "top": Atspi.ScrollType.TOP_LEFT,
+        "bottom": Atspi.ScrollType.BOTTOM_RIGHT,
+        "left": Atspi.ScrollType.LEFT,
+        "right": Atspi.ScrollType.RIGHT,
+        "up": Atspi.ScrollType.UP,
+        "down": Atspi.ScrollType.DOWN,
+        "anywhere": Atspi.ScrollType.ANYWHERE,
+    }
+    kind = kinds.get(str(args.get("to") or "anywhere"), Atspi.ScrollType.ANYWHERE)
+    result = safe(lambda: iface.scroll_to(kind))
+    return {"ok": bool(result), "to": str(args.get("to") or "anywhere")}
+
+
+def op_links(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    hypertext = safe(lambda: node.get_hypertext_iface())
+    if hypertext is None:
+        return {"ok": False, "code": "NO_HYPERTEXT", "error": "the node has no hypertext interface"}
+    count = safe(lambda: hypertext.get_n_links(), 0) or 0
+    links = []
+    for index in range(min(count, 200)):
+        link = safe(lambda index=index: hypertext.get_link(index))
+        if link is None:
+            continue
+        links.append({
+            "index": index,
+            "uri": safe(lambda link=link: link.get_uri(0)),
+            "startIndex": safe(lambda link=link: link.get_start_index()),
+            "endIndex": safe(lambda link=link: link.get_end_index()),
+        })
+    return {"ok": True, "links": links}
+
+
+def op_table(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_table_iface())
+    if iface is None:
+        return {"ok": False, "code": "NO_TABLE", "error": "the node has no table interface"}
+    row = args.get("row")
+    column = args.get("column")
+    value = {}
+    if row is not None and column is not None:
+        cell = safe(lambda: iface.get_accessible_at(int(row), int(column)))
+        if cell is not None:
+            value["cell"] = serialize(cell, Atspi, 0)
+        value["description"] = {
+            "row": safe(lambda: iface.get_row_description(int(row))),
+            "column": safe(lambda: iface.get_column_description(int(column))),
+        }
+        value["extent"] = safe(lambda: list(iface.get_row_column_extents_at(int(row), int(column)) or []))
+    return {
+        "ok": True,
+        "rows": safe(lambda: iface.get_n_rows(), 0),
+        "columns": safe(lambda: iface.get_n_columns(), 0),
+        **value,
+    }
+
+
+def op_document(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    iface = safe(lambda: node.get_document_iface())
+    if iface is None:
+        return {"ok": False, "code": "NO_DOCUMENT", "error": "the node has no document interface"}
+    return {"ok": True, "pages": safe(lambda: iface.get_page_count(), 0), "locale": safe(lambda: iface.get_locale())}
+
+
+def op_attributes(args):
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    values = {}
+    text = safe(lambda: node.get_text_iface())
+    if text is not None:
+        values["text"] = {
+            "default": dict(safe(lambda: text.get_default_attributes(), {}) or {}),
+            "runs": dict(safe(lambda: text.get_attribute_run(0, True), {}) or {}) if True else {},
+        }
+    document = safe(lambda: node.get_document_iface())
+    if document is not None:
+        values["document"] = dict(safe(lambda: document.get_attributes(), {}) or {})
+    return {"attributes": values}
+
+
+def op_events(args):
+    events = list(_STATE["events"])
+    _STATE["events"].clear()
+    return {"events": events}
+
+
+def op_clear(args):
+    _STATE["events"].clear()
+    return {"cleared": True}
+
+
+def install_listener(Atspi, types):
+    try:
+        listener = Atspi.EventListener.new(lambda event: _STATE["events"].append({
+            "type": safe(lambda: event.type),
+            "source": safe(lambda: event.source.get_name() if event.source is not None else None),
+            "detail1": safe(lambda: event.detail1),
+            "detail2": safe(lambda: event.detail2),
+            "timestamp": safe(lambda: event.timestamp),
+        }) or len(_STATE["events"]) < 4000)
+    except Exception:
+        return {"listening": False, "error": "this Atspi build has no EventListener.new"}
+    registered = []
+    failed = []
+    for kind in types:
+        try:
+            listener.register(kind)
+            registered.append(kind)
+        except Exception:
+            failed.append(kind)
+    _STATE["listeners"].append(listener)
+    return {"listening": len(registered) > 0, "registered": registered, "failed": failed}
+
+
+def op_subscribe(args):
+    Atspi = load_atspi()
+    types = args.get("types") or EVENT_TYPES
+    return install_listener(Atspi, [str(kind) for kind in types])
+
+
+def op_ping(args):
+    Atspi = load_atspi()
+    return {
+        "atspiVersion": safe(lambda: Atspi.get_version()),
+        "pid": os.getpid(),
+        "apps": len(app_nodes(Atspi)),
+    }
+
+
+OPERATIONS = {
+    "ping": op_ping,
+    "apps": op_apps,
+    "tree": op_tree,
+    "find": op_find,
+    "inspect": op_inspect,
+    "actions": op_actions,
+    "activate": op_activate,
+    "set-text": op_set_text,
+    "type-text": op_type_text,
+    "value": op_value,
+    "select": op_select,
+    "focus": op_focus,
+    "scroll-to": op_scroll_to,
+    "links": op_links,
+    "table": op_table,
+    "document": op_document,
+    "attributes": op_attributes,
+    "events": op_events,
+    "clear-events": op_clear,
+    "subscribe": op_subscribe,
+}
+
+
+def main():
+    load_atspi()
+    _STATE["listeners"].append(install_listener(_STATE["atspi"], EVENT_TYPES))
+    emit({"ready": True, "pid": os.getpid(), "events": True})
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            request = json.loads(line)
+        except Exception as error:
+            emit({"id": None, "ok": False, "code": "BAD_REQUEST", "error": str(error)})
+            continue
+        request_id = request.get("id")
+        op = request.get("op")
+        if op == "quit":
+            emit({"id": request_id, "ok": True, "value": {"bye": True}})
+            return
+        handler = OPERATIONS.get(str(op))
+        if handler is None:
+            emit({"id": request_id, "ok": False, "code": "UNKNOWN_OP", "error": "unknown op " + str(op)})
+            continue
+        try:
+            value = handler(request.get("args") or {})
+            emit({"id": request_id, "ok": True, "value": value})
+        except LookupError as error:
+            emit({"id": request_id, "ok": False, "code": "NOT_FOUND", "error": str(error)})
+        except Exception as error:
+            emit({
+                "id": request_id,
+                "ok": False,
+                "code": "INTERNAL",
+                "error": str(error),
+                "trace": traceback.format_exc().splitlines()[-3:],
+            })
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
+    except BrokenPipeError:
+        pass

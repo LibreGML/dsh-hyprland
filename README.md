@@ -166,6 +166,65 @@ Dispatchers that drive the pointer itself: `hl.dsp.cursor.move({x,y})`,
 button and axis codes, what can be injected, and the options that change how
 it behaves (`follow_mouse`, `scroll_event_delay`, `drag_threshold`).
 
+## Accessibility: GTK, Qt and Firefox
+
+A resident bridge (`lib/a11y/bridge.py`) owns the AT-SPI connection, so a read
+costs 1-3 ms instead of the 100-300 ms a fresh interpreter costs, and every
+action is verified by re-reading the node.
+
+```json
+{"action": "apps"}
+{"action": "find", "app": "firefox", "role": "document web"}
+{"action": "activate", "app": "yad", "role": "check"}
+{"action": "set-text", "app": "yad", "role": "text", "text": "hello"}
+{"action": "value", "role": "slider", "value": 50}
+{"action": "select", "role": "list", "selected": 2}
+{"action": "scroll-to", "role": "scroll pane", "to": "bottom"}
+{"action": "links", "role": "document web"}
+{"action": "table", "role": "table", "row": 1, "column": 2}
+{"action": "document", "role": "document web"}
+{"action": "attributes", "role": "text"}
+{"action": "wait", "role": "button", "mode": "state"}
+```
+
+| Interface | Used for |
+| --- | --- |
+| `Action` | `activate` invokes the element action (`DoAction`), or reports `NO_ACTION` |
+| `Component` | `rect`/`center`, `focus` (`GrabFocus`), `scroll-to` (`ScrollTo`) |
+| `Text` / `EditableText` | `set-text`, `type`, `attributes`, caret offsets |
+| `Value` | `value` reads and sets `CurrentValue` |
+| `Selection` | `select` (`SelectChild`, `SelectAll`, `ClearSelection`) |
+| `Table` | `table` reads rows, columns, descriptions and the cell |
+| `Hypertext` | `links` reads every URI with its text range |
+| `Document` | `document` reads pages and locale |
+
+### Why an application is not bridged
+
+`hypr_app action:"status"` says which applications are bridged and which need an
+environment, with the exact variables:
+
+| Toolkit | Environment | Why |
+| --- | --- | --- |
+| GTK3 / GTK4 | `GTK_MODULES=gail:atk-bridge`, `NO_AT_BRIDGE=0` | GTK publishes its ATK/AT-SPI tree only through the bridge module |
+| Qt5 / Qt6 | `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1` | Qt activates its QSpiAccessibleBridge only with this variable |
+| Firefox / Gecko | `GNOME_ACCESSIBILITY=1`, `MOZ_ENABLE_WAYLAND=1` | Firefox reads it at start-up; a running instance cannot be switched on |
+
+`hypr_app action:"relaunch"` stops the application and starts it again with that
+environment (Firefox needs this, because `accessibility.force_disabled` is read once).
+`hypr_app action:"enable"` flips `org.a11y.Status IsEnabled` at runtime, recorded in
+the ledger so `hypr_config action:"restore-runtime"` puts it back.
+
+### Web content: what is real
+
+| Application | Page readable | How |
+| --- | --- | --- |
+| Firefox | yes | `document web` node with roles, text and rectangles (verified live) |
+| WebKitGTK / Tauri (clash-verge) | no | AT-SPI exposes only the GTK chrome; this build has no WebKitWebDriver and the remote inspector needs a client handshake |
+
+`hypr_app action:"probe-webview"` tests `WEBKIT_INSPECTOR_SERVER` and reports the
+truth: the socket may listen, but without the binary handshake the DOM stays
+unreachable. Read those windows by pixels with `hypr_look` and act with `hypr_input`.
+
 ## Actions, not keybinds
 
 A keybinding is personal: one user's `XF86AudioRaiseVolume` calls `pamixer`, another's

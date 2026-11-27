@@ -111,6 +111,43 @@ Wayland 定义了应用能收到的指针事件；Hyprland 另外定义了用户
 `hypr_state what:["pointer"]` 会返回实时状态：光标、设备、按键与轴编码、能注入什么，
 以及影响行为的选项（`follow_mouse`、`scroll_event_delay`、`drag_threshold`）。
 
+## 无障碍：GTK、Qt、Firefox
+
+常驻桥（`lib/a11y/bridge.py`）持有 AT-SPI 连接，读取只要 1–3ms（不是每次 100–300ms 起进程），
+每个动作都回读节点验证。
+
+| 接口 | 用途 |
+| --- | --- |
+| `Action` | `activate` 调用元素动作（`DoAction`），没有动作时如实返回 `NO_ACTION` 并回退到「聚焦 + 激活键」 |
+| `Component` | `rect`/`center`、`focus`（`GrabFocus`）、`scroll-to`（`ScrollTo`） |
+| `Text` / `EditableText` | `set-text`、`type`、`attributes` |
+| `Value` | `value` 读写 `CurrentValue` |
+| `Selection` | `select` |
+| `Table` / `Hypertext` / `Document` | `table`、`links`、`document` |
+
+### 为什么某个应用没桥接
+
+`hypr_app action:"status"` 会列出每个应用的 toolkit、是否已桥接、以及它**需要的确切环境变量**：
+
+| Toolkit | 环境 | 原因 |
+| --- | --- | --- |
+| GTK3 / GTK4 | `GTK_MODULES=gail:atk-bridge`、`NO_AT_BRIDGE=0` | GTK 只有加载桥模块才发布 ATK/AT-SPI 树 |
+| Qt5 / Qt6 | `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1` | Qt 只认这个变量才启用 QSpiAccessibleBridge |
+| Firefox / Gecko | `GNOME_ACCESSIBILITY=1`、`MOZ_ENABLE_WAYLAND=1` | Firefox 只在**启动时**读它，运行中无法补开 |
+
+`hypr_app action:"relaunch"` 会停掉应用并用上述环境重启；`action:"enable"` 运行时翻转
+`org.a11y.Status IsEnabled`（记入 ledger，`hypr_config restore-runtime` 可还原）。
+
+### Web 内容：哪些是真的
+
+| 应用 | 能否读页面 | 方式 |
+| --- | --- | --- |
+| Firefox | 能 | `document web` 节点，含角色、文本、矩形（已实测） |
+| WebKitGTK / Tauri（clash-verge） | 不能 | AT-SPI 只暴露 GTK 外壳；本机没有 WebKitWebDriver，inspector 需要客户端握手 |
+
+`hypr_app action:"probe-webview"` 会探测 `WEBKIT_INSPECTOR_SERVER` 并如实报告：端口可能在监听，
+但没有二进制握手就读不到 DOM。这类窗口用 `hypr_look` 看像素、`hypr_input` 操作。
+
 ## 动作，而不是快捷键
 
 快捷键是私人的：有人 `XF86AudioRaiseVolume` 调 `pamixer`，有人调 `wpctl`，还有人根本没有媒体键。

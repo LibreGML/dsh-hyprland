@@ -132,6 +132,17 @@ console.log(
     ", volume " + (baseline.volume?.percent ?? "?") + "%, clipboard " + (baseline.clipboard === null ? "none" : baseline.clipboard.length + " chars"),
 )
 
+// stray guard: close anything a previous crashed run left behind, so a
+// failure never turns into a cascade of false results.
+for (const leftover of await service.windows().catch(() => [])) {
+  const className = String(leftover.class)
+  const workspace = String(leftover.workspace?.name)
+  if (className === "yad" || className.startsWith("dsh-") || (className === "kitty" && workspace !== "1")) {
+    await service.dispatchExpression('hl.dsp.window.close({ window = "address:' + leftover.address + '" })').catch(() => {})
+  }
+}
+await wait(400)
+
 let scratch = null
 try {
   await check("1 real session state", async () => {
@@ -656,7 +667,7 @@ try {
       return read?.results?.[0]?.element?.center ? read.results[0].element : null
     }, { timeoutMs: 8000 })
     await tool.execute({ action: "pointer", kind: "move", at: node.center }, signal)
-    await tool.execute({ action: "pointer", kind: "down", button: "left" }, signal)
+    await tool.execute({ action: "pointer", kind: "down", button: "left", at: node.center, clearDrag: true }, signal)
     await wait(120)
     await tool.execute({ action: "pointer", kind: "up", button: "left" }, signal)
     const toggled = await until("hold toggled the checkbox", async () => {
@@ -768,6 +779,96 @@ try {
     }
     return many.map((sample) => sample.hex).join(",") + " equal to single samples"
   })
+
+  await check("34 a11y apps explain every toolkit", async () => {
+    const { applications } = await import("../lib/a11y/session.js")
+    const result = await applications(service)
+    if (result.count < 2) throw new Error("only " + result.count + " application(s)")
+    const firefox = result.apps.find((app) => app.name === "Firefox")
+    if (!firefox) throw new Error("Firefox is not in the accessibility tree")
+    if (firefox.bridged !== true) throw new Error("Firefox is not bridged")
+    const unbridged = result.apps.filter((app) => app.bridged !== true && app.needs !== null)
+    for (const app of unbridged) {
+      if (!app.needs.env || Object.keys(app.needs.env).length === 0) throw new Error(app.name + " has no environment")
+      if (!app.needs.reason) throw new Error(app.name + " has no reason")
+    }
+    return result.count + " app(s), FireFox bridged, " + unbridged.length + " need an environment"
+  })
+
+  await check("35 Firefox page is readable and linkable", async () => {
+    const { a11y } = await import("../lib/a11y.js")
+    const { inspect, links } = await import("../lib/a11y/actions.js")
+    const document = await inspect(service, { app: "firefox", role: "document web" })
+    if (!document || document.role !== "document web") throw new Error("no document web node")
+    if (!(document.rect.w > 100 && document.rect.h > 100)) throw new Error("the page has no geometry")
+    if (!(document.interfaces ?? []).includes("hypertext")) throw new Error("no hypertext interface")
+    const found = await a11y(service, { action: "find", app: "firefox", query: "DeepSeek" })
+    if (found.count < 1) throw new Error("no page text matched")
+    const pageLinks = await links(service, { app: "firefox", role: "document web" })
+    return document.name.slice(0, 40) + " " + document.rect.w + "x" + document.rect.h + ", " + (pageLinks.links?.length ?? 0) + " link(s), " + found.count + " text match(es)"
+  })
+
+  await check("36 GTK3 widget: action, focus+key and text", async () => {
+    const { createA11yTool } = await import("../lib/tools/a11y.js")
+    const tool = createA11yTool({ service })
+    const env = { ...service.env, GTK_MODULES: "gail:atk-bridge" }
+    const dialog = spawn("yad", ["--title=dsh-live-a11y2", "--form", "--field=Toggle:CHK", "--field=Name:entry", "--button=OK:0", "--center"], {
+      env,
+      stdio: "ignore",
+      detached: true,
+    })
+    dialog.unref()
+    await until("yad window", async () => (await service.findWindow("class:yad")) ?? null, { timeoutMs: 8000 })
+    const box = await until("check box", async () => {
+      const found = await tool.execute({ action: "find", app: "yad", role: "check" }, { signal: new AbortController().signal }).catch(() => null)
+      return found?.results?.[0]?.logical ? found.results[0] : null
+    }, { timeoutMs: 8000 })
+    if (box.state?.checked !== false) throw new Error("the check box did not start unchecked")
+    const clicked = await tool.execute({ action: "activate", app: "yad", role: "check" }, { signal: new AbortController().signal })
+    if (clicked.verified !== true) throw new Error("activation was not verified: " + JSON.stringify(clicked.before) + " -> " + JSON.stringify(clicked.after))
+    const toggled = await until("check box toggled", async () => {
+      const found = await tool.execute({ action: "find", app: "yad", role: "check" }, { signal: new AbortController().signal }).catch(() => null)
+      return found?.results?.[0]?.state?.checked === true ? found.results[0] : null
+    }, { timeoutMs: 4000 })
+    const typed = await tool.execute({ action: "set-text", app: "yad", role: "text", text: "dsh-a11y-text" }, { signal: new AbortController().signal })
+    if (typed.verified === false) throw new Error("set-text was rejected: " + JSON.stringify(typed))
+    const value = await tool.execute({ action: "attributes", app: "yad", role: "text" }, { signal: new AbortController().signal }).catch(() => null)
+    void value
+    await dispatch("window.close", { window: "class:yad" })
+    return "clicked " + clicked.how + " (" + clicked.before.checked + " -> " + toggled.state.checked + "), typed " + typed.length + " chars"
+  })
+
+  await check("37 Qt6 application is readable", async () => {
+    const { createA11yTool } = await import("../lib/tools/a11y.js")
+    const tool = createA11yTool({ service })
+    const spawned = spawn("qt6ct", [], { env: { ...service.env, QT_LINUX_ACCESSIBILITY_ALWAYS_ON: "1" }, stdio: "ignore", detached: true })
+    spawned.unref()
+    const found = await until("qt6ct tree", async () => {
+      const read = await tool.execute({ action: "find", app: "qt6ct" }, { signal: new AbortController().signal }).catch(() => null)
+      return read?.count > 0 ? read : null
+    }, { timeoutMs: 9000 })
+    await dispatch("window.close", { window: "class:qt6ct" })
+    const roles = new Set((found.results ?? []).map((entry) => entry.role))
+    return found.count + " Qt6 node(s), roles: " + [...roles].slice(0, 6).join(",")
+  })
+
+  await check("38 WebKitGTK is reported honestly", async () => {
+    const { probeInspector } = await import("../lib/a11y/webview.js")
+    const probe = await probeInspector(service, { port: 9222 })
+    if (probe.listening === false && !probe.reason) throw new Error("no reason for an unreachable inspector")
+    const status = await runA11yStatus()
+    const webkit = status.find((app) => /webkit|tauri|clash/i.test(app.name))
+    if (webkit && webkit.bridged && webkit.children === 0) {
+      throw new Error("a WebKitGTK app is reported as bridged without any tree")
+    }
+    return "inspector listening: " + probe.listening + ", domReachable: " + probe.domReachable
+  })
+
+  async function runA11yStatus() {
+    const { applications } = await import("../lib/a11y/session.js")
+    const result = await applications(service)
+    return result.apps
+  }
 
   await check("24 lock state is truthful", async () => {
     const locked = await service.locked()
