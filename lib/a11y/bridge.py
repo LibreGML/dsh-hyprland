@@ -284,8 +284,15 @@ def op_tree(args):
 
 def matches(entry, args):
     role = str(args.get("role") or "").lower()
-    if role and role not in str(entry["role"]).lower():
-        return False
+    if role:
+        # An exact role first: a substring match made page tab also match
+        # the page tab list container, and closing that closed the window.
+        actual = str(entry["role"]).lower()
+        if args.get("roleExact", True):
+            if actual != role:
+                return False
+        elif role not in actual:
+            return False
     state = str(args.get("state") or "").lower()
     if state and entry.get("state"):
         wanted = state in ("true", "1", "yes")
@@ -354,6 +361,10 @@ def op_find(args):
     results = []
     wants_rect = True
     wants_interfaces = args.get("interfaces", True) is not False
+    # an exact role first, then a substring role when nothing matched: the
+    # docs promise a substring, but "page tab" must not also match the
+    # "page tab list" container
+    role_argument = args.get("role")
     for app in apps:
         atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
         if atspi_app is None:
@@ -378,6 +389,10 @@ def op_find(args):
                 break
         if len(results) >= int(args.get("limit") or 400):
             break
+    if role_argument and len(results) == 0 and args.get("roleExact", True):
+        retry = dict(args)
+        retry["roleExact"] = False
+        return op_find(retry)
     return {"matches": len(results), "entries": results}
 
 

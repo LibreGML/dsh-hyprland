@@ -874,6 +874,22 @@ try {
     return many.map((sample) => sample.hex).join(",") + " equal to single samples"
   })
 
+
+  await check("39 role matching is exact first", async () => {
+    const { a11y } = await import("../lib/a11y.js")
+    // "page tab" also matched the "page tab list" container, and activating
+    // that container (then Ctrl+W) closed the whole Firefox window.
+    const tabs = await a11y(service, { action: "find", app: "firefox", role: "page tab" })
+    if (tabs.count < 1) throw new Error("no page tab matched")
+    for (const tab of tabs.results ?? []) {
+      if (tab.role !== "page tab") throw new Error("role matched " + tab.role)
+      if (tab.children === 0) throw new Error("tab has no close button: " + JSON.stringify(tab.name))
+    }
+    const loose = await a11y(service, { action: "find", app: "firefox", role: "tab" })
+    const roles = new Set((loose.results ?? []).map((entry) => entry.role))
+    if (roles.size < 1) throw new Error("the substring role matched nothing")
+    return tabs.count + " exact page tab(s), substring roles: " + [...roles].join(",")
+  })
   await check("34 a11y apps explain every toolkit", async () => {
     const { applications } = await import("../lib/a11y/session.js")
     const result = await applications(service)
