@@ -40,6 +40,8 @@
   },
   "scripts": {
     "test": "node --test test/",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "acceptance": "node scripts/acceptance.mjs --yes",
+    "verify": "bash scripts/live-verify.sh"
   }
 }

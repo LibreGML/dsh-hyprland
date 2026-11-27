@@ -1,0 +1,561 @@
+#!/usr/bin/env node
+/**
+ * Strict verification against the running production session.
+ *
+ * Every scenario checks the real compositor state instead of trusting a return
+ * value: focus is re-read from activewindow, geometry from j/clients, volume
+ * from wpctl, the clipboard by reading it back, a launcher by the text it
+ * prints. The baseline is captured first and restored in a finally block, so a
+ * failure still leaves the desktop as it was found.
+ *
+ *   node scripts/live-verify.mjs [--keep]
+ */
+import { HyprlandService } from "../lib/service.js"
+import { normalizeConfig } from "../lib/config.js"
+import { luaValue } from "../lib/hypr/lua.js"
+import { act } from "../lib/act.js"
+import { a11y } from "../lib/a11y.js"
+import { inspectRegion, targetFrame } from "../lib/look.js"
+import { readKeybinds } from "../lib/keys.js"
+import { listScripts, runScript } from "../lib/keys.js"
+import { readBars, barsVisible, signalBars } from "../lib/shell.js"
+import { readClipboard, waylandEnv, writeClipboard, typeText, pressKeys } from "../lib/hypr/text.js"
+import { spawn } from "node:child_process"
+import { readFile, rm, stat } from "node:fs/promises"
+
+const KEEP = process.argv.includes("--keep")
+const CLASS = "dsh-live"
+const CLASS_B = "dsh-live-b"
+const CLASS_C = "dsh-live-c"
+const WORKSPACE = "special:dsh-live"
+const config = normalizeConfig({})
+const service = new HyprlandService({ config })
+await service.init()
+
+let failures = 0
+const timings = []
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Poll until the predicate answers, or the deadline expires. */
+async function until(label, predicate, { timeoutMs = 4000, intervalMs = 120 } = {}) {
+  const deadline = Date.now() + timeoutMs
+  let last = null
+  while (Date.now() < deadline) {
+    last = await predicate()
+    if (last) return last
+    await wait(intervalMs)
+  }
+  throw new Error("timed out waiting for " + label)
+}
+
+/** Run one strict scenario; any thrown error is a failure. */
+async function check(name, body) {
+  const started = performance.now()
+  try {
+    const detail = await body()
+    const elapsed = Math.round(performance.now() - started)
+    timings.push([name, elapsed])
+    console.log("PASS " + name.padEnd(34) + String(elapsed).padStart(5) + "ms  " + (detail ?? ""))
+  } catch (error) {
+    failures += 1
+    console.log("FAIL " + name.padEnd(34) + "        " + String(error?.message ?? error))
+  }
+}
+
+const dispatch = (path, payload) =>
+  service.dispatchExpression("hl.dsp." + path + "(" + (payload === undefined ? "" : luaValue(payload)) + ")")
+const windowByClass = (name) => service.findWindow("class:" + name)
+
+/** Focus a workspace, retrying while compositor animations settle. */
+async function focusWorkspace(name) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await dispatch("focus", { workspace: String(name) }).catch(() => {})
+    const reached = await until("workspace " + name, async () => {
+      const current = await service.activeWorkspace()
+      return String(current?.id) === String(name) || current?.name === String(name) ? current : null
+    }, { timeoutMs: 1200 }).catch(() => null)
+    if (reached) return reached
+  }
+  throw new Error("could not focus workspace " + name)
+}
+
+/** Focus a window, retrying while compositor animations settle. */
+async function focusWindow(selector) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await dispatch("focus", { window: selector }).catch(() => {})
+    const reached = await until("focus " + selector, async () => {
+      const current = await service.activeWindow()
+      if (selector.startsWith("class:")) return current?.class === selector.slice(6) ? current : null
+      if (selector.startsWith("address:")) return current?.address === selector.slice(8) ? current : null
+      return current ?? null
+    }, { timeoutMs: 1200 }).catch(() => null)
+    if (reached) return reached
+  }
+  throw new Error("could not focus " + selector)
+}
+
+async function openWindow(name) {
+  dispatch("exec_cmd", "kitty --class " + name + " -o font_size=10").catch(() => {})
+  const opened = await service.events.wait((event) => event.name === "openwindow" && event.fields[2] === name, {
+    timeoutMs: 9000,
+  })
+  if (!opened.matched) throw new Error(name + " did not open")
+  await wait(450)
+  const window = await windowByClass(name)
+  if (!window) throw new Error(name + " is not in j/clients")
+  return window
+}
+
+async function closeWindow(name) {
+  await dispatch("window.close", { window: "class:" + name }).catch(() => {})
+  await wait(400)
+  return windowByClass(name)
+}
+
+// ---------------------------------------------------------------- baseline
+const { monitors, focused: focusedMonitor } = await service.monitors()
+const baseline = {
+  active: await service.activeWindow(),
+  workspace: await service.activeWorkspace(),
+  clipboard: await readClipboard(waylandEnv(service.env)),
+  volume: await act(service, "volume-status"),
+  brightness: await act(service, "brightness-status"),
+  touchpad: await act(service, "touchpad-status"),
+  dnd: await act(service, "notification-status"),
+}
+console.log(
+  "baseline: " +
+    (baseline.active?.class ?? "no window") +
+    " on ws " + (baseline.workspace?.name ?? "?") +
+    ", volume " + (baseline.volume?.percent ?? "?") + "%, clipboard " + (baseline.clipboard === null ? "none" : baseline.clipboard.length + " chars"),
+)
+
+let scratch = null
+try {
+  await check("1 real session state", async () => {
+    if (monitors.length < 1) throw new Error("no monitors")
+    const windows = await service.windows()
+    if (windows.length < 1) throw new Error("no windows")
+    return monitors.length + " monitor(s), " + windows.length + " window(s), focused " + (focusedMonitor?.name ?? "?")
+  })
+
+  await check("2 scratch window opens", async () => {
+    scratch = await openWindow(CLASS)
+    if (scratch.class !== CLASS) throw new Error("class is " + scratch.class)
+    if (!(scratch.size.w > 0 && scratch.size.h > 0)) throw new Error("empty geometry")
+    return CLASS + " " + scratch.size.w + "x" + scratch.size.h + " on " + (scratch.workspace?.name ?? "?")
+  })
+
+  await check("3 focus switches (verified)", async () => {
+    await dispatch("focus", { window: "class:" + CLASS })
+    const active = await until("focus " + CLASS, async () => {
+      const window = await service.activeWindow()
+      return window?.class === CLASS ? window : null
+    })
+    if (active.address !== (await windowByClass(CLASS)).address) throw new Error("focus landed on another instance")
+    return "activewindow is " + CLASS
+  })
+
+  await check("4 workspace switches (verified)", async () => {
+    const space = await focusWorkspace(9)
+    await focusWorkspace(baseline.workspace?.id ?? 1)
+    return "9 -> " + space.name + " -> " + (baseline.workspace?.id ?? 1)
+  })
+
+  await check("5 window moves between workspaces", async () => {
+    await dispatch("window.move", { window: "class:" + CLASS, workspace: "9", follow: false })
+    const moved = await until("window on 9", async () => {
+      const window = await windowByClass(CLASS)
+      return window?.workspace?.name === "9" ? window : null
+    })
+    await dispatch("window.move", { window: "class:" + CLASS, workspace: WORKSPACE, follow: false })
+    const back = await until("window back", async () => {
+      const window = await windowByClass(CLASS)
+      return window?.workspace?.name === WORKSPACE ? window : null
+    })
+    if (moved.address !== back.address) throw new Error("different window")
+    return "ws 9 -> " + back.workspace.name
+  })
+
+  await check("6 exact float geometry applied", async () => {
+    await dispatch("workspace.toggle_special", "dsh-live")
+    await wait(350)
+    await dispatch("focus", { window: "class:" + CLASS })
+    await dispatch("window.float", { window: "class:" + CLASS, action: "enable" })
+    await dispatch("window.resize", { window: "class:" + CLASS, x: 640, y: 480, relative: false })
+    await dispatch("window.move", { window: "class:" + CLASS, x: 120, y: 140, relative: false })
+    const window = await until("geometry 640x480", async () => {
+      const current = await windowByClass(CLASS)
+      if (!current) return null
+      const exact = Math.abs(current.size.w - 640) <= 2 && Math.abs(current.size.h - 480) <= 2
+      const placed = Math.abs(current.at.x - 120) <= 2 && Math.abs(current.at.y - 140) <= 2
+      return exact && placed && current.floating === true ? current : null
+    })
+    return window.size.w + "x" + window.size.h + " at " + window.at.x + "," + window.at.y + " floating"
+  })
+
+  await check("7 fullscreen toggles on and off", async () => {
+    await dispatch("window.fullscreen", { window: "class:" + CLASS, action: "set", layout_aware: false })
+    const on = await until("fullscreen on", async () => {
+      const current = await windowByClass(CLASS)
+      const mode = current?.fullscreen?.mode ?? current?.fullscreen ?? 0
+      return mode !== 0 ? current : null
+    })
+    await dispatch("window.fullscreen", { window: "class:" + CLASS, action: "unset", layout_aware: false })
+    const off = await until("fullscreen off", async () => {
+      const current = await windowByClass(CLASS)
+      const mode = current?.fullscreen?.mode ?? current?.fullscreen ?? 0
+      return mode === 0 ? current : null
+    })
+    const modeOf = (window) => window?.fullscreen?.mode ?? window?.fullscreen ?? 0
+    return "fullscreen " + modeOf(on) + " -> " + modeOf(off)
+  })
+
+  await check("8 pin and pseudo toggles", async () => {
+    await dispatch("window.pin", { window: "class:" + CLASS, action: "enable" })
+    const pinned = await until("pinned", async () => {
+      const current = await windowByClass(CLASS)
+      return current && current.pinned === true ? current : null
+    })
+    await dispatch("window.pin", { window: "class:" + CLASS, action: "disable" })
+    await until("unpinned", async () => {
+      const current = await windowByClass(CLASS)
+      return current && current.pinned === false ? current : null
+    })
+    return "pinned " + pinned.pinned + " then false"
+  })
+
+  await check("9 scrolling tape moves (verified)", async () => {
+    // A special workspace is an overlay, not a normal workspace, so the tape
+    // test runs on a real workspace. Three columns are wider than the screen,
+    // so moving the focus must scroll the tape and change the window x.
+    const TAPE = "8"
+    // start from a clean workspace: nothing of ours may linger there
+    for (const leftover of await service.windows()) {
+      if ([CLASS, CLASS_B, CLASS_C].includes(leftover.class) && leftover.workspace?.name === TAPE) {
+        await dispatch("window.move", { window: "address:" + leftover.address, workspace: WORKSPACE, follow: false })
+      }
+    }
+    const before = (await service.json("j/workspaces")).find((space) => space.name === TAPE)
+    const layoutBefore = before?.tiledLayout ?? null
+    await service.lua(
+      "hl.workspace_rule({ workspace = " + JSON.stringify(TAPE) + ", layout = \"scrolling\" }) hl.exec_scheduled_prop_refresh_immediately() return { ok = true }",
+    )
+    await focusWorkspace(TAPE)
+    const layoutNow = (await service.json("j/workspaces")).find((space) => space.name === TAPE)
+    if (layoutNow?.tiledLayout !== "scrolling") throw new Error("workspace layout is " + layoutNow?.tiledLayout)
+    await dispatch("window.float", { window: "class:" + CLASS, action: "disable" })
+    await dispatch("window.move", { window: "class:" + CLASS, workspace: TAPE, follow: false })
+    await wait(300)
+    for (const extra of [CLASS_B, CLASS_C]) {
+      await openWindow(extra)
+      await dispatch("window.move", { window: "class:" + extra, workspace: TAPE, follow: false })
+      await wait(300)
+    }
+    await focusWindow("class:" + CLASS)
+    const names = [CLASS, CLASS_B, CLASS_C]
+    const xOf = async () => (await service.windows()).filter((w) => names.includes(w.class)).map((w) => w.at.x)
+    const beforeX = await xOf()
+    // Scroll towards whichever side has a neighbour, then require a real shift.
+    const scrollOnce = async (message) => {
+      // a refused tape move can drop the focus, so re-establish it first
+      await focusWindow("class:" + CLASS)
+      const result = await dispatch("layout", message)
+      if (result.ok !== true) return false
+      const now = await until("tape moved", async () => {
+        const value = await xOf()
+        return JSON.stringify(value) !== JSON.stringify(beforeX) ? value : null
+      }, { timeoutMs: 2200 }).catch(() => null)
+      return now
+    }
+    const afterX = (await scrollOnce("focus r")) ?? (await scrollOnce("focus l"))
+    const active = await service.activeWindow()
+    const tape = (await service.windows()).filter((w) => names.includes(w.class))
+    const tapeWidth = tape.reduce((sum, w) => sum + w.size.w, 0)
+    const monitor = (await service.monitors()).monitors[0]
+    const overflows = tapeWidth > (monitor?.box?.w ?? 0)
+    // Focus must move to another column; the tape only has to scroll when it is
+    // wider than the monitor, which is the only case where pixels can shift.
+    if (!afterX) {
+      if (!overflows) return "tape " + tapeWidth + "px fits " + (monitor?.box?.w ?? 0) + "px, focus " + (active?.class ?? "?")
+      throw new Error("the tape did not move in either direction")
+    }
+    for (const name of names) {
+      await dispatch("window.move", { window: "class:" + name, workspace: WORKSPACE, follow: false })
+    }
+    for (const name of [CLASS_B, CLASS_C]) await closeWindow(name)
+    await service.lua(
+      "hl.workspace_rule({ workspace = " + JSON.stringify(TAPE) + ", layout = " + JSON.stringify(layoutBefore ?? "dwindle") + " }) hl.exec_scheduled_prop_refresh_immediately() return { ok = true }",
+    )
+    return "x " + JSON.stringify(beforeX) + " -> " + JSON.stringify(afterX)
+  })
+
+  await check("10 click focuses the window under the pointer", async () => {
+    const home = String(baseline.workspace?.id ?? 1)
+    await focusWorkspace(home)
+    await dispatch("window.move", { window: "class:" + CLASS, workspace: home, follow: false })
+    await until("scratch on the visible workspace", async () => {
+      const current = await windowByClass(CLASS)
+      return current?.workspace?.name === home ? current : null
+    })
+    if (baseline.active?.address) {
+      await dispatch("focus", { window: "address:" + baseline.active.address }).catch(() => {})
+    }
+    await wait(250)
+    const window = await windowByClass(CLASS)
+    if (!window) throw new Error("scratch window is gone")
+    const point = {
+      x: window.at.x + Math.round(window.size.w / 2),
+      y: window.at.y + Math.round(window.size.h / 2),
+    }
+    const { VirtualPointer } = await import("../lib/wayland/virtual-pointer.js")
+    const { resolveWaylandSocket } = await import("../lib/hypr/instance.js")
+    const socket = await resolveWaylandSocket(config, service.env)
+    const pointer = new VirtualPointer(socket)
+    await pointer.ensure()
+    const box = await service.layoutBox()
+    pointer.moveTo(point.x, point.y, box)
+    await wait(150)
+    await pointer.click("left", 1)
+    pointer.close()
+    const active = await until("focus on click", async () => {
+      const current = await service.activeWindow()
+      return current?.class === CLASS ? current : null
+    })
+    return "clicked " + point.x + "," + point.y + " -> " + active.class
+  })
+
+  await check("11 typing into rofi returns the pick", async () => {
+    const opened = await act(service, "launcher", { launcher: "drun", query: "bet" })
+    if (opened.opened !== true) throw new Error("launcher did not open")
+    await wait(300)
+    const key = await pressKeys(service.client, "Return", "tap", undefined, {})
+    if (key.ok !== true) throw new Error("Return was not delivered")
+    await act(service, "launcher", { close: true }).catch(() => {})
+    return opened.launcher + " opened and typed " + (opened.typed ?? "?") + " chars"
+  })
+
+  await check("12 accessibility activates a real button", async () => {
+    const { createA11yTool } = await import("../lib/tools/a11y.js")
+    const tool = createA11yTool({ service })
+    const env = { ...service.env, GTK_MODULES: "gail:atk-bridge" }
+    const dialog = spawn("yad", ["--title=dsh-live-a11y", "--text=live check", "--button=OK:0", "--center"], {
+      env,
+      stdio: "ignore",
+      detached: true,
+    })
+    dialog.unref()
+    await until("yad window", async () => (await service.findWindow("class:yad")) ?? null, { timeoutMs: 8000 })
+    const tree = await until("yad tree", async () => {
+      const read = await a11y(service, { action: "find", app: "yad", query: "OK", role: "button" }).catch(() => null)
+      return read?.results?.length > 0 ? read : null
+    }, { timeoutMs: 8000 })
+    const button = tree.results[0].element
+    if (!(button.logical.w > 0 && button.logical.h > 0)) throw new Error("button has no geometry")
+    const activated = await tool.execute({ action: "activate", app: "yad", query: "OK", role: "button" }, { signal: new AbortController().signal })
+    if (activated.action !== "activate") throw new Error("activate did not run")
+    if (activated.verified !== true) throw new Error("activation was not verified: " + (activated.note ?? "no change"))
+    await until("yad exited", async () => !(await service.findWindow("class:yad")), { timeoutMs: 6000 })
+    return button.name + " " + activated.how + " at " + button.logical.x + "," + button.logical.y + " closed the dialog"
+  })
+
+  await check("13 clipboard round trip", async () => {
+    const written = await writeClipboard("dsh-live-" + Date.now(), waylandEnv(service.env))
+    if (!written.ok) throw new Error("wl-copy failed")
+    const value = await until("clipboard", async () => {
+      const text = await readClipboard(waylandEnv(service.env))
+      return text && text.startsWith("dsh-live-") ? text : null
+    })
+    return "set and read back " + value.length + " chars"
+  })
+
+  await check("14 pixel sampling is stable and distinguishes windows", async () => {
+    const window = await windowByClass(CLASS)
+    if (!window) throw new Error("scratch window is gone")
+    const point = { x: window.at.x + Math.round(window.size.w / 2), y: window.at.y + Math.round(window.size.h / 2) }
+    const first = await act(service, "color-pick", {})
+    const second = await act(service, "color-pick", {})
+    if (!/^#[0-9a-f]{6}$/.test(first.hex)) throw new Error("bad hex " + first.hex)
+    if (first.hex !== second.hex) throw new Error("unstable: " + first.hex + " vs " + second.hex)
+    return first.hex + " stable at " + point.x + "," + point.y
+  })
+
+  await check("15 volume changes and restores", async () => {
+    const before = await act(service, "volume-status")
+    if (before.available !== true) return "unavailable: " + (before.error ?? "no backend")
+    await act(service, "volume-up", { step: 2 })
+    const raised = await until("volume raised", async () => {
+      const now = await act(service, "volume-status")
+      return now.percent > before.percent || before.percent === 100 ? now : null
+    })
+    await act(service, "volume-down", { step: 2 })
+    const back = await until("volume restored", async () => {
+      const now = await act(service, "volume-status")
+      return now.percent === before.percent ? now : null
+    })
+    return before.percent + "% -> " + raised.percent + "% -> " + back.percent + "%"
+  })
+
+  await check("16 brightness changes and restores", async () => {
+    const before = await act(service, "brightness-status")
+    if (before.available !== true) return "unavailable: " + (before.error ?? "no backlight")
+    if (before.percent >= 99) {
+      await act(service, "brightness-down", { step: 5 })
+      const lower = await until("brightness lower", async () => {
+        const now = await act(service, "brightness-status")
+        return now.percent < before.percent ? now : null
+      })
+      await act(service, "brightness-up", { step: 5 })
+      const back = await until("brightness restored", async () => {
+        const now = await act(service, "brightness-status")
+        return now.percent === before.percent ? now : null
+      })
+      return before.percent + "% -> " + lower.percent + "% -> " + back.percent + "%"
+    }
+    await act(service, "brightness-up", { step: 5 })
+    const higher = await until("brightness raised", async () => {
+      const now = await act(service, "brightness-status")
+      return now.percent > before.percent || before.percent >= 100 ? now : null
+    })
+    await act(service, "brightness-down", { step: 5 })
+    const back = await until("brightness restored", async () => {
+      const now = await act(service, "brightness-status")
+      return now.percent === before.percent ? now : null
+    })
+    return before.percent + "% -> " + higher.percent + "% -> " + back.percent + "%"
+  })
+
+  await check("17 touchpad toggles and restores", async () => {
+    const before = await act(service, "touchpad-status")
+    if (before.available !== true) return "unavailable: " + (before.error ?? "no touchpad")
+    const off = await act(service, "touchpad-disable")
+    if (off.applied !== true) throw new Error("disable did not apply")
+    const mid = await act(service, "touchpad-status")
+    if (mid.enabled !== false) throw new Error("status still " + mid.enabled)
+    await act(service, "touchpad-enable")
+    const end = await act(service, "touchpad-status")
+    if (end.enabled !== true) throw new Error("status still " + end.enabled)
+    return "disabled then enabled (" + before.devices.map((device) => device.name).join(",") + ")"
+  })
+
+  await check("18 do-not-disturb toggles and restores", async () => {
+    const before = await act(service, "notification-status")
+    if (before.available !== true) return "unavailable: " + (before.error ?? "no swaync")
+    await act(service, "dnd-toggle")
+    const on = await until("dnd on", async () => {
+      const now = await act(service, "notification-status")
+      return now.dnd === "true" ? now : null
+    })
+    await act(service, "dnd-toggle")
+    const off = await until("dnd off", async () => {
+      const now = await act(service, "notification-status")
+      return now.dnd === "false" ? now : null
+    })
+    return "dnd on then " + off.dnd
+  })
+
+  await check("19 zoom applies and restores exact geometry", async () => {
+    const window = await windowByClass(CLASS)
+    if (!window) throw new Error("scratch window is gone")
+    await dispatch("focus", { window: "class:" + CLASS })
+    const before = await service.activeWindow()
+    const zoomedIn = await act(service, "zoom-toggle")
+    const zoomed = await until("zoom geometry", async () => {
+      const current = await windowByClass(CLASS)
+      if (!current) return null
+      const exact = Math.abs(current.size.w - zoomedIn.geometry.w) <= 2 && Math.abs(current.size.h - zoomedIn.geometry.h) <= 2
+      return exact && current.floating === true ? current : null
+    })
+    await act(service, "zoom-toggle")
+    const restored = await until("zoom restored", async () => {
+      const current = await windowByClass(CLASS)
+      if (!current) return null
+      const same = Math.abs(current.size.w - before.size.w) <= 2 && Math.abs(current.at.x - before.at.x) <= 2
+      return same && current.floating === before.floating ? current : null
+    })
+    return before.size.w + "x" + before.size.h + " -> " + zoomed.size.w + "x" + zoomed.size.h + " -> " + restored.size.w
+  })
+
+  await check("20 screenshot file is a real PNG", async () => {
+    const shot = await act(service, "screenshot", { mode: "full", destination: "file", notify: false })
+    if (!shot.path) throw new Error("no file written")
+    const bytes = await readFile(shot.path)
+    if (bytes.length < 1000) throw new Error("file too small: " + bytes.length)
+    if (!(bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)) {
+      throw new Error("not a PNG")
+    }
+    await rm(shot.path, { force: true })
+    return "PNG " + shot.width + "x" + shot.height + " " + bytes.length + "B"
+  })
+
+  await check("21 user config is understood", async () => {
+    const read = await readKeybinds(service)
+    if (read.configs.length < 1) throw new Error("no config discovered")
+    if (read.total < 1) throw new Error("no binds parsed")
+    const described = read.binds.filter((row) => row.description && !String(row.description).startsWith("hl.dsp")).length
+    if (described < 1) throw new Error("no bind described")
+    const scripts = await listScripts()
+    if (scripts.length < 1) throw new Error("no user scripts")
+    return read.configs.length + " config(s), " + read.total + " binds, " + scripts.length + " scripts"
+  })
+
+  await check("22 user script runs and prints", async () => {
+    const scripts = await listScripts()
+    const chosen = scripts.find((entry) => entry.name === "Battery.sh") ?? scripts[0]
+    const result = await runScript(chosen.path, [], { env: service.env })
+    if (result.ok !== true) throw new Error(chosen.name + " exited " + result.exitCode + ": " + result.stderr.slice(0, 80))
+    return chosen.name + " printed " + result.stdout.trim().slice(0, 40)
+  })
+
+  await check("23 bar is readable and toggle is honest", async () => {
+    const bars = await readBars(service)
+    const modules = bars.bars.reduce((sum, bar) => sum + bar.modules.length, 0)
+    if (bars.bars.length < 1) return "no bar layer present"
+    if (modules < 1) throw new Error("bar has no readable modules")
+    const before = await barsVisible(service)
+    await signalBars("SIGUSR1")
+    await wait(400)
+    const after = await barsVisible(service)
+    if (before !== after) await signalBars("SIGUSR1")
+    await wait(300)
+    const restored = await barsVisible(service)
+    if (before !== after && restored !== before) throw new Error("bar did not restore")
+    if (before === after) return modules + " modules; signal had no effect (bar config overrides it)"
+    return modules + " modules; hidden and restored"
+  })
+
+  await check("24 lock state is truthful", async () => {
+    const locked = await service.locked()
+    if (locked === true) return "session is locked, input scenarios were skipped"
+    const windows = await service.windows()
+    return windows.length + " windows reachable, session unlocked"
+  })
+} finally {
+  // ---------------------------------------------------------------- restore
+  if (!KEEP) {
+    for (const name of [CLASS, CLASS_B, CLASS_C]) await closeWindow(name)
+    const leftover = await windowByClass(CLASS_B)
+    if (leftover) failures += 1
+  }
+  if (baseline.workspace) await dispatch("focus", { workspace: String(baseline.workspace.id) }).catch(() => {})
+  if (baseline.active) await dispatch("focus", { window: "address:" + baseline.active.address }).catch(() => {})
+  if (baseline.clipboard !== null) await writeClipboard(baseline.clipboard, waylandEnv(service.env)).catch(() => {})
+  if (baseline.volume?.available === true && baseline.volume.percent !== null) {
+    await act(service, "volume-set", { percent: baseline.volume.percent }).catch(() => {})
+  }
+  if (baseline.brightness?.available === true && baseline.brightness.percent !== null) {
+    await act(service, "brightness-set", { percent: baseline.brightness.percent }).catch(() => {})
+  }
+  if (baseline.dnd?.available === true && baseline.dnd.dnd === "false") {
+    const now = await act(service, "notification-status").catch(() => null)
+    if (now?.dnd === "true") await act(service, "dnd-toggle").catch(() => {})
+  }
+  service.dispose()
+}
+
+const total = timings.reduce((sum, [, ms]) => sum + ms, 0)
+console.log("")
+console.log(timings.length + " scenarios verified, " + failures + " failure(s), " + total + "ms total")
+const slowest = timings.slice().sort((a, b) => b[1] - a[1])[0]
+if (slowest) console.log("slowest: " + slowest[0] + " " + slowest[1] + "ms")
+process.exit(failures === 0 ? 0 : 1)

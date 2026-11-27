@@ -214,6 +214,34 @@ def main():
         emit({"ok": True, "action": "find", "count": len(results), "results": clean(results[:200])})
         return
 
+    if action == "invoke":
+        flat = []
+        for app in apps:
+            for frame in app["frames"]:
+                for element in frame["elements"]:
+                    if matches(element, query, role_filter):
+                        flat.append((app, frame, element))
+        if not flat:
+            emit({"ok": False, "code": "NOT_FOUND", "error": "No accessible element matched."})
+            return
+        index = int(request.get("index") or 0)
+        app, frame, element = flat[min(max(index, 0), len(flat) - 1)]
+        node = element.get("_node")
+        count = safe(lambda: node.get_action_count(), 0) or 0
+        if count <= 0:
+            emit({"ok": False, "code": "INVALID_ARGUMENT", "error": "The matched element exposes no accessibility action."})
+            return
+        wanted = (request.get("action_name") or "click").lower()
+        chosen = 0
+        for i in range(count):
+            name = safe(lambda i=i: node.get_action_name(i)) or ""
+            if name.lower() == wanted:
+                chosen = i
+                break
+        result = safe(lambda: node.do_action(chosen))
+        emit({"ok": True, "action": "invoke", "app": app["name"], "frame": frame["title"], "element": clean(element), "actionName": safe(lambda: node.get_action_name(chosen)), "invoked": bool(result)})
+        return
+
     if action == "set-text":
         flat = []
         for app in apps:

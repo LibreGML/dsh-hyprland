@@ -104,6 +104,15 @@ inside that process. `hypr_exec` takes `env`, so launch with it:
 Firefox needs `accessibility.force_disabled=0` in its own prefs; terminals and
 games usually expose nothing, so use `hypr_look` for those.
 
+### Clicking: a real limitation
+
+A synthetic pointer click moves the shared cursor and focuses the window under it,
+but on this compositor the button itself does not reach application widgets
+(verified: a checkbox clicked through wlr-virtual-pointer does not toggle).
+Activate widgets with `hypr_a11y action:"activate"` (it invokes the element
+accessibility action, or focuses the window and sends Space/Return, and returns
+`verified`), and use `hypr_input` keys/text for anything else.
+
 ## Actions, not keybinds
 
 A keybinding is personal: one user's `XF86AudioRaiseVolume` calls `pamixer`, another's
@@ -136,7 +145,24 @@ has, and never reads a keybinding:
 `action: "capabilities"` reports what this machine actually has, so an unsupported
 action says so instead of pretending.
 
-## Discovery: what the user's config binds
+## Discovery: this user's configuration and tools
+
+`hypr_keys` reads the configuration of whoever owns the session, so a
+machine-specific workflow is discoverable instead of guessed:
+
+| Action | Returns |
+| --- | --- |
+| `configs` | every readable Hyprland config (Lua and hyprlang, for this and other users when permissions allow) with its purpose, kind and bind count; hypridle, hyprlock and hyprpaper included |
+| `list` | every bind with its combo, human description, source line and expression; Lua loops and locals and hyprlang `$variables`/`bind`/`exec-once` are expanded |
+| `scripts` | the user scripts with what they do and which tools they drive |
+| `script` | runs one user script with arguments and returns its output and exit code |
+| `press` | replays what a bind does (its expression) |
+
+```json
+{"action": "configs"}
+{"action": "scripts"}
+{"action": "script", "script": "WallpaperSelect.sh"}
+```
 
 `hypr_keys` is for discovery, not for doing: it shows which custom scripts the user
 attached to keys, which is how you find machine-specific actions such as a wallpaper
@@ -318,8 +344,8 @@ Measured on Hyprland 0.57.2 (Lua configuration, eDP-1 1920x1080 at scale 1.25):
 | `node --test test/` | 29 unit tests pass (fake S1/S2/Wayland sockets) |
 | `scripts/smoke.mjs` | 13 read-only checks pass |
 | `scripts/acceptance.mjs --yes` | 23 live scenarios pass (window, workspace, layout, config, rules, events, Lua, capture, error mapping, safety) |
-| `scripts/nested-e2e.sh` | click focuses a window, typed text reaches the app verbatim, drag/scroll/window move applied |
-| `scripts/nested-computer-use.sh` | a GTK dialog is read through AT-SPI and its OK button is clicked by accessible name; the process exits, proving the click landed |
+| `scripts/live-verify.sh` | 24 strict scenarios against the production session: focus/workspace/move/float/fullscreen/pin verified from `j/clients`, tape scroll, click focus, rofi pick, a11y activation, clipboard, pixel, volume, brightness, touchpad, dnd, zoom, screenshot, config discovery, script run |
+| `scripts/nested-*` | removed: the suite now drives the real session, so nothing runs in a nested compositor |
 | JSON read | about 0.2 ms per request (50 requests in 9.3 ms) |
 | Lua dispatch | about 1–4 ms round trip |
 | Monitor capture | JPEG 1536x864 in 50–110 ms, about 100 KB |

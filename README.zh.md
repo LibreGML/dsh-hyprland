@@ -95,7 +95,30 @@ Firefox 需要自己的 `accessibility.force_disabled=0`；终端和游戏通常
 
 `action: "capabilities"` 会告诉你这台机器到底有哪些后端，不支持的动作会明确说出来，而不是假装成功。
 
-## 发现：用户配置都绑了什么
+## 发现：这个用户的配置和工具
+
+`hypr_keys` 读取当前会话主人的配置，从而**发现**而不是猜测机器特有的工作流：
+
+| 动作 | 返回 |
+| --- | --- |
+| `configs` | 所有可读的 Hyprland 配置（Lua 与 hyprlang，权限允许时也包括其他用户），含用途、类型、绑定数；hypridle/hyprlock/hyprpaper 也在内 |
+| `list` | 每条绑定的组合键、可读描述、来源行、真正执行的表达式；Lua 的 for 循环/局部变量与 hyprlang 的 `$变量`/`bind`/`exec-once` 都会展开 |
+| `scripts` | 用户脚本列表，含用途与它调用的工具 |
+| `script` | 运行某个用户脚本并返回输出与退出码 |
+| `press` | 重放某条绑定做的事（它的表达式） |
+
+```json
+{"action": "configs"}
+{"action": "scripts"}
+{"action": "script", "script": "WallpaperSelect.sh"}
+```
+
+### 点击的真实限制
+
+合成指针点击会移动光标并聚焦其下的窗口，但在本合成器上**按键本身不会到达应用控件**
+（已实测：通过 wlr-virtual-pointer 点复选框不会切换）。激活控件请用
+`hypr_a11y action:"activate"`（它调用无障碍动作，或聚焦窗口后发 Space/Return，并返回
+`verified`），快捷键与输入请用 `hypr_input` 的 `key`/`text`，这两条确实能到达应用。
 
 `hypr_keys` 用于**发现**而不是执行：它告诉你用户把哪些自定义脚本绑到了键上，
 这是找到机器特有动作（比如壁纸选择器）的办法。`hyprctl binds` 里的 Lua dispatcher 是闭包，
@@ -212,8 +235,8 @@ focus dispatcher 也不会改变焦点。`hypr_state` 会报告 `locked: true`�
 | `node --test test/` | 29 个单元测试通过（假 S1/S2/Wayland socket） |
 | `scripts/smoke.mjs` | 13 项只读检查通过 |
 | `scripts/acceptance.mjs --yes` | 23 个真实场景通过（窗口/工作区/布局/配置/规则/事件/Lua/截图/错误映射/安全） |
-| `scripts/nested-e2e.sh` | 点击聚焦窗口、输入文本原样到达应用、拖拽/滚轮/窗口移动生效 |
-| `scripts/nested-computer-use.sh` | 通过 AT-SPI 读到 GTK 对话框并用无障碍名称点击 OK，进程退出，证明点击真实生效 |
+| `scripts/live-verify.sh` | 24 个**严格**场景直接跑在**生产会话**：聚焦/工作区/移动/浮动/全屏/固定都用 `j/clients` 复核，还有磁带滚动、点击聚焦、rofi 选择、无障碍激活、剪贴板、取色、音量、亮度、触摸板、勿扰、缩放、截图、配置发现、脚本运行 |
+| `scripts/nested-*` | 已移除：测试改为直接驱动真实会话，不再启动嵌套合成器 |
 | JSON 读 | 单次约 0.2ms（50 次共 9.3ms） |
 | Lua 写 | 往返约 1–4ms |
 | 显示器截图 | JPEG 1536x864 约 50–110ms、约 100KB |
