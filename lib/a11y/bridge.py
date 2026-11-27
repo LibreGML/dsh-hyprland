@@ -611,6 +611,23 @@ def op_document(args):
     return {"ok": True, "pages": safe(lambda: iface.get_page_count(), 0), "locale": safe(lambda: iface.get_locale())}
 
 
+def attribute_map(value):
+    """Atspi returns a dict on some builds and a list of pairs on others."""
+    if value is None:
+        return {}
+    if isinstance(value, dict):
+        return {str(key): str(item) for key, item in value.items()}
+    pairs = {}
+    if isinstance(value, (list, tuple)):
+        for entry in value:
+            if isinstance(entry, (list, tuple)) and len(entry) == 2:
+                pairs[str(entry[0])] = str(entry[1])
+            elif isinstance(entry, str) and ":" in entry:
+                key, _, item = entry.partition(":")
+                pairs[key] = item
+    return pairs
+
+
 def op_attributes(args):
     Atspi = load_atspi()
     node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
@@ -618,12 +635,12 @@ def op_attributes(args):
     text = safe(lambda: node.get_text_iface())
     if text is not None:
         values["text"] = {
-            "default": dict(safe(lambda: text.get_default_attributes(), {}) or {}),
-            "runs": dict(safe(lambda: text.get_attribute_run(0, True), {}) or {}) if True else {},
+            "default": attribute_map(safe(lambda: text.get_default_attributes())),
+            "runs": attribute_map(safe(lambda: text.get_attribute_run(0, True))),
         }
     document = safe(lambda: node.get_document_iface())
     if document is not None:
-        values["document"] = dict(safe(lambda: document.get_attributes(), {}) or {})
+        values["document"] = attribute_map(safe(lambda: document.get_attributes()))
     return {"attributes": values}
 
 
