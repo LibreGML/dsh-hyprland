@@ -524,6 +524,33 @@ try {
     return modules + " modules; hidden and restored"
   })
 
+  await check("25 a click toggles a real widget", async () => {
+    const { createInputTool } = await import("../lib/tools/input.js")
+    const tool = createInputTool({ service })
+    const env = { ...service.env, GTK_MODULES: "gail:atk-bridge" }
+    const dialog = spawn("yad", ["--title=dsh-live-toggle", "--form", "--field=Toggle:CHK", "--button=OK:0", "--center"], {
+      env,
+      stdio: "ignore",
+      detached: true,
+    })
+    dialog.unref()
+    await until("toggle dialog", async () => (await service.findWindow("class:yad")) ?? null, { timeoutMs: 8000 })
+    const node = await until("checkbox node", async () => {
+      const read = await a11y(service, { action: "find", app: "yad", role: "check" }).catch(() => null)
+      return read?.results?.[0]?.element?.center ? read.results[0].element : null
+    }, { timeoutMs: 8000 })
+    if (node.state?.checked !== false) throw new Error("checkbox did not start unchecked")
+    const clicked = await tool.execute({ action: "pointer", kind: "click", at: node.center, clearDrag: true }, { signal: new AbortController().signal })
+    if (clicked.applied !== "click") throw new Error("click did not run")
+    const after = await until("checkbox toggled", async () => {
+      const read = await a11y(service, { action: "find", app: "yad", role: "check" }).catch(() => null)
+      const element = read?.results?.[0]?.element
+      return element && element.state?.checked === true ? element : null
+    }, { timeoutMs: 4000 })
+    await dispatch("window.close", { window: "class:yad" })
+    return "checkbox " + node.state.checked + " -> " + after.state.checked + " at " + node.center.x + "," + node.center.y
+  })
+
   await check("24 lock state is truthful", async () => {
     const locked = await service.locked()
     if (locked === true) return "session is locked, input scenarios were skipped"

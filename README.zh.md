@@ -113,27 +113,20 @@ Firefox 需要自己的 `accessibility.force_disabled=0`；终端和游戏通常
 {"action": "script", "script": "WallpaperSelect.sh"}
 ```
 
-### 点击的真实限制
+### 点击：一个必须知道的合成器陷阱
 
-合成指针点击会移动光标并聚焦其下的窗口，但在本合成器上**按键本身不会到达应用控件**
-（已实测：通过 wlr-virtual-pointer 点复选框不会切换）。激活控件请用
-`hypr_a11y action:"activate"`（它调用无障碍动作，或聚焦窗口后发 Space/Return，并返回
-`verified`），快捷键与输入请用 `hypr_input` 的 `key`/`text`，这两条确实能到达应用。
-
-`hypr_keys` 用于**发现**而不是执行：它告诉你用户把哪些自定义脚本绑到了键上，
-这是找到机器特有动作（比如壁纸选择器）的办法。`hyprctl binds` 里的 Lua dispatcher 是闭包，
-参数取不到，所以配置是唯一能解释它的地方：
+合成指针点击**确实能到达应用**：点复选框会切换、点窗口会聚焦。真正的陷阱是**卡住的拖放**：
+拖动进行中时 `CSeatManager::sendPointerButton` 会提前返回，Hyprland 会**静默丢弃所有合成按键**
+（移动和悬停仍然有效，所以看起来像"点击坏了"）。Escape 能取消这种拖放，插件会安全地做：
 
 ```json
-{"action": "list", "query": "screenshot"}
+{"action": "pointer", "kind": "clear-drag"}
+{"action": "pointer", "kind": "click", "at": {"x": 400, "y": 300}, "clearDrag": true}
 ```
 
-```json
-{"action": "press", "combo": "SUPER + SHIFT + N"}
-```
+`clear-drag` 会切到一个空工作区（不会闪浮层）、在那里发 Escape（应用收不到），
+然后恢复原来的窗口与光标位置。
 
-`press` 会先重建配置里的变量（`home`、`scriptsDir`、`term` …），再执行按键本身会执行的
-表达式，所以自定义 Lua 动作也能跑。已实测：按 swaync 那条会打开面板，再按一次关闭。
 
 ## 坐标
 

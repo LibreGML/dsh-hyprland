@@ -104,14 +104,21 @@ inside that process. `hypr_exec` takes `env`, so launch with it:
 Firefox needs `accessibility.force_disabled=0` in its own prefs; terminals and
 games usually expose nothing, so use `hypr_look` for those.
 
-### Clicking: a real limitation
+### Clicking: one compositor trap to know
 
-A synthetic pointer click moves the shared cursor and focuses the window under it,
-but on this compositor the button itself does not reach application widgets
-(verified: a checkbox clicked through wlr-virtual-pointer does not toggle).
-Activate widgets with `hypr_a11y action:"activate"` (it invokes the element
-accessibility action, or focuses the window and sends Space/Return, and returns
-`verified`), and use `hypr_input` keys/text for anything else.
+A synthetic pointer click does reach applications: clicking a checkbox toggles it, and
+clicking a window focuses it. The trap is a **stuck drag-and-drop**: while a drag is
+active, `CSeatManager::sendPointerButton` returns early and Hyprland silently drops
+every synthetic button (motion and hover still work, which makes it look like clicks
+are broken). Escape cancels such a drag, and the plugin does that safely:
+
+```json
+{"action": "pointer", "kind": "clear-drag"}
+{"action": "pointer", "kind": "click", "at": {"x": 400, "y": 300}, "clearDrag": true}
+```
+
+`clear-drag` focuses an empty workspace (no overlay), sends Escape there so no
+application sees it, restores the previous window and the cursor.
 
 ## Actions, not keybinds
 
