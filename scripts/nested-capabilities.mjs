@@ -96,6 +96,10 @@ await wait(350)
 const afterMove = await positions()
 report('scroll the tape (move +col)', JSON.stringify(before) !== JSON.stringify(afterMove), JSON.stringify(afterMove))
 
+// A tape move leaves no focused window; restore it through the shipped path
+// (hypr_window focus last) before touching the focused column.
+await dispatch('hl.dsp.focus(' + luaValue({ last: true }) + ')')
+await wait(250)
 await dispatch('hl.dsp.layout(' + luaValue('colresize +0.2') + ')')
 await wait(300)
 const afterResize = await positions()
@@ -130,11 +134,23 @@ if (xDisplay !== '') {
   let selection = ''
   rofi.stdout.on('data', (chunk) => (selection += chunk.toString()))
   rofi.stdin.end('alpha\nbeta\ngamma\n')
-  const opened = await service.events.wait((event) => event.name === 'openwindow' && /rofi/i.test(String(event.fields[2] ?? '') + String(event.fields[3] ?? '')), { timeoutMs: 8000 })
-  report('rofi window opened', opened.matched, opened.matched ? opened.event.fields[2] : 'missing')
-  await wait(500)
-  if (opened.matched) {
-    // focus rofi, filter with the keyboard and confirm with Return
+  // rofi runs as a Wayland layer surface here, so it never appears in j/clients.
+  // Wait for the layer (the same wait hypr_wait action:"layer" performs), then
+  // focus it so injected keys land inside the launcher.
+  let rofiLayer = null
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    await wait(120)
+    const layers = await service.layers({})
+    for (const info of Object.values(layers ?? {})) {
+      for (const items of Object.values(info?.levels ?? {})) {
+        for (const item of items ?? []) if (/rofi/i.test(String(item.namespace ?? ''))) rofiLayer = item
+      }
+    }
+    if (rofiLayer) break
+  }
+  report('rofi layer opened', rofiLayer !== null, rofiLayer ? rofiLayer.namespace + ' ' + rofiLayer.w + 'x' + rofiLayer.h : 'missing')
+  await wait(300)
+  if (rofiLayer !== null) {
     await dispatch('hl.dsp.focus(' + luaValue({ window: 'class:rofi' }) + ')')
     await wait(250)
     const typed = await typeText(service, 'be', { method: 'keys' }, {})

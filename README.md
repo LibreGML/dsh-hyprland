@@ -104,6 +104,29 @@ inside that process. `hypr_exec` takes `env`, so launch with it:
 Firefox needs `accessibility.force_disabled=0` in its own prefs; terminals and
 games usually expose nothing, so use `hypr_look` for those.
 
+## Keybinds: anything a human can trigger
+
+The config file is the only place that knows what a bind does: `hyprctl binds` keeps
+Lua dispatchers as closures, so the arguments are lost there. `hypr_keys` parses the
+config instead, expands simple `for` loops and the locals they use, and reports:
+
+```json
+{"action": "list", "query": "screenshot"}
+```
+
+```
+SUPER + F6          Run ~/.config/hypr/scripts/ScreenShot.sh --now      line 189
+SUPER + SHIFT + F6  Run ~/.config/hypr/scripts/ScreenShot.sh --area     line 190
+```
+
+```json
+{"action": "press", "combo": "SUPER + SHIFT + N"}
+```
+
+`press` re-creates the config's variables (`home`, `scriptsDir`, `term`, ...) and runs
+the very expression the key would, so custom Lua actions work too. Verified live: pressing
+the swaync bind opens the panel and pressing it again closes it.
+
 ## Coordinates
 
 Everything is a **logical layout pixel**: window \`at\`/\`size\`, the cursor, the

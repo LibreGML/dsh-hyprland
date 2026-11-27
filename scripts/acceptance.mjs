@@ -20,6 +20,7 @@ import { overview } from '../lib/overview.js'
 import { samplePixel } from '../lib/pixel.js'
 import { readBars, barsVisible, signalBars } from '../lib/shell.js'
 import { readClipboardHistory } from '../lib/clipboard.js'
+import { readKeybinds, runBind } from '../lib/keys.js'
 import { luaValue } from '../lib/hypr/lua.js'
 
 if (!process.argv.includes('--yes')) {
@@ -320,6 +321,36 @@ await scenario('10i clipboard history', async () => {
   const { waylandEnv } = await import('../lib/hypr/text.js')
   const entries = await readClipboardHistory(waylandEnv(service.env), { limit: 5 })
   return entries.length + ' entries'
+})
+
+await scenario('11a keybinds list', async () => {
+  const read = await readKeybinds(service)
+  const described = read.binds.filter((row) => row.description !== '').length
+  return read.total + ' binds from ' + read.path.split('/').pop() + ', ' + described + ' described'
+})
+
+await scenario('11b replay a real bind (swaync toggle)', async () => {
+  const read = await readKeybinds(service, { query: 'swaync' })
+  const row = read.binds.find((bind) => /swaync/i.test(bind.description))
+  if (!row) throw new Error('no swaync bind')
+  const layers = async () => {
+    const info = await service.json('j/layers')
+    for (const monitor of Object.values(info ?? {})) {
+      for (const items of Object.values(monitor?.levels ?? {})) {
+        for (const item of items ?? []) if (/swaync/i.test(String(item.namespace))) return true
+      }
+    }
+    return false
+  }
+  const before = await layers()
+  await runBind(service, row, { variables: read.variables })
+  await wait(900)
+  const opened = await layers()
+  await runBind(service, row, { variables: read.variables })
+  await wait(900)
+  const closed = await layers()
+  if (before === opened || before !== closed) throw new Error('the bind did not toggle the panel')
+  return row.combo + ' -> ' + row.description + ' (open then close)'
 })
 
 await scenario('10e a11y status', async () => {

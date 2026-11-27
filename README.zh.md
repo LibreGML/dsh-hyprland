@@ -68,6 +68,22 @@ GTK/Qt 应用只有在进程内开启无障碍时才会暴露树结构。`hypr_e
 Firefox 需要自己的 `accessibility.force_disabled=0`；终端和游戏通常不暴露，改用
 `hypr_look` 看像素。
 
+## 快捷键：人类能按的，AI 都能按
+
+只有配置文件知道一个快捷键到底做什么：`hyprctl binds` 里的 Lua dispatcher 是闭包，
+参数取不到。`hypr_keys` 直接解析配置，展开简单的 `for` 循环和其中的局部变量：
+
+```json
+{"action": "list", "query": "screenshot"}
+```
+
+```json
+{"action": "press", "combo": "SUPER + SHIFT + N"}
+```
+
+`press` 会先重建配置里的变量（`home`、`scriptsDir`、`term` …），再执行按键本身会执行的
+表达式，所以自定义 Lua 动作也能跑。已实测：按 swaync 那条会打开面板，再按一次关闭。
+
 ## 坐标
 
 一切坐标都是**逻辑布局像素**：窗口 \`at/size\`、光标、截图 frame、\`hypr_input\` 共用同一空间。
