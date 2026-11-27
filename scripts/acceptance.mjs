@@ -21,6 +21,7 @@ import { samplePixel } from '../lib/pixel.js'
 import { readBars, barsVisible, signalBars } from '../lib/shell.js'
 import { readClipboardHistory } from '../lib/clipboard.js'
 import { readKeybinds, runBind } from '../lib/keys.js'
+import { act } from '../lib/act.js'
 import { luaValue } from '../lib/hypr/lua.js'
 
 if (!process.argv.includes('--yes')) {
@@ -351,6 +352,108 @@ await scenario('11b replay a real bind (swaync toggle)', async () => {
   const closed = await layers()
   if (before === opened || before !== closed) throw new Error('the bind did not toggle the panel')
   return row.combo + ' -> ' + row.description + ' (open then close)'
+})
+
+await scenario('12a action backends', async () => {
+  const caps = await act(service, 'capabilities')
+  const groups = Object.entries(caps.backends).filter(([, list]) => list.length > 0).map(([name]) => name)
+  if (groups.length < 5) throw new Error('too few backends: ' + groups.join(','))
+  return groups.join(',')
+})
+
+await scenario('12b volume round trip', async () => {
+  const before = await act(service, 'volume-status')
+  if (before.available !== true) return 'unavailable: ' + (before.error ?? 'no backend')
+  await act(service, 'volume-up', { step: 1 })
+  const raised = await act(service, 'volume-status')
+  await act(service, 'volume-down', { step: 1 })
+  const back = await act(service, 'volume-status')
+  if (raised.percent < Math.min(100, before.percent + 1) && before.percent < 100) throw new Error('volume did not rise')
+  if (back.percent !== before.percent) throw new Error('volume not restored: ' + back.percent + ' vs ' + before.percent)
+  return before.percent + '% -> ' + raised.percent + '% -> ' + back.percent + '% via ' + before.backend
+})
+
+await scenario('12c brightness status', async () => {
+  const status = await act(service, 'brightness-status')
+  if (status.available !== true) return 'unavailable: ' + (status.error ?? 'no backlight')
+  return status.device + ' ' + status.percent + '%'
+})
+
+await scenario('12d touchpad toggle + restore', async () => {
+  const before = await act(service, 'touchpad-status')
+  if (before.available !== true) return 'unavailable: ' + (before.error ?? 'no touchpad')
+  const off = await act(service, 'touchpad-toggle')
+  const mid = await act(service, 'touchpad-status')
+  await act(service, 'touchpad-toggle')
+  const end = await act(service, 'touchpad-status')
+  if (off.enabled !== false || mid.enabled !== false) throw new Error('touchpad did not disable')
+  if (end.enabled !== true) throw new Error('touchpad did not re-enable')
+  return 'disabled then enabled (' + before.devices.map((device) => device.name).join(',') + ')'
+})
+
+await scenario('12e notification panel + dnd', async () => {
+  const before = await act(service, 'notification-status')
+  if (before.available !== true) return 'unavailable: ' + (before.error ?? 'no swaync')
+  await act(service, 'dnd-toggle')
+  const on = await act(service, 'notification-status')
+  await act(service, 'dnd-toggle')
+  const off = await act(service, 'notification-status')
+  if (on.dnd !== 'true' || off.dnd !== 'false') throw new Error('dnd did not toggle')
+  return 'dnd on then off'
+})
+
+await scenario('12f wallpaper status', async () => {
+  const status = await act(service, 'wallpaper-status')
+  if (status.available !== true) return 'unavailable: ' + (status.error ?? 'no awww')
+  const first = status.wallpapers[0]
+  return (first?.monitor ?? '?') + ' -> ' + String(first?.path ?? '').split('/').pop()
+})
+
+await scenario('12g colour pick copies a hex', async () => {
+  const picked = await act(service, 'color-pick', { notify: false })
+  if (!/^#[0-9a-f]{6}$/.test(picked.hex)) throw new Error('bad colour ' + picked.hex)
+  if (picked.copied !== true) throw new Error('colour was not copied')
+  return picked.hex + ' at ' + picked.at.x + ',' + picked.at.y
+})
+
+await scenario('12h launcher open, type, close', async () => {
+  const opened = await act(service, 'launcher', { mode: 'drun', query: 'term' })
+  if (opened.opened !== true) throw new Error('launcher did not open')
+  const closed = await act(service, 'launcher', { close: true })
+  if (closed.closed !== true) throw new Error('launcher did not close')
+  return opened.launcher + ' ' + opened.layer.w + 'x' + opened.layer.h
+})
+
+await scenario('12i zoom round trip on a visible window', async () => {
+  await call('exec_cmd', 'kitty --class dsh-zoom -o font_size=10')
+  const opened = await service.events.wait((event) => event.name === 'openwindow' && event.fields[2] === 'dsh-zoom', { timeoutMs: 9000 })
+  if (!opened.matched) throw new Error('zoom window did not open')
+  await wait(500)
+  await service.dispatchExpression('hl.dsp.focus(' + luaValue({ window: 'class:dsh-zoom' }) + ')', {})
+  await wait(300)
+  const before = await service.activeWindow()
+  if (before?.class !== 'dsh-zoom') throw new Error('zoom window did not take focus, found ' + before?.class)
+  const zoomedIn = await act(service, 'zoom-toggle')
+  const zoomed = await service.activeWindow()
+  await act(service, 'zoom-toggle')
+  await wait(300)
+  const after = await service.activeWindow()
+  await call('window.close', { window: 'class:dsh-zoom' })
+  if (zoomed.floating !== true) throw new Error('window did not float')
+  const target = zoomedIn.geometry
+  if (Math.abs(zoomed.size.w - target.w) > 2 || Math.abs(zoomed.size.h - target.h) > 2) {
+    throw new Error('window is not at the zoom size: ' + zoomed.size.w + 'x' + zoomed.size.h + ' vs ' + target.w + 'x' + target.h)
+  }
+  if (after.size.w !== before.size.w || after.at.x !== before.at.x || after.floating !== before.floating) {
+    throw new Error('window did not restore: ' + JSON.stringify([after.at, after.size, after.floating]))
+  }
+  return before.size.w + 'x' + before.size.h + ' -> ' + zoomed.size.w + 'x' + zoomed.size.h + ' -> ' + after.size.w + 'x' + after.size.h
+})
+
+await scenario('12j screenshot to a file', async () => {
+  const shot = await act(service, 'screenshot', { mode: 'full', destination: 'file', notify: false })
+  if (!shot.path) throw new Error('no file written')
+  return shot.width + 'x' + shot.height + ' ' + shot.bytes + 'B'
 })
 
 await scenario('10e a11y status', async () => {

@@ -68,10 +68,38 @@ GTK/Qt 应用只有在进程内开启无障碍时才会暴露树结构。`hypr_e
 Firefox 需要自己的 `accessibility.force_disabled=0`；终端和游戏通常不暴露，改用
 `hypr_look` 看像素。
 
-## 快捷键：人类能按的，AI 都能按
+## 动作，而不是快捷键
 
-只有配置文件知道一个快捷键到底做什么：`hyprctl binds` 里的 Lua dispatcher 是闭包，
-参数取不到。`hypr_keys` 直接解析配置，展开简单的 `for` 循环和其中的局部变量：
+快捷键是私人的：有人 `XF86AudioRaiseVolume` 调 `pamixer`，有人调 `wpctl`，还有人根本没有媒体键。
+但**动作的含义是通用的**，所以 `hypr_act` 按含义去实现，用机器上真实存在的后端，从不读取快捷键：
+
+```json
+{"action": "volume-up", "step": 5}
+{"action": "touchpad-toggle"}
+{"action": "notify", "title": "构建", "text": "完成", "icon": "ok"}
+{"action": "screenshot", "mode": "region", "destination": "both"}
+{"action": "zoom-toggle"}
+```
+
+| 分组 | 动作 | 后端 |
+| --- | --- | --- |
+| 音频 | `volume-*`、`mic-*` | wpctl，否则 pamixer |
+| 媒体 | `media-*`、`play-pause` | playerctl |
+| 背光 | `brightness-*`、`kbd-brightness-*` | brightnessctl |
+| 无线 | `airplane-*` | rfkill |
+| 触摸板 | `touchpad-*` | Hyprland `hl.device` |
+| 通知 | `notify`、`notification-*`、`dnd-toggle` | Hyprland 浮层 / notify-send / swaync |
+| 壁纸 | `wallpaper-*` | awww |
+| 电脑操作 | `color-pick`、`screenshot`、`launcher`、`zoom-toggle` | grim/slurp、rofi、Hyprland |
+| 电源 | `screen-lock`、`suspend`、`poweroff`、`reboot`（受 `safety.allowPower` 限制） | systemctl、hyprlock |
+
+`action: "capabilities"` 会告诉你这台机器到底有哪些后端，不支持的动作会明确说出来，而不是假装成功。
+
+## 发现：用户配置都绑了什么
+
+`hypr_keys` 用于**发现**而不是执行：它告诉你用户把哪些自定义脚本绑到了键上，
+这是找到机器特有动作（比如壁纸选择器）的办法。`hyprctl binds` 里的 Lua dispatcher 是闭包，
+参数取不到，所以配置是唯一能解释它的地方：
 
 ```json
 {"action": "list", "query": "screenshot"}

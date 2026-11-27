@@ -104,11 +104,44 @@ inside that process. `hypr_exec` takes `env`, so launch with it:
 Firefox needs `accessibility.force_disabled=0` in its own prefs; terminals and
 games usually expose nothing, so use `hypr_look` for those.
 
-## Keybinds: anything a human can trigger
+## Actions, not keybinds
 
-The config file is the only place that knows what a bind does: `hyprctl binds` keeps
-Lua dispatchers as closures, so the arguments are lost there. `hypr_keys` parses the
-config instead, expands simple `for` loops and the locals they use, and reports:
+A keybinding is personal: one user's `XF86AudioRaiseVolume` calls `pamixer`, another's
+calls `wpctl`, and a third has no media keys at all. What the *action* means is
+universal, so `hypr_act` implements the meaning against whatever backend the machine
+has, and never reads a keybinding:
+
+```json
+{"action": "volume-up", "step": 5}
+{"action": "brightness-status"}
+{"action": "touchpad-toggle"}
+{"action": "notify", "title": "Build", "text": "done", "icon": "ok"}
+{"action": "screenshot", "mode": "region", "destination": "both"}
+{"action": "launcher", "launcher": "drun", "query": "fire", "pick": true}
+{"action": "zoom-toggle"}
+```
+
+| Group | Actions | Backend |
+| --- | --- | --- |
+| audio | `volume-status`, `volume-up`, `volume-down`, `volume-set`, `volume-mute`, `mic-status`, `mic-mute` | wpctl, else pamixer |
+| media | `media-status`, `play-pause`, `media-next`, `media-previous`, `media-stop` | playerctl |
+| backlight | `brightness-*`, `kbd-brightness-*` | brightnessctl |
+| radio | `airplane-status`, `airplane-toggle` | rfkill |
+| pointer | `touchpad-status`, `touchpad-toggle`, `touchpad-enable/disable` | Hyprland `hl.device` |
+| shell | `notify`, `notification-status`, `notification-panel-toggle`, `dnd-toggle` | Hyprland overlay, notify-send, swaync |
+| wallpaper | `wallpaper-status`, `wallpaper-set`, `wallpaper-random` | awww |
+| computer use | `color-pick`, `screenshot`, `launcher`, `launcher-close`, `zoom-toggle` | grim/slurp, rofi, Hyprland |
+| power | `screen-lock`, `suspend`, `poweroff`, `reboot` (gated by `safety.allowPower`) | systemctl, hyprlock |
+
+`action: "capabilities"` reports what this machine actually has, so an unsupported
+action says so instead of pretending.
+
+## Discovery: what the user's config binds
+
+`hypr_keys` is for discovery, not for doing: it shows which custom scripts the user
+attached to keys, which is how you find machine-specific actions such as a wallpaper
+picker. `hyprctl binds` keeps Lua dispatchers as closures, so the config is the only
+place that explains them:
 
 ```json
 {"action": "list", "query": "screenshot"}
