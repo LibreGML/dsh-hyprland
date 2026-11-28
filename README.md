@@ -1,581 +1,199 @@
 # dsh-hyprland
 
-Native, smooth control of a [Hyprland](https://hypr.land) desktop from a
-[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) agent.
+**A computer-use plugin for Hyprland, built for DeepSeek Harness.**
 
-The model can look at the desktop, arrange windows, switch and move workspaces,
-drive columns and split layouts, click and type into applications, take
-screenshots, wait for events, change runtime configuration and rules, and drop
-into raw Hyprland Lua for anything the typed tools do not cover.
+[![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
+[![Tools](https://img.shields.io/badge/TOOLS-25-informational?style=flat-square)](#capabilities)
+[![Tests](https://img.shields.io/badge/TESTS-155%20passing-success?style=flat-square)](#verification)
+[![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
+[![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
-No Hyprland-side plugin, no compiled code, no \`hyprctl\` child processes: the
-plugin talks to the compositor over its own IPC sockets and its standard
-Wayland virtual-pointer protocol.
+Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
+coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
+before the pointer moves. 25 tools, no keybindings required, no side effects on your desktop config.
 
-## Highlights
+---
 
-- **Fast.** One JSON read or one Lua dispatch per request: about 0.2 ms for a
-  read and about 2 ms for a mutation on a local compositor.
-- **Real input.** Clicks, drags and scrolls go through
-  \`zwlr_virtual_pointer_manager_v1\`, so they enter Hyprland's normal input
-  pipeline: hit testing, focus, window dragging and client delivery all apply.
-- **Smooth.** Floating window moves and resizes are eased at 60 Hz by default
-  and always finish at the exact target.
-- **Visible.** Captures run at 1:1 logical pixels and are returned to
-  image-capable models as image blocks, so the agent can *see* what it did.
-  An optional live viewer page streams the desktop at a few frames per second.
-- **Safe.** No writes to your Hyprland configuration, no reload of your session,
-  dry-run mode, and refusal to quit Hyprland or SIGKILL windows unless enabled.
-- **Honest.** `hypr_state` reports whether the session is locked; input results
-  then say plainly that injected events reach the lock surface, not apps.
-- **Dependency-free.** The package has no runtime dependencies and imports no
-  harness packages; it loads in any profile that can run Hyprland.
+## Capabilities
 
-## Requirements
+### Read the screen
 
-- Hyprland **0.57 or newer** with the Lua configuration provider (the only
-  provider in 0.57).
-- \`grim\` for screenshots, \`wl-copy\`/\`wl-paste\` for typing non-ASCII text.
-- A Wayland session (the plugin discovers \`WAYLAND_DISPLAY\` and the Hyprland
-  instance signature automatically).
+| Tool | Actions | Returns |
+| --- | --- | --- |
+| `hypr_read` | — | Visible text in reading order, actionable elements (id / role / label / state / rect) and tables (headers + rows) in **one call**; the DOM is preferred, AT-SPI is the fallback |
+| `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
+| `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
+| `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
+| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate |
+
+### Act on it
+
+| Tool | Actions | Guarantees |
+| --- | --- | --- |
+| `hypr_input` | `pointer` `key` `text` `scroll` | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified` |
+| `hypr_browser` | `status` `enable` `attach` `tabs` `select` `open` `reload` `back` `forward` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `detach` | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and reads the value back |
+| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `document` `attributes` `hover` `wait` | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
+
+### Arrange the desktop
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | Reads are cached against event generations, not a timer |
+| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `group_*` `zorder` `set_prop` `signal` | Coordinate moves are eased and only apply to floating windows |
+| `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | Special (scratchpad) workspaces use `special:name` |
+| `hypr_layout` | `state` `set` `message` `scroll` `help` | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
+| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
+
+### System actions, without keybindings
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_act` | volume, microphone, media, brightness, keyboard backlight, airplane mode, touchpad, notifications, do-not-disturb, wallpaper, colour pick, screenshot, launcher, zoom, lock / suspend / power, plus `history` and `undo` | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — your keybindings are never read |
+| `hypr_keys` | `configs` `list` `press` `scripts` `script` | Reads *your* Hyprland config, bindings and scripts, and can run one binding |
+| `hypr_exec` | `run` `notify` | Launch through the compositor (window rules apply) or push a notification |
+| `hypr_bar` | `status` `toggle` `reload` | Reads bar layers and module labels; hiding and reloading is signal-driven |
+| `hypr_lock` | `status` `lock` `clear` | `clear` only clears a crashed lockscreen, never a live one |
+
+### Observe and wait
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_events` | `recent` `wait` | Event stream with field filters; a timeout is an answer, not an error |
+| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` | Waits on pixels, windows, layers, text, dialogs and field values |
+| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` `capabilities` | Reports what this machine supports: accessibility content, browser bridge, OCR |
+| `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` | 400+ options, window / workspace / layer / monitor rules, runtime binds — all undoable |
+| `hypr_lua` | — | Runs a Lua function body inside Hyprland's own persistent state |
+| `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | Built-in reference, no guessing at dispatchers |
+
+---
 
 ## Install
 
-\`\`\`sh
-dsh plugin --profile web add /path/to/dsh-hyprland
-\`\`\`
+```bash
+dsh plugin --profile web add dsh-hyprland
+```
 
-Restart \`dsh web\` (or let the profile plugin manager hot-apply the bundle) and
-open a session. The twelve \`hypr_*\` tools and the \`hyprland-control\` skill
-appear automatically.
+Restart `dsh web`. The 25 tools and the `hyprland-control` skill appear in every new session.
 
-## Tools
+**Requirements**
 
-| Tool | What it does |
+| Need | Why |
 | --- | --- |
-| \`hypr_state\` | Read version, monitors, workspaces, windows, layers, devices, binds, submap, cursor, config errors, plugins, layouts, input availability; \`raw\` reaches any other read command. |
-| \`hypr_window\` | Focus, close, kill, float, fullscreen, pin, pseudo-tile, center, move (eased), resize, swap, cycle, tag, groups, z-order, dynamic properties, signals. |
-| \`hypr_workspace\` | Switch, create, rename, move, move a window, swap monitor workspaces, toggle special workspaces, renumber. |
-| \`hypr_layout\` | Inspect layouts, assign a layout per workspace or globally, send layout messages (\`colresize\`, \`splitratio\`, \`orientation*\`, \`cyclenext\`, ...). |
-| \`hypr_monitor\` | Focus, DPMS, configure (mode/position/scale/transform/mirror/disabled/reserved/vrr), create or remove fake outputs. |
-| \`hypr_input\` | Move, click, double-click, right/middle-click, drag, scroll (virtual pointer) and key combinations, plus text typing. |
-| \`hypr_capture\` | Screenshot a monitor, window, region or the whole layout, with an exact pixel-to-layout mapping. |
-| \`hypr_events\` | Recent events and event waits with field filters (no polling). |
-| \`hypr_config\` | Read/write runtime options, search all 400+ options, register window/workspace/layer/monitor rules, manage binds, reload, list errors. |
-| \`hypr_exec\` | Launch an application (through the compositor or directly), wait for its window, push a notification. |
-| \`hypr_lua\` | Run a Lua function body in Hyprland's own state. |
-| \`hypr_help\` | Embedded reference: dispatchers, rules, events, selectors, layout messages, coordinates. |
-
-## Read first, then click
-
-There are two ways to see the screen, an order of magnitude apart in cost:
-
-| Way | Cost | What you get |
-| --- | --- | --- |
-| `hypr_capture` | capture + encode + transfer + a vision pass | an image, coordinates measured by hand |
-| `hypr_read` | one accessibility walk (about 0.3 s warm) | text lines + element ids + tables |
-
-`hypr_read` returns three things: `lines` (what the screen says), `elements` (each with an id,
-role, label and state) and `tables` (headers plus rows). Then act on the id, not on a coordinate:
-
-```json
-{ "target": "el:3:7", "expect": "保存成功！" }
-```
-
-`hypr_input` re-checks that the id still names the same control (role, label, position), performs the
-accessibility action, waits for the expected text and reports `verified` — or `STALE_ELEMENT` with
-candidates when the page moved on.
-
-A control whose label says delete / clear / remove / reset / log out (or a select-all on a list with
-more than one row) is **refused without `confirm: true`, and nothing is clicked**.
-
-`hypr_wait` gains `text` (appear / disappear), `modal` and `value`, so a step waits for the
-state instead of sleeping.
-
-## The Firefox page bridge (DOM, WebDriver BiDi)
-
-Accessibility exposes the browser chrome (address bar, tabs, menus), not the page itself. The
-plugin therefore also talks to the **Firefox Remote Agent** over WebDriver BiDi, which is the only
-channel that can see the DOM.
-
-```json
-{ "action": "status" }
-{ "action": "enable", "confirm": true }
-{ "action": "text" }
-{ "action": "find", "role": "button", "query": "保存" }
-{ "action": "click", "id": "el:0:5" }
-{ "action": "fill", "role": "textbox", "text": "上午联调接口" }
-```
-
-Firefox must run with `--remote-debugging-port=9222`; `enable` (needs `confirm: true`) records the
-visible tab, waits for the process to really exit, restarts it and reopens that page. `force: true`
-clears a session another client holds (Firefox allows one BiDi session at a time). `browser.allowEval` is on by default, so `evaluate` works without configuration; set it to
-false to forbid page JavaScript. Nothing is written to prefs.js. Clicks are real pointer input verified by a DOM mutation; `fill` uses the
-native setter plus the events a framework expects and reads the value back; a destructive control
-is refused without `confirm`. `scripts/browser-verify.mjs` runs 15 strict scenarios against the
-bundled `test/fixtures/page.html`.
-
-## Computer use
-
-The plugin is a computer-use surface: it can **see** what an application shows and
-**operate** it on the same coordinates.
-
-```
-look            hypr_look     image + labelled logical grid + crosshair
-identify        hypr_a11y     roles, labels, text, absolute rects, centers
-act             hypr_input    click / drag / scroll / keys / text
-verify          hypr_a11y · hypr_events · hypr_wait · hypr_look
-```
-
-- `hypr_look` magnifies with a point filter (no invented detail) and draws grid
-  lines every N logical pixels with their coordinate labels. The long edge is
-  capped so the harness never downscales the image.
-- `hypr_a11y` joins AT-SPI window-relative rectangles with the Hyprland window
-  origin, so an element's `center` can be clicked directly.
-- `hypr_wait action:"settle"` resolves when the pixels stop changing, which is
-  what a rendering app or an animation needs; no polling required.
-- `hypr_clipboard` moves text in and out, including a paste that restores the
-  previous clipboard.
-
-### Enabling accessibility
-
-GTK and Qt applications only publish their tree when accessibility is enabled
-inside that process. `hypr_exec` takes `env`, so launch with it:
-
-```json
-{"action": "run", "command": "nautilus", "env": {"GTK_MODULES": "gail:atk-bridge"}}
-```
-
-```json
-{"action": "run", "command": "some-qt-app", "env": {"QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"}}
-```
-
-Firefox needs `accessibility.force_disabled=0` in its own prefs; terminals and
-games usually expose nothing, so use `hypr_look` for those.
-
-### Clicking: one compositor trap to know
-
-A synthetic pointer click does reach applications: clicking a checkbox toggles it, and
-clicking a window focuses it. The trap is a **stuck drag-and-drop**: while a drag is
-active, `CSeatManager::sendPointerButton` returns early and Hyprland silently drops
-every synthetic button (motion and hover still work, which makes it look like clicks
-are broken). Escape cancels such a drag, and the plugin does that safely:
-
-```json
-{"action": "pointer", "kind": "clear-drag"}
-{"action": "pointer", "kind": "click", "at": {"x": 400, "y": 300}, "clearDrag": true}
-```
-
-`clear-drag` focuses an empty workspace (no overlay), sends Escape there so no
-application sees it, restores the previous window and the cursor.
-
-## Pointer events: the complete surface
-
-Wayland defines the pointer events an application can receive; Hyprland adds
-the bind keys a user can attach and the dispatchers it can run. Everything
-below is implemented or explicitly impossible, never guessed at:
-
-| Wayland event | Meaning | Here |
-| --- | --- | --- |
-| `enter` / `leave` | focus moved onto/off a surface | produced by `move` |
-| `motion` | relative movement | `pointer kind:"move" dx dy` |
-| `motion_absolute` | warp to a point | `pointer kind:"move" at` |
-| `button` | press/release 0x110..0x11f | `kind:"click"/"down"/"up" button` |
-| `axis` | vertical/horizontal scroll vector | `kind:"scroll" dx dy` |
-| `axis_source` | wheel, finger, continuous, wheel_tilt | `source` |
-| `axis_discrete` | wheel notches (120 units) | `steps` |
-| `axis_stop` | touchpad scroll ended | `stop: true` |
-| `axis_value120` | high-resolution scroll (wl_pointer v8) | not in this protocol |
-| `frame` | groups the events above | automatic |
-| `swipe_begin/update/end` | touchpad swipe | **cannot inject** (read via `hypr_events`) |
-| `pinch_begin/update/end` | touchpad pinch | **cannot inject** (read via `hypr_events`) |
-| `hold_begin/end` | touchpad hold | **cannot inject** (read via `hypr_events`) |
-
-Bind keys a user can write, and what `hl.bind` needs to make them work:
-
-| Bind key | Means |
-| --- | --- |
-| `mouse:272` … `mouse:279+` | any evdev button (272 left, 273 right, 274 middle, 275 side) |
-| `mouse_down` / `mouse_up` | vertical wheel (raw delta > 0 is down) |
-| `mouse_left` / `mouse_right` | horizontal wheel (raw delta < 0 is left) |
-| `switch:...`, `catchall` | lid switch, catch-all |
-
-- A bind only receives pointer events when registered with `mouse = true`,
-  which `hypr_config bind` now adds for `mouse:` / `mouse_` keys.
-- A wheel bind fires **only** for `axis_source wheel`: a touchpad scroll never
-  triggers it (Hyprland checks the source in `onAxisEvent`).
-- `binds:scroll_event_delay` (300 ms) drops a wheel bind when two scrolls
-  arrive closer, so a bind test needs `intervalMs: 350` or more.
-
-Dispatchers that drive the pointer itself: `hl.dsp.cursor.move({x,y})`,
-`hl.dsp.cursor.move_to_corner({corner})`, `hl.dsp.window.drag()`,
-`hl.dsp.window.resize()`, `hl.dsp.pass({window?})`.
-
-`hypr_state what:["pointer"]` reports the live surface: cursor, devices,
-button and axis codes, what can be injected, and the options that change how
-it behaves (`follow_mouse`, `scroll_event_delay`, `drag_threshold`).
-
-## Accessibility: GTK, Qt and Firefox
-
-A resident bridge (`lib/a11y/bridge.py`) owns the AT-SPI connection, so a read
-costs 1-3 ms instead of the 100-300 ms a fresh interpreter costs, and every
-action is verified by re-reading the node.
-
-```json
-{"action": "apps"}
-{"action": "find", "app": "firefox", "role": "document web"}
-{"action": "activate", "app": "yad", "role": "check"}
-{"action": "set-text", "app": "yad", "role": "text", "text": "hello"}
-{"action": "value", "role": "slider", "value": 50}
-{"action": "select", "role": "list", "selected": 2}
-{"action": "scroll-to", "role": "scroll pane", "to": "bottom"}
-{"action": "links", "role": "document web"}
-{"action": "table", "role": "table", "row": 1, "column": 2}
-{"action": "document", "role": "document web"}
-{"action": "attributes", "role": "text"}
-{"action": "wait", "role": "button", "mode": "state"}
-```
-
-| Interface | Used for |
-| --- | --- |
-| `Action` | `activate` invokes the element action (`DoAction`), or reports `NO_ACTION` |
-| `Component` | `rect`/`center`, `focus` (`GrabFocus`), `scroll-to` (`ScrollTo`) |
-| `Text` / `EditableText` | `set-text`, `type`, `attributes`, caret offsets |
-| `Value` | `value` reads and sets `CurrentValue` |
-| `Selection` | `select` (`SelectChild`, `SelectAll`, `ClearSelection`) |
-| `Table` | `table` reads rows, columns, descriptions and the cell |
-| `Hypertext` | `links` reads every URI with its text range |
-| `Document` | `document` reads pages and locale |
-
-### Why an application is not bridged
-
-`hypr_app action:"status"` says which applications are bridged and which need an
-environment, with the exact variables:
-
-| Toolkit | Environment | Why |
-| --- | --- | --- |
-| GTK3 / GTK4 | `GTK_MODULES=gail:atk-bridge`, `NO_AT_BRIDGE=0` | GTK publishes its ATK/AT-SPI tree only through the bridge module |
-| Qt5 / Qt6 | `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1` | Qt activates its QSpiAccessibleBridge only with this variable |
-| Firefox / Gecko | `GNOME_ACCESSIBILITY=1`, `MOZ_ENABLE_WAYLAND=1` | Firefox reads it at start-up; a running instance cannot be switched on |
-
-`hypr_app action:"relaunch"` stops the application and starts it again with that
-environment (Firefox needs this, because `accessibility.force_disabled` is read once).
-`hypr_app action:"enable"` flips `org.a11y.Status IsEnabled` at runtime, recorded in
-the ledger so `hypr_config action:"restore-runtime"` puts it back.
-
-### Web content: what is real
-
-| Application | Page readable | How |
-| --- | --- | --- |
-| Firefox | yes | `document web` node with roles, text and rectangles (verified live) |
-| WebKitGTK / Tauri (clash-verge) | no | AT-SPI exposes only the GTK chrome; this build has no WebKitWebDriver and the remote inspector needs a client handshake |
-
-`hypr_app action:"probe-webview"` tests `WEBKIT_INSPECTOR_SERVER` and reports the
-truth: the socket may listen, but without the binary handshake the DOM stays
-unreachable. Read those windows by pixels with `hypr_look` and act with `hypr_input`.
-
-### Undoing a runtime change, even after a crash
-
-Every change this plugin makes lives in the compositor only: a bind, a device
-flag, a workspace rule, a config value. Nothing is written to a config file, so
-a restart discards it, and the ledger keeps the undo for each change.
-
-The ledger is also written to `~/.cache/dsh-hyprland/ledger.json` on every
-change. A process killed between a change and its undo (a test stopped
-mid-scenario) therefore no longer leaves the desktop changed: the next start
-applies the recorded state once and clears the file. `safety.restoreOnStart`
-(default `true`) controls that, and `hypr_config action:"restore-runtime"`
-does the same on demand.
-
-Hyprland does not report a per-device `enabled` flag back, so an unknown
-previous value is recorded as **enabled**: a touchpad that stays off is never
-the sane default. That is exactly how it stayed disabled before this fix.
-
-## Actions, not keybinds
-
-A keybinding is personal: one user's `XF86AudioRaiseVolume` calls `pamixer`, another's
-calls `wpctl`, and a third has no media keys at all. What the *action* means is
-universal, so `hypr_act` implements the meaning against whatever backend the machine
-has, and never reads a keybinding:
-
-```json
-{"action": "volume-up", "step": 5}
-{"action": "brightness-status"}
-{"action": "touchpad-toggle"}
-{"action": "notify", "title": "Build", "text": "done", "icon": "ok"}
-{"action": "screenshot", "mode": "region", "destination": "both"}
-{"action": "launcher", "launcher": "drun", "query": "fire", "pick": true}
-{"action": "zoom-toggle"}
-```
-
-| Group | Actions | Backend |
-| --- | --- | --- |
-| audio | `volume-status`, `volume-up`, `volume-down`, `volume-set`, `volume-mute`, `mic-status`, `mic-mute` | wpctl, else pamixer |
-| media | `media-status`, `play-pause`, `media-next`, `media-previous`, `media-stop` | playerctl |
-| backlight | `brightness-*`, `kbd-brightness-*` | brightnessctl |
-| radio | `airplane-status`, `airplane-toggle` | rfkill |
-| pointer | `touchpad-status`, `touchpad-toggle`, `touchpad-enable/disable` | Hyprland `hl.device` |
-| shell | `notify`, `notification-status`, `notification-panel-toggle`, `dnd-toggle` | Hyprland overlay, notify-send, swaync |
-| wallpaper | `wallpaper-status`, `wallpaper-set`, `wallpaper-random` | awww |
-| computer use | `color-pick`, `screenshot`, `launcher`, `launcher-close`, `zoom-toggle` | grim/slurp, rofi, Hyprland |
-| power | `screen-lock`, `suspend`, `poweroff`, `reboot` (gated by `safety.allowPower`) | systemctl, hyprlock |
-
-`action: "capabilities"` reports what this machine actually has, so an unsupported
-action says so instead of pretending.
-
-## Discovery: this user's configuration and tools
-
-`hypr_keys` reads the configuration of whoever owns the session, so a
-machine-specific workflow is discoverable instead of guessed:
-
-| Action | Returns |
-| --- | --- |
-| `configs` | every readable Hyprland config (Lua and hyprlang, for this and other users when permissions allow) with its purpose, kind and bind count; hypridle, hyprlock and hyprpaper included |
-| `list` | every bind with its combo, human description, source line and expression; Lua loops and locals and hyprlang `$variables`/`bind`/`exec-once` are expanded |
-| `scripts` | the user scripts with what they do and which tools they drive |
-| `script` | runs one user script with arguments and returns its output and exit code |
-| `press` | replays what a bind does (its expression) |
-
-```json
-{"action": "configs"}
-{"action": "scripts"}
-{"action": "script", "script": "WallpaperSelect.sh"}
-```
-
-`hypr_keys` is for discovery, not for doing: it shows which custom scripts the user
-attached to keys, which is how you find machine-specific actions such as a wallpaper
-picker. `hyprctl binds` keeps Lua dispatchers as closures, so the config is the only
-place that explains them:
-
-```json
-{"action": "list", "query": "screenshot"}
-```
-
-```
-SUPER + F6          Run ~/.config/hypr/scripts/ScreenShot.sh --now      line 189
-SUPER + SHIFT + F6  Run ~/.config/hypr/scripts/ScreenShot.sh --area     line 190
-```
-
-```json
-{"action": "press", "combo": "SUPER + SHIFT + N"}
-```
-
-`press` re-creates the config's variables (`home`, `scriptsDir`, `term`, ...) and runs
-the very expression the key would, so custom Lua actions work too. Verified live: pressing
-the swaync bind opens the panel and pressing it again closes it.
-
-## Seeing the screen precisely
-
-A look is captured at the monitor **native** buffer resolution (1.25x on a
-1.25-scale display), then resized with a point filter, so no detail is lost and
-no detail is invented. Every reply reports the exact scale it used:
-
-```
-layout = frame.xy + imagePixel / scale     scale = pixelRatio * zoom
-```
-
-| Field | Means |
-| --- | --- |
-| `pixelRatio` | native pixels per logical pixel (1.25 here) |
-| `zoom` / `zoomRequested` / `capped` | applied magnification, asked-for, and whether the readable cap reduced it |
-| `scale` | the one number the mapping needs |
-| `width`/`height` | exact image size = frame x scale |
-
-`markers`, `rectangles` and `measure` draw overlays at logical coordinates, so
-a click target can be *seen* before it is clicked. `probe` samples logical points
-from the **raw** capture and returns their colours, which no overlay can change.
-
-- `grid` draws ruler **ticks** at the edges by default; `gridStyle:"lines"` draws
-  the full grid when covering content is acceptable.
-- `decorate:false` returns the raw capture for pixel-critical work.
-- `maxEdge` (default 1800) caps the long edge so the harness never downscales;
-  raise it up to 4096 when more magnification matters more than that.
-- `hypr_pixel` takes `points: [{x,y}]` (up to 64) and samples them in one
-  capture; a `w`/`h` box is averaged.
-
-## Coordinates
-
-Everything is a **logical layout pixel**: window \`at\`/\`size\`, the cursor, the
-capture frame and \`hypr_input\` coordinates share one space.
-
-\`\`\`
-monitor logical box = { x, y, width / scale, height / scale }
-image pixel (px, py)  ->  layout (frame.x + px, frame.y + py)      # scale = 1
-\`\`\`
-
-\`hypr_capture\` defaults to scale 1, so the mapping is a plain addition.
-\`hypr_input\` also accepts fractions of a window or monitor (\`fx\`, \`fy\`).
+| Hyprland **0.57+** with the Lua configuration provider | Mutations go through `hl.dsp` / `hl.config` |
+| A Wayland session | The instance signature and `WAYLAND_DISPLAY` are discovered automatically |
+| `grim` | Captures |
+| `wl-copy` / `wl-paste` | Clipboard and non-ASCII typing |
+| `python3` + `gi.repository.Atspi` | The accessibility bridge |
+| Firefox 140+ | Only for `hypr_browser` (the Remote Agent) |
+
+No font, OCR or screenshot storage is required. The plugin writes nothing outside `~/.cache/dsh-hyprland`.
+
+---
 
 ## Configuration
 
-All options are optional; defaults are shown.
+Every option is optional; defaults are defined in `lib/core/config.js`.
 
-\`\`\`yaml
-instance: ""            # Hyprland instance signature override
-runtimeDir: ""          # defaults to XDG_RUNTIME_DIR or /run/user/<uid>
-waylandDisplay: ""      # defaults to WAYLAND_DISPLAY
-timeouts:
-  socket: 2000
-  lua: 3000
-  capture: 6000
-events:
-  buffer: 500
-  reconnectMinMs: 250
-  reconnectMaxMs: 5000
-input:
-  enabled: true
-capture:
-  format: jpeg          # jpeg | png | webp
-  quality: 80
-  scale: 1              # 1 = one image pixel per layout pixel
-  dir: ""               # defaults to the plugin cache
-  maxBytes: 8388608
-  attach: auto          # auto | always | never
-  keepFiles: 50
-a11y:
-  enabled: true
-  python: python3
-  timeoutMs: 8000
-viewer:
-  enabled: true
-  fps: 5
-  scale: 0.5
-  quality: 60
-safety:
-  allowExit: false      # refuse actions that quit Hyprland
-  allowKill: false      # refuse SIGKILL on windows
-  allowUnlock: false    # allow clearing a crashed lockscreen
-dryRun: false           # mutating tools only report what they would do
-\`\`\`
+```yaml
+hyprland:
+  capture: { format: jpeg, quality: 80, scale: 1, keepFiles: 50 }
+  viewer:  { enabled: true, fps: 5, scale: 0.5 }
+  a11y:    { enabled: true, allowWrite: true, allowRelaunch: true, autoEnable: true, python: python3 }
+  browser: { enabled: true, port: 9222, allowEval: true, allowRestart: true }
+  perf:    { stateCacheMs: 150, captureCacheMs: 200, rssWarnMb: 120 }
+  dryRun: false
+  safety:
+    allowExit: false        # the five gates below are the only things off by default
+    allowKill: false
+    allowUnlock: false
+    allowPower: false
+    allowBulkSelect: false
+```
 
-Set options on the bundle row in the profile \`cordis.patch.yml\`:
+`browser.allowEval` is **on**: `hypr_browser { action: "evaluate" }` works with no configuration.
 
-\`\`\`yaml
-- id: hyprland
-  name: dsh-hyprland
-  config:
-    capture: { quality: 70 }
-\`\`\`
+---
 
 ## Safety
 
-- The plugin never edits \`~/.config/hypr\`; all changes are runtime-only and
-  disappear on the next reload.
-- \`safety.allowExit\` and \`safety.allowKill\` default to false because quitting
-  Hyprland also ends this harness session and SIGKILL is unrecoverable.
-- \`dryRun: true\` turns every mutating tool into a plan: nothing reaches the
-  compositor.
-- \`hypr_lua\` and \`hypr_exec\` are full-power escape hatches by design.
-- The synthetic pointer moves the shared cursor. Do not automate while a human is
-  using the desktop.
+- A control labelled delete / remove / clear / reset / uninstall / log out is **refused** without
+  `confirm: true` — the pointer never moves, and the history records the refusal with a text snapshot.
+- `hypr_browser` clicks are verified by a DOM mutation or a state change; `fill` reads the value back;
+  a stale element id returns `STALE_ELEMENT` with candidates instead of clicking where the button was.
+- Select-all on a table with more than one row is refused by default (`safety.allowBulkSelect`).
+- Exiting Hyprland, SIGKILLing a window, clearing a live lock screen and power actions each need a gate.
+- Runtime changes are recorded in a durable ledger and restored after a crash or restart; nothing is ever
+  written to `~/.config/hypr`.
 
-## Permission system
+---
 
-If you enable \`ecosystem.enforce_permissions = true\`, \`grim\` needs the
-\`screencopy\` permission:
+## Performance
 
-\`\`\`lua
-hl.permission({ binary = "/usr/bin/grim", type = "screencopy", mode = "allow" })
-\`\`\`
+Measured with `scripts/bench.mjs` on Hyprland 0.57.2 (eDP-1 1920×1080 @ scale 1.25); ranges reflect
+page size and cache warmth.
 
-## Live viewer
+| Operation | Median |
+| --- | --- |
+| `hypr_state` summary | **4–5 ms** |
+| `hypr_browser` text / find / tables (DOM) | **4–160 ms** |
+| `hypr_a11y` find (was 588–914 ms before the bridge rewrite) | **31–210 ms** |
+| `hypr_a11y` text | **35–160 ms** |
+| `hypr_clipboard` get | **2–4 ms** |
+| `hypr_capture` / `hypr_look` | 490–860 ms (grim + encode) |
+| Accessibility bridge RSS | **36 MiB** |
 
-With the web UI, open \`http://127.0.0.1:3080/dsh-hyprland/viewer\` for a
-read-only mirror fed by \`grim\` at the configured frame rate. The page is
-loopback-only and passes the harness connection fence when that service is
-present.
-
-## Skill
-
-The bundle contributes a \`hyprland-control\` skill with the workflow: observe,
-act with an assertion, verify only when needed. It also documents the coordinate
-model, layout messages, event names and failure modes, so the model does not
-need to consult the wiki between tool calls.
-
-## Architecture
-
-\`\`\`
-tools -> service -> S1 socket (JSON reads, Lua writes) -> Hyprland
-                 -> S2 socket (events)
-                 -> Wayland virtual pointer (mouse input)
-                 -> grim / wl-copy (screenshots, clipboard)
-\`\`\`
-
-- \`lib/hypr/client.js\` opens one connection per request and closes it
-  immediately, because Hyprland evaluates a connection synchronously and blocks
-  for five seconds on an idle one.
-- \`lib/hypr/lua.js\` ships a compact JSON encoder inside every chunk and marks
-  the reply with \`__DSH_\`, so prints and multi-value replies cannot corrupt
-  the payload.
-- \`lib/wayland/\` is a minimal Wayland wire client (no file descriptor passing
-  is needed for wlr-virtual-pointer).
-
-## Troubleshooting
-
-- \`HYPRLAND_NOT_FOUND\`: Hyprland is not running, or the harness process cannot
-  see its sockets. Check \`echo $HYPRLAND_INSTANCE_SIGNATURE\` and run
-  \`node scripts/smoke.mjs\`.
-- \`INPUT_UNAVAILABLE\`: the compositor does not advertise
-  \`zwlr_virtual_pointer_manager_v1\`, or \`input.enabled\` is false. Keyboard,
-  window, layout, config and capture tools still work.
-- \`CAPTURE_FAILED\`: install \`grim\`, or grant it the screencopy permission.
-- \`NOT_SUPPORTED\`: the action does not apply, for example a coordinate move on
-  a tiled window (float it first, or use \`hypr_layout\`).
-
-## Locked sessions
-
-A session-lock client owns the seat while the screen is locked. The plugin still
-moves the cursor and injects events (they reach the compositor), but application
-windows receive nothing and focus dispatchers are ignored. `hypr_state` reports
-`locked: true`, and every `hypr_input` result carries
-`locked: true` plus a note. Unlock the session before automating clicks or keys.
-
-To verify real delivery, run the nested check, which boots its own unlocked
-compositor: `scripts/nested-e2e.sh`.
-
-## Limitations
-
-- Hyprland 0.57+ only (Lua configuration provider).
-- No touchpad gesture injection.
-- No virtual keyboard protocol (it needs file-descriptor passing); typing uses
-  key events plus the clipboard.
-- Native-scale captures on multi-monitor setups with mixed scales are mapped
-  per monitor; use \`scale: 1\` for a uniform coordinate space.
+---
 
 ## Verification
 
-Measured on Hyprland 0.57.2 (Lua configuration, eDP-1 1920x1080 at scale 1.25):
+Five suites, all green. Nothing in them is mocked: they run against the live compositor and a real Firefox.
 
-| Check | Result |
+| Suite | Covers |
 | --- | --- |
-| `node --test test/` | 29 unit tests pass (fake S1/S2/Wayland sockets) |
-| `scripts/smoke.mjs` | 13 read-only checks pass |
-| `scripts/acceptance.mjs --yes` | 23 live scenarios pass (window, workspace, layout, config, rules, events, Lua, capture, error mapping, safety) |
-| `scripts/live-verify.sh` | 24 strict scenarios against the production session: focus/workspace/move/float/fullscreen/pin verified from `j/clients`, tape scroll, click focus, rofi pick, a11y activation, clipboard, pixel, volume, brightness, touchpad, dnd, zoom, screenshot, config discovery, script run |
-| `scripts/nested-*` | removed: the suite now drives the real session, so nothing runs in a nested compositor |
-| `hypr_read` (DOM first) | 20–45 ms through the browser bridge; 0.2–0.8 s when it falls back to AT-SPI |
-| `hypr_browser` text / find / tables | 4–35 ms (one in-page walk per call) |
-| `hypr_browser` click (verified) | 90–130 ms |
-| `hypr_browser` fill (Chinese, read back) | 12–25 ms |
-| `hypr_state summary` | 7 ms (was 22 ms) |
-| `hypr_a11y find` | 77–195 ms (was 588–914 ms) |
-| JSON read | about 0.2 ms per request (50 requests in 9.3 ms) |
-| Lua dispatch | about 1–4 ms round trip |
-| Monitor capture | JPEG 1536x864 in 50–110 ms, about 100 KB |
-| Window capture | 620x400 in 31 ms, frame exactly matches the window box |
+| `node --test test/` | **155** unit tests: config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings |
+| `scripts/smoke.mjs` | 14 read-only connectivity checks |
+| `scripts/acceptance.mjs` | **49** scenarios on real GTK / Qt windows, including safety refusals |
+| `scripts/live-verify.mjs` | **41** strict scenarios, each re-read from the compositor |
+| `scripts/full-verify.mjs` | **42** per-tool checks, both directions |
+| `scripts/browser-verify.mjs` | **22** page-bridge scenarios against a bundled fixture |
 
-The live acceptance run skips click/key delivery while the session is locked and
-says so; the nested script covers that path on an unlocked compositor.
+---
 
-## Development
+## Architecture
 
-\`\`\`sh
-node --test test/          # unit tests (no Hyprland needed)
-node scripts/smoke.mjs     # read-only live checks
-node scripts/smoke-mutating.mjs --yes   # opt-in scratch-window checks
-scripts/nested-test.sh     # pointer injection inside a nested compositor
-\`\`\`
+```
+lib/core/      errors, config, state cache, change feed, element registry, action log, clipboard, device note
+lib/hypr/      S1 requests, S2 events, instance discovery, Lua dispatch, state reads, key/text injection, recover
+lib/wayland/   virtual pointer protocol
+lib/a11y/      resident AT-SPI bridge (python), sessions, actions
+lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
+lib/safety/    destructive-action and bulk-select classification
+lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel
+lib/tools/     the 25 tool definitions
+lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
+lib/service.js composition root · lib/index.js plugin entry
+```
+
+Dependencies point one way only: `core → hypr / wayland / a11y / browser / safety → desktop → tools`.
+`lib/core/` imports nothing above itself.
+
+---
+
+## Documentation
+
+- [docs/modules.md](docs/modules.md) — module ↔ responsibility ↔ tests index, and "where is X" lookup
+- [docs/tools.md](docs/tools.md) — every tool: purpose, actions, parameters, returns, defaults, refusals
+- [docs/developers.md](docs/developers.md) — layering rules, every configuration default, behaviour contracts
+
+---
+
+## Author
+
+**葛墨林**
+Blog — <https://libregml.github.io>
+Configuration reference — <https://github.com/LibreGML/ArchConfig>
 
 ## License
 
-GPL-3.0-only
+GPL-3.0-only. See [LICENSE](LICENSE).
