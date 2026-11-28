@@ -195,6 +195,75 @@ try {
     need(refused && /not known to this session|no longer on the page/.test(refused), 'a stale id was not refused: ' + refused)
     return refused.slice(0, 50)
   })
+
+  await check('16 fill is recorded with its old value', async () => {
+    await call('hypr_browser', { action: 'fill', role: 'textbox', text: '第一行' })
+    await call('hypr_browser', { action: 'fill', role: 'textbox', text: '第二行' })
+    const history = await call('hypr_act', { action: 'history', only: 'fill', limit: 5 })
+    need(history.count >= 2, 'no fill was recorded')
+    const newest = history.entries[0]
+    need(newest.action === 'fill', 'the newest record is ' + newest.action)
+    need(newest.target?.value === '第一行', 'the old value was not recorded: ' + JSON.stringify(newest.target))
+    need(newest.result?.verified === true, 'the record does not say the write was verified')
+    return '#' + newest.seq + ' ' + newest.target.name + ' (old: ' + newest.target.value + ')'
+  })
+
+  await check('17 undo restores the previous text exactly', async () => {
+    const undone = await call('hypr_act', { action: 'undo' })
+    need(undone.undone === true, 'undo failed: ' + JSON.stringify(undone))
+    need(undone.after === '第一行', 'undo restored ' + JSON.stringify(undone.after))
+    const page = await call('hypr_browser', { action: 'find', role: 'textbox', maxElements: 2 })
+    const field = page.elements[0]
+    need(field && field.value === '第一行', 'the field holds ' + JSON.stringify(field?.value) + ' after undo')
+    return 'restored ' + JSON.stringify(undone.after)
+  })
+
+  await check('18 a second undo walks back one more record', async () => {
+    const undone = await call('hypr_act', { action: 'undo' })
+    need(undone.undone === true, 'the second undo failed: ' + JSON.stringify(undone))
+    const page = await call('hypr_browser', { action: 'find', role: 'textbox', maxElements: 2 })
+    const field = page.elements[0]
+    need(field.value === undone.after, 'the field holds ' + JSON.stringify(field.value) + ', undo said ' + JSON.stringify(undone.after))
+    return 'restored ' + JSON.stringify(undone.after) + ' (#' + undone.seq + ')'
+  })
+
+  await check('19 a server-side click is reported as not undoable', async () => {
+    await call('hypr_browser', { action: 'click', query: '保存' })
+    const undone = await call('hypr_act', { action: 'undo' })
+    need(undone.undone === false, 'undo claimed to revert a server-side save')
+    need(/cannot be reverted/.test(undone.reason), 'the reason is ' + JSON.stringify(undone.reason))
+    return undone.reason.slice(0, 70)
+  })
+
+  await check('20 a refused destructive click is in the history with a snapshot', async () => {
+    let blocked = null
+    try {
+      await call('hypr_browser', { action: 'click', query: '删除' })
+    } catch (error) {
+      blocked = String(error.message)
+    }
+    need(blocked && /BLOCKED/.test(blocked), 'the destructive click was not refused')
+    const history = await call('hypr_act', { action: 'history', status: 'blocked', limit: 5 })
+    need(history.count >= 1, 'the refusal was not recorded')
+    const entry = history.entries[0]
+    need(entry.target?.name === '删除', 'the record names ' + JSON.stringify(entry.target?.name))
+    need(entry.snapshot, 'the refusal carries no snapshot')
+    need(entry.snapshot.rowCount >= 2, 'the snapshot has ' + entry.snapshot.rowCount + ' row(s)')
+    need(entry.snapshot.tables[0].rows[0][0] === '2026-11-27', 'the snapshot rows are ' + JSON.stringify(entry.snapshot.tables[0]?.rows?.[0]))
+    need(entry.undoable === false, 'a refused click claims to be undoable')
+    return '#' + entry.seq + ' snapshot: ' + entry.snapshot.rowCount + ' rows, checked ' + entry.snapshot.checked
+  })
+
+  await check('21 a destructive snapshot is taken before the click changes anything', async () => {
+    const history = await call('hypr_act', { action: 'history', limit: 30 })
+    const withSnapshot = history.entries.filter((entry) => entry.snapshot)
+    need(withSnapshot.length >= 1, 'no record carries a snapshot')
+    for (const entry of withSnapshot) {
+      need(entry.snapshot.url, 'the snapshot has no url')
+      need(entry.snapshot.lines.length > 0, 'the snapshot has no text')
+    }
+    return withSnapshot.length + ' snapshot(s)'
+  })
 } finally {
   if (!KEEP) {
     if (restoreUrl) await call('hypr_browser', { action: 'open', url: restoreUrl }).catch(() => null)

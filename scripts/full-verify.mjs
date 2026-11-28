@@ -315,6 +315,19 @@ try {
       ', media ' + (media.available ? 'yes' : 'none') + ', mic ' + (mic.available ? 'yes' : 'none') + ', kbd ' + (keyboard.available ? 'yes' : 'no device')
   })
 
+  await check('hypr_act history and undo', async () => {
+    const empty = await call('hypr_act', { action: 'history' })
+    need(Array.isArray(empty.entries), 'history did not return entries')
+    need(typeof empty.total === 'number', 'history did not report a total')
+    // Nothing was recorded by this script, so undo must say so rather than
+    // invent a record or throw.
+    const undone = await call('hypr_act', { action: 'undo' }).then((value) => ({ value })).catch((error) => ({ error: String(error.message) }))
+    const answer = undone.value ?? {}
+    need(undone.error === undefined || /nothing|already|reverted|cannot be reverted/.test(undone.error), 'undo failed strangely: ' + show(undone.error))
+    need(answer.undone === false || answer.undone === true, 'undo did not answer undone')
+    return empty.total + ' record(s), undo says: ' + String(answer.reason ?? 'done').slice(0, 60)
+  })
+
   await check('hypr_act color-pick copies a hex', async () => {
     const picked = await call('hypr_act', { action: 'color-pick', notify: false })
     need(/^#[0-9a-f]{6}$/.test(picked.hex), 'colour ' + picked.hex)

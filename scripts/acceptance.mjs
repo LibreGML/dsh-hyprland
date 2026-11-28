@@ -524,6 +524,27 @@ await scenario('10e a11y status', async () => {
   return (status.apps?.length ?? 0) + ' applications expose accessibility'
 })
 
+await scenario('8z action history and undo', async () => {
+  const { act } = await import('../lib/act.js')
+  const history = await act(service, 'history', {})
+  if (!Array.isArray(history.entries)) throw new Error('history returned no entries')
+  const undone = await act(service, 'undo', {})
+  if (typeof undone.undone !== 'boolean') throw new Error('undo did not answer undone')
+  if (undone.undone === false && !undone.reason) throw new Error('undo refused without a reason')
+  service.actionLog.record({
+    action: 'fill',
+    app: 'test',
+    target: { name: '字段', value: '旧值' },
+    result: { status: 'ok', verified: true },
+    undo: async () => ({ ok: true, value: '旧值' }),
+  })
+  const restored = await act(service, 'undo', {})
+  if (restored.undone !== true || restored.after !== '旧值') throw new Error('a recorded value was not restored: ' + JSON.stringify(restored))
+  const after = await act(service, 'history', { limit: 3 })
+  if (!after.entries[0]?.undoneAt) throw new Error('the undone record is not marked in the history')
+  return history.total + ' record(s) before, restored ' + JSON.stringify(restored.after)
+})
+
 await scenario('9a unknown selector is rejected', async () => {
   const result = await call('focus', { window: 'class:definitely-not-a-window' })
   if (result.ok !== false) throw new Error('expected a not_found failure')

@@ -12,6 +12,7 @@
 <h1>实习日志（测试页）</h1>
 <p>日历标题：<span id="month">2026年11月</span></p>
 <button id="query">查询</button>
+<button id="reset">重置</button>
 <button id="save">保存</button>
 <button id="del">删除</button>
 <label><input type="checkbox" id="agree"> 我已阅读</label>
@@ -33,6 +34,11 @@
   document.getElementById('query').addEventListener('click', () => {
     document.getElementById('month').textContent = '2026年11月（已查询）'
   })
+  document.getElementById('reset').addEventListener('click', () => {
+    document.getElementById('note').value = '初始内容'
+    document.getElementById('month').textContent = '2026年11月'
+  })
+  document.getElementById('note').value = '初始内容'
   document.getElementById('del').addEventListener('click', () => {
     document.querySelector('#grid tbody').innerHTML = ''
     document.getElementById('month').textContent = '已删除'

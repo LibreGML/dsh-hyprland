@@ -39,6 +39,13 @@ await check('capture monitor', async () => {
   const shot = await service.capture({ target: 'monitor', save: false })
   return shot.format + ' ' + shot.width + 'x' + shot.height + ' ' + shot.bytes + 'B'
 })
+await check('act history (read-only)', async () => {
+  const { act } = await import('../lib/act.js')
+  const history = await act(service, 'history', {})
+  if (!Array.isArray(history.entries)) throw new Error('history returned no entries array')
+  return history.total + ' record(s), undoable ' + history.undoable
+})
+
 await check('config options', async () => (await service.descriptions()).length + ' options')
 await check('config errors', async () => (await service.configErrors()).length)
 
