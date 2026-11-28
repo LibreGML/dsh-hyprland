@@ -26,12 +26,13 @@ origin: Wayland exposes no global surface coordinates.
 
 import json
 import os
+import re
 import sys
 import time
 import traceback
 
-MAX_DEPTH = 16
-MAX_NODES = 1200
+MAX_DEPTH = 24
+MAX_NODES = 12000
 EVENT_TYPES = [
     "object:state-changed:focused",
     "object:state-changed:checked",
@@ -165,6 +166,10 @@ def describe_role(node):
 def serialize(node, Atspi, depth, absolute=True, withActions=False, withRect=True):
     role = describe_role(node)
     name = safe(lambda: node.get_name(), "") or ""
+    # remember which document a node belongs to, so the caller can keep the
+    # active tab only: Firefox puts every tab in one tree
+    if "document" in role:
+        document_name = name
     entry = {
         "role": role,
         "name": name[:200],
@@ -189,11 +194,30 @@ def serialize(node, Atspi, depth, absolute=True, withActions=False, withRect=Tru
     return entry
 
 
+def resolve_app(app):
+    """The desktop child index of one application, given an index or a name."""
+    if isinstance(app, int):
+        return app
+    text = str(app).strip()
+    if text.isdigit():
+        return int(text)
+    wanted = text.lower()
+    for entry in app_nodes(load_atspi()):
+        if wanted in entry["name"].lower():
+            return entry["index"]
+    raise LookupError("no application matches " + text)
+
+
 class Locator:
-    """A node is addressed by the application index and the child indices."""
+    """A node is addressed by the application index and the child indices.
+
+    The application may also be given by name: a caller holding a node path from
+    find/inspect addresses it again by the name it sees in the arguments, and a
+    desktop index is meaningless to whoever reads the tool call.
+    """
 
     def __init__(self, app, path):
-        self.app = int(app)
+        self.app = resolve_app(app)
         self.path = [int(index) for index in path]
 
     def resolve(self, Atspi):
@@ -207,6 +231,130 @@ class Locator:
             if node is None:
                 raise LookupError("no node at index " + str(hop))
         return node
+
+
+def normalize_title(title):
+    """The page title a window title names, without the application suffix."""
+    return re.sub(r"\s+[—–-]\s+Mozilla Firefox\s*$", "", str(title or "")).strip()
+
+
+def same_page(left, right):
+    """Two spellings of one page title: Firefox adds and drops a trailing dash."""
+    a = str(left or "").strip().rstrip("-").strip().lower()
+    b = str(right or "").strip().rstrip("-").strip().lower()
+    if a == "" or b == "":
+        return False
+    return a == b or a.startswith(b) or b.startswith(a)
+
+
+def find_frame(atspi_app, wanted):
+    """The window frame named after the window title."""
+    count = safe(lambda: atspi_app.get_child_count(), 0) or 0
+    for index in range(min(count, 64)):
+        child = safe(lambda index=index: atspi_app.get_child_at_index(index))
+        if child is None:
+            continue
+        if "frame" not in describe_role(child):
+            continue
+        name = (safe(lambda child=child: child.get_name(), "") or "").strip()
+        if same_page(name, wanted):
+            return child, index
+    return None, None
+
+
+def find_page_tab_list(node, depth=2, prefix=None):
+    """The page tab list of one window frame (inside its Browser tabs toolbar)."""
+    prefix = prefix if prefix is not None else []
+    if depth <= 0:
+        return None
+    count = safe(lambda: node.get_child_count(), 0) or 0
+    for index in range(min(count, 128)):
+        child = safe(lambda index=index: node.get_child_at_index(index))
+        if child is None:
+            continue
+        role = describe_role(child)
+        if "page tab list" in role:
+            return child, prefix + [index]
+        if depth > 1 and ("tool bar" in role or "menu" in role):
+            found = find_page_tab_list(child, depth - 1, prefix + [index])
+            if found is not None:
+                return found
+    return None
+
+
+def find_content_panel(frame):
+    """The panel that holds one scroll pane per tab, in tab order."""
+    count = safe(lambda: frame.get_child_count(), 0) or 0
+    for index in range(min(count, 256)):
+        child = safe(lambda index=index: frame.get_child_at_index(index))
+        if child is None:
+            continue
+        if describe_role(child) == "panel":
+            return child, index
+    return None, None
+
+
+def document_named(node, wanted, depth=4, prefix=None):
+    """The path of the document that reports the page title, inside one pane."""
+    prefix = prefix if prefix is not None else []
+    if depth <= 0:
+        return None
+    role = describe_role(node)
+    if "document" in role:
+        name = (safe(lambda: node.get_name(), "") or "").strip()
+        return prefix if same_page(name, wanted) else None
+    count = safe(lambda: node.get_child_count(), 0) or 0
+    for index in range(min(count, 64)):
+        child = safe(lambda index=index: node.get_child_at_index(index))
+        if child is None:
+            continue
+        found = document_named(child, wanted, depth - 1, prefix + [index])
+        if found is not None:
+            return found
+    return None
+
+
+def active_document(atspi_app, title):
+    """The document of the tab the window title names.
+
+    Firefox keeps every tab in one accessibility tree, so walking from the
+    application spends the node budget on the inactive tabs and often never
+    reaches the visible page. The window title names the active tab; its page
+    tab gives the index of the content pane that holds its document.
+    """
+    wanted = normalize_title(title)
+    if not wanted:
+        return None
+    frame, frame_index = find_frame(atspi_app, wanted)
+    if frame is None:
+        return None
+    found = find_page_tab_list(frame)
+    tab_list, tab_list_path = found if found is not None else (None, [])
+    tab_index = None
+    if tab_list is not None:
+        total = safe(lambda: tab_list.get_child_count(), 0) or 0
+        for index in range(min(total, 256)):
+            tab = safe(lambda index=index: tab_list.get_child_at_index(index))
+            if tab is None or "page tab" != describe_role(tab):
+                continue
+            name = (safe(lambda tab=tab: tab.get_name(), "") or "").strip()
+            if same_page(name, wanted):
+                tab_index = index
+                break
+    panel, panel_index = find_content_panel(frame)
+    if panel is None:
+        return None
+    total = safe(lambda: panel.get_child_count(), 0) or 0
+    order = [tab_index] if isinstance(tab_index, int) and tab_index < total else []
+    order.extend(index for index in range(min(total, 256)) if index not in order)
+    for index in order:
+        pane = safe(lambda index=index: panel.get_child_at_index(index))
+        if pane is None:
+            continue
+        document_path = document_named(pane, wanted)
+        if document_path is not None:
+            return pane, [frame_index, panel_index, index] + document_path
+    return None
 
 
 def app_nodes(Atspi):
@@ -267,13 +415,18 @@ def op_tree(args):
         apps = [app for app in apps if wanted in app["name"].lower()]
     depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 10)))
     nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 600)))
+    title = str(args.get("title") or "") if args.get("active") else ""
     all_entries = []
     for app in apps:
         atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
         if atspi_app is None:
             continue
+        start, offsets = atspi_app, []
+        scoped = active_document(atspi_app, title)
+        if scoped is not None:
+            start, offsets = scoped
         entries = []
-        walk(atspi_app, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]])
+        walk(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]] + offsets)
         for entry in entries:
             entry["app"] = app["name"]
             entry["pid"] = app["pid"]
@@ -318,19 +471,25 @@ def matches(entry, args):
     return True
 
 
-def walk_cheap(node, Atspi, depth, limits, out, prefix):
+def walk_cheap(node, Atspi, depth, limits, out, prefix, document_name=None):
     """Walk without extents: one D-Bus round trip per node would dominate."""
     if limits["nodes"] <= 0:
         return
     limits["nodes"] -= 1
     role = describe_role(node)
     name = safe(lambda: node.get_name(), "") or ""
+    # remember which document a node belongs to, so the caller can keep the
+    # active tab only: Firefox puts every tab in one tree
+    if "document" in role and name:
+        document_name = name
     entry = {
         "role": role,
         "name": name[:200],
         "path": prefix,
         "children": safe(lambda: node.get_child_count(), 0) or 0,
     }
+    if document_name:
+        entry["document"] = document_name[:200]
     text_value = None
     if role in ("entry", "text", "paragraph", "spin button", "combo box"):
         text_value = text_of(node)
@@ -347,7 +506,7 @@ def walk_cheap(node, Atspi, depth, limits, out, prefix):
     for index in range(min(children, 200)):
         child = safe(lambda index=index: node.get_child_at_index(index))
         if child is not None:
-            walk_cheap(child, Atspi, depth + 1, limits, out, prefix + [index])
+            walk_cheap(child, Atspi, depth + 1, limits, out, prefix + [index], document_name)
 
 
 def op_find(args):
@@ -356,8 +515,9 @@ def op_find(args):
     if args.get("app") is not None:
         wanted = str(args["app"]).lower()
         apps = [app for app in apps if wanted in app["name"].lower()]
-    depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 12)))
+    depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 24)))
     nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 600)))
+    title = str(args.get("title") or "") if args.get("active") else ""
     results = []
     wants_rect = True
     wants_interfaces = args.get("interfaces", True) is not False
@@ -369,9 +529,13 @@ def op_find(args):
         atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
         if atspi_app is None:
             continue
+        start, offsets = atspi_app, []
+        scoped = active_document(atspi_app, title)
+        if scoped is not None:
+            start, offsets = scoped
         entries = []
-        pipe_walk = [app["index"]]
-        walk_cheap(atspi_app, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, pipe_walk)
+        pipe_walk = [app["index"]] + offsets
+        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, pipe_walk)
         for entry in entries:
             node = entry.pop("_node", None)
             if not matches(entry, args):
@@ -441,6 +605,34 @@ def op_inspect(args):
         }
     return {"entry": entry}
 
+
+def op_hover(args):
+    """Report the node under one element and any text a hover revealed.
+
+    Firefox shows a link target in a status panel only while the pointer
+    rests on the link, and AT-SPI exposes no URI per link otherwise."""
+    Atspi = load_atspi()
+    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    root = safe(lambda: Atspi.get_desktop(0).get_child_at_index(int(args["app"])))
+    seen = []
+    app_node = root
+    atspi_app = safe(lambda: Atspi.get_desktop(0).get_child_at_index(int(args["app"])))
+    if atspi_app is None:
+        raise LookupError("the application is gone")
+    stacks = [atspi_app]
+    while stacks:
+        current = stacks.pop()
+        count = safe(lambda current=current: current.get_child_count(), 0) or 0
+        for index in range(min(count, 200)):
+            child = safe(lambda index=index, current=current: current.get_child_at_index(index))
+            if child is None:
+                continue
+            role = describe_role(child)
+            name = safe(lambda child=child: child.get_name(), "") or ""
+            if role in ("status bar", "label", "static") and name.strip():
+                seen.append({"role": role, "name": name.strip()[:300]})
+            stacks.append(child)
+    return {"revealed": seen[-8:], "role": describe_role(node), "name": safe(lambda: node.get_name(), "")}
 
 def op_actions(args):
     Atspi = load_atspi()
