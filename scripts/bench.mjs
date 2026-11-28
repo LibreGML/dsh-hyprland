@@ -30,6 +30,9 @@ const exec = { signal: new AbortController().signal }
 
 const CASES = [
   ['read screen (text+elements)', 'hypr_read', { target: 'screen', maxLines: 60, maxElements: 40 }],
+  ['browser text (DOM)', 'hypr_browser', { action: 'text', maxLines: 60 }],
+  ['browser find (DOM)', 'hypr_browser', { action: 'find', maxElements: 40 }],
+  ['browser tables (DOM)', 'hypr_browser', { action: 'tables' }],
   ['a11y text', 'hypr_a11y', { action: 'text', app: 'firefox', maxNodes: 1500 }],
   ['a11y tables', 'hypr_a11y', { action: 'tables', app: 'firefox' }],
   ['wait text (present)', 'hypr_wait', { action: 'text', text: '打开', timeoutMs: 2000 }],
@@ -48,6 +51,15 @@ const CASES = [
   ['events recent', 'hypr_events', { action: 'recent', limit: 20 }],
   ['window find', 'hypr_window', { action: 'find', window: 'class:firefox' }],
 ]
+
+// Attach the page bridge when the agent answers; a browser that is not running
+// is reported as failed instead of silently skipped.
+try {
+  const state = await tools.get('hypr_browser').execute({ action: 'status' }, exec)
+  if (state.ready) await tools.get('hypr_browser').execute({ action: 'attach' }, exec)
+} catch {
+  /* the browser cases will report the failure */
+}
 
 const median = (values) => values.slice().sort((left, right) => left - right)[Math.floor(values.length / 2)]
 const report = []
@@ -103,6 +115,9 @@ console.log('median sum: ' + total.toFixed(1) + 'ms over ' + report.length + ' a
 // A budget turns "it feels fast" into a number that fails the build.
 const BUDGET = {
   'read screen (text+elements)': 1200,
+  'browser text (DOM)': 120,
+  'browser find (DOM)': 120,
+  'browser tables (DOM)': 150,
   'a11y text': 700,
   'a11y tables': 1000,
   'wait text (present)': 3000,
@@ -128,6 +143,7 @@ if (process.argv.includes('--enforce')) {
     console.log('every budgeted action is inside its budget')
   }
 }
+void 0
 console.log('resident bridge: ' + (worker ? 'pid ' + worker.pid + ', RSS ' + Math.round((worker.rssKb ?? 0) / 1024) + ' MiB' : 'not running'))
 service.dispose()
 process.exit(0)

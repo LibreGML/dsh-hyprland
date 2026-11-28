@@ -92,6 +92,29 @@ more than one row) is **refused without `confirm: true`, and nothing is clicked*
 `hypr_wait` gains `text` (appear / disappear), `modal` and `value`, so a step waits for the
 state instead of sleeping.
 
+## The Firefox page bridge (DOM, WebDriver BiDi)
+
+Accessibility exposes the browser chrome (address bar, tabs, menus), not the page itself. The
+plugin therefore also talks to the **Firefox Remote Agent** over WebDriver BiDi, which is the only
+channel that can see the DOM.
+
+```json
+{ "action": "status" }
+{ "action": "enable", "confirm": true }
+{ "action": "text" }
+{ "action": "find", "role": "button", "query": "保存" }
+{ "action": "click", "id": "el:0:5" }
+{ "action": "fill", "role": "textbox", "text": "上午联调接口" }
+```
+
+Firefox must run with `--remote-debugging-port=9222`; `enable` (needs `confirm: true`) records the
+visible tab, waits for the process to really exit, restarts it and reopens that page. `force: true`
+clears a session another client holds (Firefox allows one BiDi session at a time). Nothing is
+written to prefs.js. Clicks are real pointer input verified by a DOM mutation; `fill` uses the
+native setter plus the events a framework expects and reads the value back; a destructive control
+is refused without `confirm`. `scripts/browser-verify.mjs` runs 15 strict scenarios against the
+bundled `test/fixtures/page.html`.
+
 ## Computer use
 
 The plugin is a computer-use surface: it can **see** what an application shows and

@@ -102,6 +102,43 @@ Re-run with confirm: true if this is really what you want.
 
 `hypr_a11y { "action": "tables" }` 直接给表头和数据行，不再靠肉眼读像素。
 
+## Firefox 页面桥（DOM，WebDriver BiDi）
+
+AT-SPI 给的是浏览器的外壳（地址栏、标签、菜单），拿不到网页里的字和按钮；这个插件因此还直连
+**Firefox Remote Agent**（WebDriver BiDi），那是唯一能看见 DOM 的通道。
+
+```json
+{ "action": "status" }
+{ "action": "enable", "confirm": true }
+{ "action": "open", "url": "https://example.com" }
+{ "action": "text" }
+{ "action": "find", "role": "button", "query": "保存" }
+{ "action": "click", "id": "el:0:5" }
+{ "action": "fill", "role": "textbox", "text": "上午联调接口，下午写单元测试。" }
+{ "action": "tables" }
+{ "action": "wait", "mode": "appear", "text": "保存成功！" }
+```
+
+- **怎么挂上**：Firefox 必须带 `--remote-debugging-port=9222` 启动。`enable`（需 `confirm: true`）
+  会先读出当前标签的 URL，重启浏览器，再把那个页面打开——重启前会等到进程真的退出，
+  且 `force: true` 可清掉别的客户端占着的会话（Firefox 同时只允许一个 BiDi 会话）。
+  不写任何 `prefs.js`。
+- **读**：`text` 返回按阅读顺序合并的文本行；`find` 返回带 `id / role / name / value / rect` 的元素；
+  `tables` 返回表头与数据行。全部在页面内一次遍历完成（实测 `text` 4–35ms）。
+- **写**：`click` 走 `input.performActions` 真指针，再用 MutationObserver / 状态变化**校验**；
+  `fill` 用原生 setter + `input`/`change` 事件（ExtJS、React、Vue 都能收到），并**读回全等**才报
+  `verified: true`；中文直接写值，不用剪贴板。
+- **护栏**：命中「删除/清空/退出/remove/reset…」的控件标成 `destructive`，未带 `confirm: true`
+  一律拒绝，且页面零变化。
+- **过期 id**：`click`/`fill` 带的 id 在页面上找不到时返回 `STALE_ELEMENT` 并提示重新 `find`，
+  绝不按旧坐标乱点。
+- 配置：`browser: { port, profile, allowRestart, allowEval, timeoutMs, settleMs }`，
+  `profile` 留空时按 `~/.config/mozilla/firefox/*.default-release` 自动找（会解压
+  sessionstore 的 mozLz4 备份，用来恢复标签）。
+
+验证：`node scripts/browser-verify.mjs` 用自带的 `test/fixtures/page.html` 跑 15 个严格场景
+（读文字、按 id 点、中文写入读回、toast 等待、表格、破坏性控件被拒且页面不变、过期 id 被拒）。
+
 ## Computer use（像人一样用电脑）
 
 插件同时具备"看"和"操作"：`hypr_look` 看清画面，`hypr_a11y` 拿到元素级坐标，

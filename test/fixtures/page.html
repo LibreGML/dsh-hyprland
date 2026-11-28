@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>dsh 浏览器桥测试页</title>
+<style>
+  body { font: 14px/1.6 sans-serif; margin: 24px; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #999; padding: 2px 8px; }
+  #toast { display: none; }
+  #toast.on { display: block; background: #dfd; padding: 6px; }
+</style></head>
+<body>
+<h1>实习日志（测试页）</h1>
+<p>日历标题：<span id="month">2026年11月</span></p>
+<button id="query">查询</button>
+<button id="save">保存</button>
+<button id="del">删除</button>
+<label><input type="checkbox" id="agree"> 我已阅读</label>
+<textarea id="note" rows="3" cols="40" placeholder="日志内容"></textarea>
+<div id="toast">保存成功！</div>
+<table id="grid">
+  <thead><tr><th>日期</th><th>内容</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>2026-11-27</td><td>需求评审</td><td>已读</td></tr>
+    <tr><td>2026-11-28</td><td>接口联调</td><td>未读</td></tr>
+  </tbody>
+</table>
+<script>
+  const toast = document.getElementById('toast')
+  document.getElementById('save').addEventListener('click', () => {
+    toast.classList.add('on')
+    toast.textContent = '保存成功！'
+  })
+  document.getElementById('query').addEventListener('click', () => {
+    document.getElementById('month').textContent = '2026年11月（已查询）'
+  })
+  document.getElementById('del').addEventListener('click', () => {
+    document.querySelector('#grid tbody').innerHTML = ''
+    document.getElementById('month').textContent = '已删除'
+  })
+</script>
+</body></html>
