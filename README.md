@@ -109,8 +109,8 @@ channel that can see the DOM.
 
 Firefox must run with `--remote-debugging-port=9222`; `enable` (needs `confirm: true`) records the
 visible tab, waits for the process to really exit, restarts it and reopens that page. `force: true`
-clears a session another client holds (Firefox allows one BiDi session at a time). Nothing is
-written to prefs.js. Clicks are real pointer input verified by a DOM mutation; `fill` uses the
+clears a session another client holds (Firefox allows one BiDi session at a time). `browser.allowEval` is on by default, so `evaluate` works without configuration; set it to
+false to forbid page JavaScript. Nothing is written to prefs.js. Clicks are real pointer input verified by a DOM mutation; `fill` uses the
 native setter plus the events a framework expects and reads the value back; a destructive control
 is refused without `confirm`. `scripts/browser-verify.mjs` runs 15 strict scenarios against the
 bundled `test/fixtures/page.html`.

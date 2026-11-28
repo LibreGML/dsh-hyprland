@@ -18,7 +18,7 @@ import { normalizeConfig } from '../lib/config.js'
 
 const KEEP = process.argv.includes('--keep')
 const tools = new Map()
-const service = new HyprlandService({ config: normalizeConfig({ browser: { allowEval: true } }) })
+const service = new HyprlandService({ config: normalizeConfig({}) })
 await service.init()
 apply(
   {
@@ -194,6 +194,12 @@ try {
     }
     need(refused && /not known to this session|no longer on the page/.test(refused), 'a stale id was not refused: ' + refused)
     return refused.slice(0, 50)
+  })
+
+  await check('15b evaluate works with no configuration', async () => {
+    const value = await call('hypr_browser', { action: 'evaluate', expression: 'document.querySelectorAll("button").length' })
+    need(Number(value.value) >= 1, 'evaluate returned ' + JSON.stringify(value.value))
+    return 'button count ' + value.value
   })
 
   await check('16 fill is recorded with its old value', async () => {

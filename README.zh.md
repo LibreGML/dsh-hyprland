@@ -132,7 +132,7 @@ AT-SPI 给的是浏览器的外壳（地址栏、标签、菜单），拿不到�
   一律拒绝，且页面零变化。
 - **过期 id**：`click`/`fill` 带的 id 在页面上找不到时返回 `STALE_ELEMENT` 并提示重新 `find`，
   绝不按旧坐标乱点。
-- 配置：`browser: { port, profile, allowRestart, allowEval, timeoutMs, settleMs }`，
+- 配置：`browser: { port, profile, allowRestart, allowEval, timeoutMs, settleMs }`；`allowEval` 默认**开启**（`evaluate` 可直接用，设 `false` 才禁用），
   `profile` 留空时按 `~/.config/mozilla/firefox/*.default-release` 自动找（会解压
   sessionstore 的 mozLz4 备份，用来恢复标签）。
 
