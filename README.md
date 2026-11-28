@@ -66,6 +66,32 @@ appear automatically.
 | \`hypr_lua\` | Run a Lua function body in Hyprland's own state. |
 | \`hypr_help\` | Embedded reference: dispatchers, rules, events, selectors, layout messages, coordinates. |
 
+## Read first, then click
+
+There are two ways to see the screen, an order of magnitude apart in cost:
+
+| Way | Cost | What you get |
+| --- | --- | --- |
+| `hypr_capture` | capture + encode + transfer + a vision pass | an image, coordinates measured by hand |
+| `hypr_read` | one accessibility walk (about 0.3 s warm) | text lines + element ids + tables |
+
+`hypr_read` returns three things: `lines` (what the screen says), `elements` (each with an id,
+role, label and state) and `tables` (headers plus rows). Then act on the id, not on a coordinate:
+
+```json
+{ "target": "el:3:7", "expect": "保存成功！" }
+```
+
+`hypr_input` re-checks that the id still names the same control (role, label, position), performs the
+accessibility action, waits for the expected text and reports `verified` — or `STALE_ELEMENT` with
+candidates when the page moved on.
+
+A control whose label says delete / clear / remove / reset / log out (or a select-all on a list with
+more than one row) is **refused without `confirm: true`, and nothing is clicked**.
+
+`hypr_wait` gains `text` (appear / disappear), `modal` and `value`, so a step waits for the
+state instead of sleeping.
+
 ## Computer use
 
 The plugin is a computer-use surface: it can **see** what an application shows and

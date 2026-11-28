@@ -48,6 +48,60 @@ dsh plugin --profile web add /path/to/dsh-hyprland
 | \`hypr_lua\` | 在 Hyprland 自己的 Lua 状态里执行函数体。 |
 | \`hypr_help\` | 内置参考：dispatcher/规则/事件/选择器/布局消息/坐标模型。 |
 
+## 先读再点（现在推荐的工作方式）
+
+看到屏幕有两种方式，成本差一个数量级：
+
+| 方式 | 代价 | 得到什么 |
+| --- | --- | --- |
+| `hypr_capture` | 抓屏 + 编码 + 传输 + 视觉推理 | 一张图，坐标要自己量 |
+| `hypr_read` | 一次无障碍遍历（热态约 0.3 秒） | 文字行 + 元素 id + 表格 |
+
+`hypr_read` 返回三类东西：
+
+```json
+{
+  "lines": [{ "text": "保存成功！", "role": "label", "logical": {"x": 866, "y": 470} }],
+  "elements": [{ "id": "el:3:7", "role": "push button", "name": "保存", "destructive": false }],
+  "tables": [{ "headers": ["年度", "学号"], "rows": [["2026", "2403290222"]] }],
+  "modal": { "present": false }
+}
+```
+
+然后**用 id 点，不要用坐标**：
+
+```json
+{ "target": "el:3:7", "expect": "保存成功！" }
+```
+
+`hypr_input` 会重新核对那个 id 还是同一个控件（角色 + 文字 + 位置），执行无障碍动作，再等
+`expect` 的文本出现，返回 `verified: true` 或明确的失败原因。id 失效时返回 `STALE_ELEMENT`
+并列出候选，而不是照着旧坐标乱点。
+
+### 危险动作会被拦下
+
+标签命中「删除 / 清空 / 退出 / 卸载 / 覆盖 / remove / delete / reset…」的控件，以及行数大于
+1 的「全选」，在没带 `confirm: true` 时**直接拒绝且不点击**：
+
+```
+BLOCKED: Refusing to activate "删除": the label says "删除". Nothing was clicked.
+Re-run with confirm: true if this is really what you want.
+```
+
+### 等状态，而不是睡固定时间
+
+```json
+{ "action": "text", "text": "保存成功！", "mode": "appear", "timeoutMs": 5000 }
+{ "action": "text", "text": "页面正在加载中", "mode": "disappear" }
+{ "action": "modal", "mode": "appear" }
+```
+
+超时是正常返回值（`matched: false`），不是错误。
+
+### 表格
+
+`hypr_a11y { "action": "tables" }` 直接给表头和数据行，不再靠肉眼读像素。
+
 ## Computer use（像人一样用电脑）
 
 插件同时具备"看"和"操作"：`hypr_look` 看清画面，`hypr_a11y` 拿到元素级坐标，
