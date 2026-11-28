@@ -82,4 +82,4 @@ hyprland:
 
 ## License
 
-MIT
+GPL-3.0-only

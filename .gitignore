@@ -3,3 +3,8 @@ node_modules/
 .cache/
 docs/ecosystem/
 docs/wiki/
+__pycache__/
+*.pyc
+*.tgz
+.DS_Store
+*.swp

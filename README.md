@@ -578,4 +578,4 @@ scripts/nested-test.sh     # pointer injection inside a nested compositor
 
 ## License
 
-MIT
+GPL-3.0-only

@@ -2,7 +2,7 @@
   "name": "dsh-hyprland",
   "version": "0.1.0",
   "description": "DeepSeek Harness computer-use plugin for Hyprland: look at the desktop with a labelled grid, read accessibility trees, click, drag, type, arrange windows and workspaces, capture and wait — all through Hyprland own IPC and Wayland protocols.",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

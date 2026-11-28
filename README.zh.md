@@ -481,4 +481,4 @@ scripts/nested-test.sh                   # 嵌套 Hyprland 输入验证
 
 ## 许可
 
-MIT
+GPL-3.0-only
