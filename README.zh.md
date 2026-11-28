@@ -67,6 +67,8 @@
 
 ---
 
+> **仅限 Hyprland。** 包声明 `dsh.bundle.platforms: ["linux"]`，非 Linux 主机会直接拒绝；
+> 在非 Hyprland 的 Linux 桌面上插件拒绝加载并给出明确提示，不会注册 25 个必然失败的工具。
 ## 安装
 
 ```bash

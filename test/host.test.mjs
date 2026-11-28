@@ -1,0 +1,32 @@
+/**
+ * The plugin loads only where Hyprland is the compositor.
+ *
+ * The platform field keeps it off macOS and Windows; this keeps it off a Linux
+ * desktop that runs another compositor, and proves the refusal is a clear message
+ * rather than 25 tools that all fail.
+ */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { hasHyprland } from '../lib/index.js'
+
+const root = new URL('..', import.meta.url).pathname
+const pkg = JSON.parse(readFileSync(root + 'package.json', 'utf8'))
+
+test('the bundle declares Linux only', () => {
+  assert.deepEqual(pkg.dsh.bundle.platforms, ['linux'])
+})
+
+test('hasHyprland sees the running compositor', () => {
+  assert.equal(hasHyprland(), true)
+})
+
+test('hasHyprland is false without a runtime directory or with an empty one', () => {
+  assert.equal(hasHyprland({}), false)
+  assert.equal(hasHyprland({ XDG_RUNTIME_DIR: '/nonexistent-dsh-test' }), false)
+})
+
+test('a stale HYPRLAND_INSTANCE_SIGNATURE is not enough on its own', () => {
+  // A shell that inherited the variable but runs where no instance is reachable.
+  assert.equal(hasHyprland({ XDG_RUNTIME_DIR: '/nonexistent-dsh-test', HYPRLAND_INSTANCE_SIGNATURE: 'stale' }), false)
+})

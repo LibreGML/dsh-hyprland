@@ -70,6 +70,10 @@ before the pointer moves. 25 tools, no keybindings required, no side effects on 
 
 ## Install
 
+> **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
+> the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
+> instead of registering 25 tools that can only fail.
+
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```

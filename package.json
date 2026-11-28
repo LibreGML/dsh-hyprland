@@ -1,7 +1,7 @@
 {
   "name": "dsh-hyprland",
   "version": "0.1.0",
-  "description": "DeepSeek Harness computer-use plugin for Hyprland: look at the desktop with a labelled grid, read accessibility trees, click, drag, type, arrange windows and workspaces, capture and wait — all through Hyprland own IPC and Wayland protocols.",
+  "description": "Computer-use plugin for Hyprland inside DeepSeek Harness: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state. 25 tools, no keybinds.",
   "license": "GPL-3.0-only",
   "type": "module",
   "main": "lib/index.js",
@@ -13,9 +13,16 @@
   "files": [
     "lib",
     "scripts",
+    "test",
+    "locale",
+    "docs/modules.md",
+    "docs/tools.md",
+    "docs/developers.md",
     "cordis.patch.yml",
     "README.md",
     "README.zh.md",
+    "market.en.md",
+    "market.zh.md",
     "LICENSE"
   ],
   "engines": {
@@ -25,17 +32,24 @@
   "keywords": [
     "dsh",
     "dsh-plugin",
+    "dsh-bundle",
     "hyprland",
     "wayland",
     "desktop",
     "automation",
     "computer-use",
     "a11y",
+    "at-spi",
+    "webdriver-bidi",
+    "firefox",
     "ocr-free"
   ],
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "linux"
+      ]
     }
   },
   "scripts": {
@@ -43,5 +57,17 @@
     "smoke": "node scripts/smoke.mjs",
     "acceptance": "node scripts/acceptance.mjs --yes",
     "verify": "bash scripts/live-verify.sh"
+  },
+  "author": {
+    "name": "葛墨林",
+    "url": "https://libregml.github.io"
+  },
+  "homepage": "https://github.com/LibreGML/dsh-hyprland#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LibreGML/dsh-hyprland.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LibreGML/dsh-hyprland/issues"
   }
 }
