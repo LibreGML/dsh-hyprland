@@ -3,7 +3,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ChangeFeed } from '../lib/change-feed.js'
+import { ChangeFeed } from '../lib/core/change-feed.js'
 
 test('a waiter resolves when a matching change arrives', async () => {
   const feed = new ChangeFeed()

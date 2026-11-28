@@ -4,7 +4,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { StateCache } from '../lib/state-cache.js'
+import { StateCache } from '../lib/core/state-cache.js'
 
 test('a second read inside the window is served from the cache', async () => {
   const cache = new StateCache({ ttlMs: 1000 })

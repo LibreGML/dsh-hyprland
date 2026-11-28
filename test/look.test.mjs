@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { gridLabels, gridSpacingFor, tileFrames } from '../lib/look.js'
+import { gridLabels, gridSpacingFor, tileFrames } from '../lib/desktop/look.js'
 import { absolutize, matchWindow } from '../lib/a11y.js'
 
 test('grid spacing follows the region size', () => {

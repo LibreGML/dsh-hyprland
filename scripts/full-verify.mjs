@@ -11,7 +11,7 @@
  */
 import { apply } from '../lib/index.js'
 import { HyprlandService } from '../lib/service.js'
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 import { spawn } from 'node:child_process'
 import { readFile, rm, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'

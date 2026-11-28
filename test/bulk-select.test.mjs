@@ -4,7 +4,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 import { classify } from '../lib/safety/risk.js'
 
 test('allowBulkSelect defaults to off', () => {

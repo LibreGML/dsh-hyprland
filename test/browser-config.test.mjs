@@ -3,7 +3,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 
 test('browser.allowEval is on by default', () => {
   assert.equal(normalizeConfig({}).browser.allowEval, true)

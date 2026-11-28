@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { describe, expandExpression, parseBinds, resolveValue, splitArguments } from "../lib/keys.js"
+import { describe, expandExpression, parseBinds, resolveValue, splitArguments } from "../lib/desktop/keys.js"
 
 const CONFIG = [
   "local home = os.getenv(\"HOME\")",

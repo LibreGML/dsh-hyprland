@@ -4,7 +4,7 @@
  *
  *   node scripts/smoke.mjs
  */
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 import { HyprlandService } from '../lib/service.js'
 
 const config = normalizeConfig({})
@@ -40,7 +40,7 @@ await check('capture monitor', async () => {
   return shot.format + ' ' + shot.width + 'x' + shot.height + ' ' + shot.bytes + 'B'
 })
 await check('act history (read-only)', async () => {
-  const { act } = await import('../lib/act.js')
+  const { act } = await import('../lib/desktop/act.js')
   const history = await act(service, 'history', {})
   if (!Array.isArray(history.entries)) throw new Error('history returned no entries array')
   return history.total + ' record(s), undoable ' + history.undoable

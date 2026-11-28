@@ -4,7 +4,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ActionLog, snapshotContext, snapshotPage } from '../lib/action-log.js'
+import { ActionLog, snapshotContext, snapshotPage } from '../lib/core/action-log.js'
 
 const PAGE = {
   url: 'file:///tmp/fixture.html',

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parsePixel } from '../lib/pixel.js'
+import { parsePixel } from '../lib/desktop/pixel.js'
 import { parseReply } from '../lib/hypr/lua.js'
-import { barLayers } from '../lib/shell.js'
+import { barLayers } from '../lib/desktop/shell.js'
 import { matchLayer } from '../lib/a11y.js'
 
 test('parsePixel understands sRGB text from ImageMagick', () => {

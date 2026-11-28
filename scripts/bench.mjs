@@ -10,7 +10,7 @@
  */
 import { apply } from '../lib/index.js'
 import { HyprlandService } from '../lib/service.js'
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 import { readFile } from 'node:fs/promises'
 
 const ROUNDS = Math.max(3, Math.min(50, Number(process.argv[2]) || 7))

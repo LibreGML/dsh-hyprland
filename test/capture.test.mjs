@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { imageSize } from '../lib/capture.js'
+import { imageSize } from '../lib/desktop/capture.js'
 
 function png(width, height) {
   const buffer = Buffer.alloc(33)

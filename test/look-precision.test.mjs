@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { gridLabels, gridSpacingFor, mapPoint, tileFrames } from "../lib/look.js"
+import { gridLabels, gridSpacingFor, mapPoint, tileFrames } from "../lib/desktop/look.js"
 
 const FRAME = { x: 100, y: 50, w: 640, h: 480 }
 

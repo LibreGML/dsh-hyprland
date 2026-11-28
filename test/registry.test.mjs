@@ -4,7 +4,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ElementRegistry } from '../lib/registry.js'
+import { ElementRegistry } from '../lib/core/registry.js'
 
 test('ids are stable, short and parse back to the element', () => {
   const registry = new ElementRegistry()

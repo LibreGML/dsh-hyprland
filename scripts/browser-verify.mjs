@@ -14,7 +14,7 @@
 import { fileURLToPath } from 'node:url'
 import { apply } from '../lib/index.js'
 import { HyprlandService } from '../lib/service.js'
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 
 const KEEP = process.argv.includes('--keep')
 const tools = new Map()

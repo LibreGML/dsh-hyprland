@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Config, normalizeConfig } from '../lib/config.js'
+import { Config, normalizeConfig } from '../lib/core/config.js'
 
 test('defaults are complete and stable', () => {
   const { value } = Config['~standard'].validate({})

@@ -11,16 +11,16 @@
  *   node scripts/live-verify.mjs [--keep]
  */
 import { HyprlandService } from "../lib/service.js"
-import { normalizeConfig } from "../lib/config.js"
+import { normalizeConfig } from "../lib/core/config.js"
 import { luaValue } from "../lib/hypr/lua.js"
-import { act } from "../lib/act.js"
+import { act } from "../lib/desktop/act.js"
 import { a11y } from "../lib/a11y.js"
-import { inspectRegion, targetFrame } from "../lib/look.js"
-import { readKeybinds } from "../lib/keys.js"
-import { listScripts, runScript } from "../lib/keys.js"
-import { readBars, barsVisible, signalBars } from "../lib/shell.js"
+import { inspectRegion, targetFrame } from "../lib/desktop/look.js"
+import { readKeybinds } from "../lib/desktop/keys.js"
+import { listScripts, runScript } from "../lib/desktop/keys.js"
+import { readBars, barsVisible, signalBars } from "../lib/desktop/shell.js"
 import { readClipboard, waylandEnv, writeClipboard, typeText, pressKeys } from "../lib/hypr/text.js"
-import { capture } from "../lib/capture.js"
+import { capture } from "../lib/desktop/capture.js"
 import { resolveWaylandSocket } from "../lib/hypr/instance.js"
 import { spawn } from "node:child_process"
 import { readFile, rm, stat } from "node:fs/promises"
@@ -452,7 +452,7 @@ try {
   })
 
   await check("14 pixel sampling is stable and distinguishes windows", async () => {
-    const { samplePixel } = await import("../lib/pixel.js")
+    const { samplePixel } = await import("../lib/desktop/pixel.js")
     const surface = await staticSurface()
     try {
       const frame = surface.frame
@@ -795,8 +795,8 @@ try {
   })
 
   await check("30 vision: mapping, markers and parity", async () => {
-    const { inspectRegion, mapPoint } = await import("../lib/look.js")
-    const { sampleImage } = await import("../lib/pixel.js")
+    const { inspectRegion, mapPoint } = await import("../lib/desktop/look.js")
+    const { sampleImage } = await import("../lib/desktop/pixel.js")
     const surface = await staticSurface()
     try {
       const frame = surface.frame
@@ -839,7 +839,7 @@ try {
   })
 
   await check("31 vision: probe colours survive the overlays", async () => {
-    const { inspectRegion } = await import("../lib/look.js")
+    const { inspectRegion } = await import("../lib/desktop/look.js")
     const surface = await staticSurface()
     try {
       const frame = surface.frame
@@ -858,7 +858,7 @@ try {
   })
 
   await check("32 vision: region zoom reports the applied scale", async () => {
-    const { inspectRegion } = await import("../lib/look.js")
+    const { inspectRegion } = await import("../lib/desktop/look.js")
     const region = { x: 300, y: 200, w: 500, h: 320 }
     const look = await inspectRegion(service, { frame: region, zoom: 8, grid: false, cursor: false, format: "png" })
     if (!(look.scale > look.pixelRatio)) throw new Error("no magnification: " + look.scale)
@@ -869,7 +869,7 @@ try {
   })
 
   await check("33 vision: multi-point sampling is exact", async () => {
-    const { samplePixel, samplePixels } = await import("../lib/pixel.js")
+    const { samplePixel, samplePixels } = await import("../lib/desktop/pixel.js")
     const points = [{ x: 200, y: 150 }, { x: 700, y: 400 }, { x: 1200, y: 700 }]
     const many = await samplePixels(service, points)
     for (let index = 0; index < points.length; index += 1) {
@@ -1011,7 +1011,7 @@ try {
   }
 
   await check("23b history and undo answer honestly", async () => {
-    const { act } = await import("../lib/act.js")
+    const { act } = await import("../lib/desktop/act.js")
     const history = await act(service, "history", {})
     if (!Array.isArray(history.entries)) throw new Error("history returned no entries array")
     const undone = await act(service, "undo", {})

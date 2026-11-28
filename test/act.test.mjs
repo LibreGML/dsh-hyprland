@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { clampPercent, parseAwww, parseBrightness, parsePamixer, parseRfkill, parseWpctlVolume } from "../lib/act.js"
+import { clampPercent, parseAwww, parseBrightness, parsePamixer, parseRfkill, parseWpctlVolume } from "../lib/desktop/act.js"
 
 test("wpctl volume text becomes percent and mute", () => {
   assert.deepEqual(parseWpctlVolume("Volume: 0.53"), { percent: 53, muted: false })

@@ -8,20 +8,20 @@
  * window; runtime config and rules are restored afterwards. No file under
  * ~/.config/hypr is touched.
  */
-import { normalizeConfig } from '../lib/config.js'
+import { normalizeConfig } from '../lib/core/config.js'
 import { HyprlandService } from '../lib/service.js'
 import { pressKeys, typeText } from '../lib/hypr/text.js'
 import { writeWindowRule } from '../lib/hypr/rules.js'
 import { resolveWaylandSocket } from '../lib/hypr/instance.js'
-import { capture } from '../lib/capture.js'
-import { inspectRegion, targetFrame } from '../lib/look.js'
+import { capture } from '../lib/desktop/capture.js'
+import { inspectRegion, targetFrame } from '../lib/desktop/look.js'
 import { a11y } from '../lib/a11y.js'
-import { overview } from '../lib/overview.js'
-import { samplePixel } from '../lib/pixel.js'
-import { readBars, barsVisible, signalBars } from '../lib/shell.js'
-import { readClipboardHistory } from '../lib/clipboard.js'
-import { readKeybinds, runBind } from '../lib/keys.js'
-import { act } from '../lib/act.js'
+import { overview } from '../lib/desktop/overview.js'
+import { samplePixel } from '../lib/desktop/pixel.js'
+import { readBars, barsVisible, signalBars } from '../lib/desktop/shell.js'
+import { readClipboardHistory } from '../lib/core/clipboard.js'
+import { readKeybinds, runBind } from '../lib/desktop/keys.js'
+import { act } from '../lib/desktop/act.js'
 import { createInputTool } from '../lib/tools/input.js'
 import { luaValue } from '../lib/hypr/lua.js'
 
@@ -525,7 +525,7 @@ await scenario('10e a11y status', async () => {
 })
 
 await scenario('8z action history and undo', async () => {
-  const { act } = await import('../lib/act.js')
+  const { act } = await import('../lib/desktop/act.js')
   const history = await act(service, 'history', {})
   if (!Array.isArray(history.entries)) throw new Error('history returned no entries')
   const undone = await act(service, 'undo', {})
