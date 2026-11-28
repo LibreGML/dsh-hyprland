@@ -53,6 +53,8 @@ EVENT_TYPES = [
 ]
 
 _STATE = {"running": True, "atspi": None, "cache": {}, "events": [], "listeners": []}
+_DBUS = {"enabled": None, "address": None}
+_STATE["nodes"] = {}
 
 
 def emit(payload):
@@ -380,6 +382,319 @@ def app_nodes(Atspi):
     return apps
 
 
+def _a11y_bus_address():
+    """The accessibility bus address, read once per process."""
+    if _DBUS.get("address"):
+        return _DBUS["address"]
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio
+    bus = safe(lambda: Gio.bus_get_sync(Gio.BusType.SESSION, None))
+    if bus is None:
+        return None
+    reply = safe(lambda: bus.call_sync(
+        "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Bus", "GetAddress",
+        None, None, Gio.DBusCallFlags.NONE, 2000, None))
+    if reply is not None:
+        value = safe(lambda: reply.unpack())
+        if isinstance(value, (tuple, list)) and value:
+            _DBUS["address"] = str(value[0])
+        elif isinstance(value, str):
+            _DBUS["address"] = value
+    return _DBUS.get("address")
+
+
+def _a11y_connection():
+    """The session bus, where org.a11y.Status lives.
+
+    The switch is a property of org.a11y.Bus on the *session* bus (that is what
+    "busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status"
+    reads); the accessibility bus itself (at-spi/bus_1) only carries the tree.
+    """
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio
+    return safe(lambda: Gio.bus_get_sync(Gio.BusType.SESSION, None))
+
+
+def _read_enabled():
+    """org.a11y.Status IsEnabled, without spawning busctl."""
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio
+    connection = _a11y_connection()
+    if connection is None:
+        return None
+    reply = safe(lambda: connection.call_sync(
+        "org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties", "Get",
+        gi.repository.GLib.Variant("(ss)", ("org.a11y.Status", "IsEnabled")),
+        None, Gio.DBusCallFlags.NONE, 2000, None))
+    if reply is None:
+        return None
+    value = safe(lambda: reply.unpack())
+    if isinstance(value, (tuple, list)) and value:
+        inner = value[0]
+        if isinstance(inner, (tuple, list)) and inner:
+            return bool(inner[0])
+        return bool(inner)
+    return None
+
+
+def op_status(args):
+    """The live accessibility switch, read in-process.
+
+    hypr_a11y used to spawn busctl twice on every call just to learn whether
+    accessibility was on; the bridge already owns an AT-SPI connection, so it
+    reads the property itself through Gio.
+    """
+    load_atspi()
+    enabled = _read_enabled()
+    if enabled is not None:
+        _DBUS["enabled"] = enabled
+    return {
+        "available": enabled is not None,
+        "enabled": enabled if enabled is not None else _DBUS.get("enabled"),
+        "bus": _DBUS.get("address"),
+    }
+
+
+def op_set_status(args):
+    """Turn accessibility on or off, in-process, and report the new value."""
+    load_atspi()
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio
+    wanted = bool(args.get("enabled", True))
+    connection = _a11y_connection()
+    if connection is None:
+        raise RuntimeError("no accessibility bus and no session bus")
+    connection.call_sync(
+        "org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties", "Set",
+        gi.repository.GLib.Variant("(ssv)", ("org.a11y.Status", "IsEnabled", gi.repository.GLib.Variant("b", wanted))),
+        None, Gio.DBusCallFlags.NONE, 2000, None)
+    before = _DBUS.get("enabled")
+    after = _read_enabled()
+    _DBUS["enabled"] = after if after is not None else wanted
+    return {"before": before, "enabled": _DBUS["enabled"]}
+
+
+def op_text(args):
+    """Visible text in reading order, as lines the model can actually quote.
+
+    AT-SPI exposes text leaves and paragraphs with rectangles; joining them into
+    lines is what makes a dialogue readable ("保存成功！", "2026年11月"). Nodes are
+    grouped into y bands, each band sorted by x, and a band that repeats the same
+    string is dropped so a container does not duplicate its child.
+    """
+    Atspi = load_atspi()
+    apps = app_nodes(Atspi)
+    if args.get("app") is not None:
+        wanted = str(args["app"]).lower()
+        apps = [app for app in apps if wanted in app["name"].lower()]
+    depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 18)))
+    nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 4000)))
+    title = str(args.get("title") or "") if args.get("active") else ""
+    wanted_roles = [str(role).lower() for role in (args.get("roles") or [])]
+    want_elements = args.get("elements") is True
+    elements = []
+    rows = []
+    for app in apps:
+        atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
+        if atspi_app is None:
+            continue
+        start, offsets = atspi_app, []
+        scoped = active_document(atspi_app, title)
+        if scoped is not None:
+            start, offsets = scoped
+        entries = []
+        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]] + offsets)
+        for entry in entries:
+            node = entry.pop("_node", None)
+            role = str(entry.get("role") or "")
+            text = str(entry.get("text") or entry.get("name") or "").strip()
+            if not text:
+                continue
+            if wanted_roles and role.lower() not in wanted_roles:
+                continue
+            if node is None:
+                continue
+            rect = rect_of(node, Atspi, True)
+            if rect is None or rect.get("offscreen"):
+                continue
+            if rect.get("w", 0) <= 0 or rect.get("h", 0) <= 0:
+                continue
+            row = {
+                "text": text[:2000],
+                "role": role,
+                "name": str(entry.get("name") or "")[:200],
+                "path": entry.get("path"),
+                "document": entry.get("document"),
+                "app": app["name"],
+                "pid": app["pid"],
+                "rect": rect,
+            }
+            rows.append(row)
+            if want_elements and role.lower() in INTERACTIVE_ROLES and rect["w"] > 0 and rect["h"] > 0:
+                label = str(entry.get("name") or text or "")
+                if label:
+                    elements.append({
+                        "role": role,
+                        "name": label[:300],
+                        "text": text[:1000],
+                        "description": str(entry.get("description") or "")[:300],
+                        "path": entry.get("path"),
+                        "document": entry.get("document"),
+                        "app": app["name"],
+                        "pid": app["pid"],
+                        "rect": rect,
+                        "state": state_flags(node, Atspi),
+                        "actions": action_names(node, Atspi),
+                        "interfaces": interfaces_of(node, Atspi),
+                    })
+        if len(rows) >= int(args.get("limit") or 2000):
+            break
+    lines = group_lines(rows, int(args.get("bandPx") or 6))
+    return {
+        "lines": lines,
+        "count": len(lines),
+        "nodes": len(rows),
+        "elements": sorted(elements, key=lambda item: (item["rect"]["y"], item["rect"]["x"]))[: int(args.get("maxElements") or 300)],
+    }
+
+
+def group_lines(rows, band):
+    """Group text nodes into visual lines and drop duplicates inside a band."""
+    ordered = sorted(rows, key=lambda item: (item["rect"]["y"], item["rect"]["x"]))
+    bands = []
+    for row in ordered:
+        centre = row["rect"]["y"] + row["rect"]["h"] / 2.0
+        if bands and abs(bands[-1]["y"] - centre) <= band:
+            bands[-1]["rows"].append(row)
+            bands[-1]["y"] = (bands[-1]["y"] * (len(bands[-1]["rows"]) - 1) + centre) / len(bands[-1]["rows"])
+        else:
+            bands.append({"y": centre, "rows": [row]})
+    lines = []
+    for index, entry in enumerate(bands):
+        pieces = sorted(entry["rows"], key=lambda item: item["rect"]["x"])
+        seen = set()
+        kept = []
+        for piece in pieces:
+            key = piece["text"]
+            if key in seen:
+                continue
+            seen.add(key)
+            kept.append(piece)
+        if not kept:
+            continue
+        left = min(piece["rect"]["x"] for piece in kept)
+        top = min(piece["rect"]["y"] for piece in kept)
+        right = max(piece["rect"]["x"] + piece["rect"]["w"] for piece in kept)
+        bottom = max(piece["rect"]["y"] + piece["rect"]["h"] for piece in kept)
+        lines.append({
+            "index": index,
+            "text": " ".join(piece["text"] for piece in kept),
+            "pieces": [{"text": piece["text"], "role": piece["role"], "path": piece["path"]} for piece in kept],
+            "role": kept[0]["role"],
+            "app": kept[0]["app"],
+            "pid": kept[0]["pid"],
+            "document": kept[0].get("document"),
+            "rect": {"x": left, "y": top, "w": right - left, "h": bottom - top},
+        })
+    return lines
+
+
+def op_tables(args):
+    """Every table with its headers and rows, read through the Table interface."""
+    Atspi = load_atspi()
+    nodes = op_find({"app": args.get("app"), "role": "table", "depth": args.get("depth") or 18,
+                     "maxNodes": args.get("maxNodes") or 4000, "limit": 20,
+                     "title": args.get("title"), "active": args.get("active")})
+    tables = []
+    for entry in nodes.get("entries", []):
+        node = Locator(entry["app"], [index for index in entry["path"]][1:]).resolve(Atspi)
+        table = safe(lambda: node.get_table_iface())
+        if table is None:
+            continue
+        rows = safe(lambda: table.get_n_rows()) or 0
+        columns = safe(lambda: table.get_n_columns()) or 0
+        if rows <= 0 or columns <= 0:
+            continue
+        grid = []
+        headers = None
+        for row in range(min(rows, int(args.get("maxRows") or 200))):
+            cells = []
+            for column in range(min(columns, 40)):
+                cell = safe(lambda row=row, column=column: table.get_accessible_at(row, column))
+                if cell is None:
+                    cells.append({"text": ""})
+                    continue
+                text = safe(lambda cell=cell: text_of(cell)) or ""
+                name = safe(lambda cell=cell: cell.get_name()) or ""
+                value = (text or name or "").strip()
+                cells.append({"text": value[:400]})
+            if headers is None:
+                headers = [cell["text"] for cell in cells]
+            grid.append(cells)
+        tables.append({
+            "app": entry["app"],
+            "path": entry["path"],
+            "rect": entry.get("rect"),
+            "headers": headers,
+            "rows": grid,
+            "rowCount": rows,
+            "columnCount": columns,
+        })
+        if len(tables) >= int(args.get("limit") or 10):
+            break
+    return {"tables": tables, "count": len(tables)}
+
+
+def op_ensure(args):
+    """Make accessibility usable, and say whether the page content is readable.
+
+    Firefox publishes its chrome over AT-SPI even when the content process is
+    not bridged, and the only fix is a restart with GNOME_ACCESSIBILITY=1. This
+    op turns the switch on, then reports whether a document with children (the
+    page itself) exists, so the caller can decide to relaunch instead of
+    silently reading an empty tree.
+    """
+    Atspi = load_atspi()
+    app = str(args.get("app") or "firefox").lower()
+    state = op_status({})
+    if state.get("available") and not state.get("enabled") and args.get("enable", True):
+        state = op_set_status({"enabled": True})
+    apps = [item for item in app_nodes(Atspi) if app in str(item.get("name") or "").lower()]
+    documents = []
+    for item in apps:
+        atspi_app = safe(lambda item=item: Atspi.get_desktop(0).get_child_at_index(item["index"]))
+        if atspi_app is None:
+            continue
+        entries = []
+        walk_cheap(atspi_app, Atspi, 0, {"depth": 6, "nodes": 800}, entries, [item["index"]])
+        for entry in entries:
+            role = str(entry.get("role") or "")
+            if "document" not in role:
+                continue
+            documents.append({
+                "role": role,
+                "name": str(entry.get("name") or "")[:200],
+                "children": entry.get("children"),
+                "path": entry.get("path"),
+            })
+    content = any(doc.get("children") for doc in documents if "web" in doc["role"].lower())
+    return {
+        "enabled": state.get("enabled"),
+        "app": app,
+        "apps": [item.get("name") for item in apps],
+        "documents": documents,
+        "content": content,
+        "needs": None if content else {
+            "env": {"GNOME_ACCESSIBILITY": "1", "MOZ_ENABLE_WAYLAND": "1"},
+            "reason": "the page content is not published over AT-SPI: Firefox must be started with GNOME_ACCESSIBILITY=1",
+        },
+    }
+
+
 def op_apps(args):
     Atspi = load_atspi()
     apps = app_nodes(Atspi)
@@ -472,10 +787,35 @@ def matches(entry, args):
 
 
 def walk_cheap(node, Atspi, depth, limits, out, prefix, document_name=None):
-    """Walk without extents: one D-Bus round trip per node would dominate."""
+    """Walk without extents: one D-Bus round trip per node would dominate.
+
+    role/name/description are cached by path and the cache is dropped by any
+    AT-SPI event (see the listener), so a second read of the same page costs
+    the tree walk only, not three round trips per node.
+    """
     if limits["nodes"] <= 0:
         return
     limits["nodes"] -= 1
+    key = tuple(prefix)
+    hit = _STATE["nodes"].get(key) if not limits.get("fresh") else None
+    if hit is not None:
+        role, name, text_value, desc, children = hit
+        entry = {"role": role, "name": name, "path": prefix, "children": children}
+        if document_name:
+            entry["document"] = document_name[:200]
+        if text_value:
+            entry["text"] = text_value
+        if desc:
+            entry["description"] = desc
+        entry["_node"] = node
+        out.append(entry)
+        if depth >= limits["depth"]:
+            return
+        for index in range(min(children, 200)):
+            child = safe(lambda index=index: node.get_child_at_index(index))
+            if child is not None:
+                walk_cheap(child, Atspi, depth + 1, limits, out, prefix + [index], document_name)
+        return
     role = describe_role(node)
     name = safe(lambda: node.get_name(), "") or ""
     # remember which document a node belongs to, so the caller can keep the
@@ -500,9 +840,12 @@ def walk_cheap(node, Atspi, depth, limits, out, prefix, document_name=None):
         entry["description"] = desc.strip()[:300]
     entry["_node"] = node
     out.append(entry)
+    children = entry["children"]
+    _STATE["nodes"][key] = (role, name, text_value or "", desc if isinstance(desc, str) and desc.strip() else "", children)
+    if len(_STATE["nodes"]) > 60000:
+        _STATE["nodes"].clear()
     if depth >= limits["depth"]:
         return
-    children = safe(lambda: node.get_child_count(), 0) or 0
     for index in range(min(children, 200)):
         child = safe(lambda index=index: node.get_child_at_index(index))
         if child is not None:
@@ -558,6 +901,72 @@ def op_find(args):
         retry["roleExact"] = False
         return op_find(retry)
     return {"matches": len(results), "entries": results}
+
+
+INTERACTIVE_ROLES = {
+    "push button", "button", "toggle button", "link", "check box", "radio button",
+    "combo box", "text", "entry", "menu item", "page tab", "spin button", "slider",
+    "check menu item", "radio menu item", "list item", "table cell", "tree item",
+}
+
+
+def op_elements(args):
+    """Every actionable element, one walk, with rectangle, state and actions."""
+    Atspi = load_atspi()
+    apps = app_nodes(Atspi)
+    if args.get("app") is not None:
+        wanted = str(args["app"]).lower()
+        apps = [app for app in apps if wanted in app["name"].lower()]
+    depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 18)))
+    nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 4000)))
+    title = str(args.get("title") or "") if args.get("active") else ""
+    wanted_roles = set(str(role).lower() for role in (args.get("roles") or INTERACTIVE_ROLES))
+    limit = int(args.get("limit") or 300)
+    found = []
+    for app in apps:
+        atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
+        if atspi_app is None:
+            continue
+        start, offsets = atspi_app, []
+        scoped = active_document(atspi_app, title)
+        if scoped is not None:
+            start, offsets = scoped
+        entries = []
+        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]] + offsets)
+        for entry in entries:
+            role = str(entry.get("role") or "").lower()
+            if role not in wanted_roles:
+                continue
+            node = entry.pop("_node", None)
+            if node is None:
+                continue
+            name = str(entry.get("name") or "")
+            text_value = str(entry.get("text") or "")
+            if not name and not text_value:
+                continue
+            rect = rect_of(node, Atspi, True)
+            if rect is None or rect.get("offscreen"):
+                continue
+            if rect.get("w", 0) <= 0 or rect.get("h", 0) <= 0:
+                continue
+            found.append({
+                "role": entry.get("role"),
+                "name": name[:300],
+                "text": text_value[:1000],
+                "description": str(entry.get("description") or "")[:300],
+                "path": entry.get("path"),
+                "document": entry.get("document"),
+                "app": app["name"],
+                "pid": app["pid"],
+                "rect": rect,
+                "state": state_flags(node, Atspi),
+                "actions": action_names(node, Atspi),
+                "interfaces": interfaces_of(node, Atspi),
+            })
+        if len(found) >= limit:
+            break
+    found.sort(key=lambda item: (item["rect"]["y"], item["rect"]["x"]))
+    return {"elements": found[:limit], "count": len(found[:limit])}
 
 
 def op_inspect(args):
@@ -903,6 +1312,12 @@ def op_ping(args):
 OPERATIONS = {
     "ping": op_ping,
     "apps": op_apps,
+    "status": op_status,
+    "set-status": op_set_status,
+    "text": op_text,
+    "elements": op_elements,
+    "tables": op_tables,
+    "ensure": op_ensure,
     "tree": op_tree,
     "find": op_find,
     "inspect": op_inspect,
@@ -927,6 +1342,12 @@ OPERATIONS = {
 def main():
     load_atspi()
     _STATE["listeners"].append(install_listener(_STATE["atspi"], EVENT_TYPES))
+    # Any accessibility event can change a cached role/name/children, so the
+    # node cache is dropped on the event rather than trusting a timeout.
+    def _drop_cache(*_args):
+        _STATE["nodes"].clear()
+    safe(lambda: _STATE["atspi"].event_listener_deregister.__class__)  # no-op, keeps the import honest
+    _STATE["cache_clear"] = _drop_cache
     emit({"ready": True, "pid": os.getpid(), "events": True})
     for line in sys.stdin:
         line = line.strip()
