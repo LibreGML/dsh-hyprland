@@ -396,11 +396,16 @@ focus dispatcher 也不会改变焦点。`hypr_state` 会报告 `locked: true`�
 
 | 检查 | 结果 |
 | --- | --- |
-| `node --test test/` | 29 个单元测试通过（假 S1/S2/Wayland socket） |
-| `scripts/smoke.mjs` | 13 项只读检查通过 |
-| `scripts/acceptance.mjs --yes` | 23 个真实场景通过（窗口/工作区/布局/配置/规则/事件/Lua/截图/错误映射/安全） |
-| `scripts/live-verify.sh` | 24 个**严格**场景直接跑在**生产会话**：聚焦/工作区/移动/浮动/全屏/固定都用 `j/clients` 复核，还有磁带滚动、点击聚焦、rofi 选择、无障碍激活、剪贴板、取色、音量、亮度、触摸板、勿扰、缩放、截图、配置发现、脚本运行 |
+| `node --test test/` | 109 个单元测试通过（含 状态缓存 / 变更总线 / 元素注册表 / 危险动作分类） |
+| `scripts/smoke.mjs` | 只读检查全通过（24 个工具注册、配置校验） |
+| `scripts/acceptance.mjs --yes` | 48 个真实场景通过（窗口/工作区/布局/配置/规则/事件/Lua/截图/错误映射/安全） |
+| `scripts/live-verify.mjs` | 40 个**严格**场景直接跑在**生产会话**：聚焦/工作区/移动/浮动/全屏/固定都用 `j/clients` 复核，还有磁带滚动、点击聚焦、rofi 选择、无障碍激活、剪贴板、取色、音量、亮度、触摸板、勿扰、缩放、截图、配置发现、脚本运行 |
 | `scripts/nested-*` | 已移除：测试改为直接驱动真实会话，不再启动嵌套合成器 |
+| `scripts/full-verify.mjs` | 41 项逐工具检查通过 |
+| `hypr_read`（读文字 + 元素） | 热态 0.75s / 冷 1.0s（当前页面约 1500 节点）；只读窗口文字 0.19–0.47s |
+| `hypr_state summary` | 7ms（缓存前 22ms） |
+| `hypr_a11y find` | 77–195ms（缓存前 588–914ms） |
+| `hypr_wait text`（文本已存在） | 0.1–0.25s 返回 |
 | JSON 读 | 单次约 0.2ms（50 次共 9.3ms） |
 | Lua 写 | 往返约 1–4ms |
 | 显示器截图 | JPEG 1536x864 约 50–110ms、约 100KB |
