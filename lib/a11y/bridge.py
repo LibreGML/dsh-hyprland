@@ -507,7 +507,7 @@ def op_text(args):
         if scoped is not None:
             start, offsets = scoped
         entries = []
-        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]] + offsets)
+        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
         for entry in entries:
             node = entry.pop("_node", None)
             role = str(entry.get("role") or "")
@@ -704,6 +704,16 @@ def op_apps(args):
     return {"apps": apps, "count": len(apps)}
 
 
+def app_key(app):
+    """A cache key for one application that survives index shuffling.
+
+    Child indices (the accessibility tree position) change meaning whenever an
+    application starts or stops, so a path alone is not an identity: name plus
+    pid is. A restarted application gets a new pid and therefore new entries.
+    """
+    return (app.get("name"), app.get("pid"))
+
+
 def walk(node, Atspi, depth, limits, out, prefix):
     if limits["nodes"] <= 0:
         return
@@ -741,7 +751,7 @@ def op_tree(args):
         if scoped is not None:
             start, offsets = scoped
         entries = []
-        walk(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]] + offsets)
+        walk(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
         for entry in entries:
             entry["app"] = app["name"]
             entry["pid"] = app["pid"]
@@ -787,35 +797,10 @@ def matches(entry, args):
 
 
 def walk_cheap(node, Atspi, depth, limits, out, prefix, document_name=None):
-    """Walk without extents: one D-Bus round trip per node would dominate.
-
-    role/name/description are cached by path and the cache is dropped by any
-    AT-SPI event (see the listener), so a second read of the same page costs
-    the tree walk only, not three round trips per node.
-    """
+    """Walk without extents: one D-Bus round trip per node would dominate."""
     if limits["nodes"] <= 0:
         return
     limits["nodes"] -= 1
-    key = tuple(prefix)
-    hit = _STATE["nodes"].get(key) if not limits.get("fresh") else None
-    if hit is not None:
-        role, name, text_value, desc, children = hit
-        entry = {"role": role, "name": name, "path": prefix, "children": children}
-        if document_name:
-            entry["document"] = document_name[:200]
-        if text_value:
-            entry["text"] = text_value
-        if desc:
-            entry["description"] = desc
-        entry["_node"] = node
-        out.append(entry)
-        if depth >= limits["depth"]:
-            return
-        for index in range(min(children, 200)):
-            child = safe(lambda index=index: node.get_child_at_index(index))
-            if child is not None:
-                walk_cheap(child, Atspi, depth + 1, limits, out, prefix + [index], document_name)
-        return
     role = describe_role(node)
     name = safe(lambda: node.get_name(), "") or ""
     # remember which document a node belongs to, so the caller can keep the
@@ -840,12 +825,9 @@ def walk_cheap(node, Atspi, depth, limits, out, prefix, document_name=None):
         entry["description"] = desc.strip()[:300]
     entry["_node"] = node
     out.append(entry)
-    children = entry["children"]
-    _STATE["nodes"][key] = (role, name, text_value or "", desc if isinstance(desc, str) and desc.strip() else "", children)
-    if len(_STATE["nodes"]) > 60000:
-        _STATE["nodes"].clear()
     if depth >= limits["depth"]:
         return
+    children = entry["children"]
     for index in range(min(children, 200)):
         child = safe(lambda index=index: node.get_child_at_index(index))
         if child is not None:
@@ -932,7 +914,7 @@ def op_elements(args):
         if scoped is not None:
             start, offsets = scoped
         entries = []
-        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, [app["index"]] + offsets)
+        walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
         for entry in entries:
             role = str(entry.get("role") or "").lower()
             if role not in wanted_roles:
@@ -1346,7 +1328,6 @@ def main():
     # node cache is dropped on the event rather than trusting a timeout.
     def _drop_cache(*_args):
         _STATE["nodes"].clear()
-    safe(lambda: _STATE["atspi"].event_listener_deregister.__class__)  # no-op, keeps the import honest
     _STATE["cache_clear"] = _drop_cache
     emit({"ready": True, "pid": os.getpid(), "events": True})
     for line in sys.stdin:

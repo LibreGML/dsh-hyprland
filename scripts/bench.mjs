@@ -29,6 +29,10 @@ apply(
 const exec = { signal: new AbortController().signal }
 
 const CASES = [
+  ['read screen (text+elements)', 'hypr_read', { target: 'screen', maxLines: 60, maxElements: 40 }],
+  ['a11y text', 'hypr_a11y', { action: 'text', app: 'firefox', maxNodes: 1500 }],
+  ['a11y tables', 'hypr_a11y', { action: 'tables', app: 'firefox' }],
+  ['wait text (present)', 'hypr_wait', { action: 'text', text: '打开', timeoutMs: 2000 }],
   ['state summary', 'hypr_state', { what: ['summary'] }],
   ['state every section', 'hypr_state', { what: ['summary', 'monitors', 'workspaces', 'windows', 'devices', 'binds', 'cursor', 'plugins', 'layouts', 'input', 'pointer'] }],
   ['look monitor', 'hypr_look', { target: 'monitor', zoom: 1, grid: false, cursor: false, attach: false }],
@@ -95,6 +99,35 @@ for (const [label, value, first] of report) {
 }
 console.log('')
 console.log('median sum: ' + total.toFixed(1) + 'ms over ' + report.length + ' actions')
+
+// A budget turns "it feels fast" into a number that fails the build.
+const BUDGET = {
+  'read screen (text+elements)': 900,
+  'a11y text': 400,
+  'a11y tables': 400,
+  'wait text (present)': 2500,
+  'state summary': 120,
+  'a11y apps': 200,
+  'a11y find document': 700,
+  'clipboard get': 200,
+  'events recent': 50,
+}
+if (process.argv.includes('--enforce')) {
+  const over = []
+  for (const [label, value] of report) {
+    const limit = BUDGET[label]
+    if (limit === undefined || value === null) continue
+    if (value > limit) over.push(label + ' ' + value.toFixed(1) + 'ms > ' + limit + 'ms')
+  }
+  if (over.length > 0) {
+    console.log('')
+    console.log('budget exceeded:')
+    for (const line of over) console.log('  ' + line)
+    process.exitCode = 1
+  } else {
+    console.log('every budgeted action is inside its budget')
+  }
+}
 console.log('resident bridge: ' + (worker ? 'pid ' + worker.pid + ', RSS ' + Math.round((worker.rssKb ?? 0) / 1024) + ' MiB' : 'not running'))
 service.dispose()
 process.exit(0)
