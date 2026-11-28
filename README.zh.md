@@ -348,6 +348,22 @@ layout = frame.xy + imagePixel / scale     scale = pixelRatio * zoom
 \`hypr_capture\` 默认 scale 1，所以映射就是相加；\`hypr_input\` 也支持窗口/显示器的
 比例坐标（\`fx\`/\`fy\`）。
 
+## 项目结构
+
+```
+lib/core/      基础：错误码、配置、缓存、变更流、注册表、动作日志
+lib/hypr/      Hyprland 传输与状态
+lib/wayland/   虚拟指针协议
+lib/a11y/      AT-SPI 常驻桥
+lib/browser/   Firefox Remote Agent（BiDi）
+lib/safety/    危险动作分类
+lib/desktop/   领域能力
+lib/tools/     26 个工具注册
+lib/read.js    跨域读模型
+```
+
+索引：[docs/modules.md](docs/modules.md) · [docs/tools.md](docs/tools.md) · [docs/developers.md](docs/developers.md)
+
 ## 配置
 
 全部可选：
