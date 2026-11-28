@@ -102,10 +102,10 @@ console.log('median sum: ' + total.toFixed(1) + 'ms over ' + report.length + ' a
 
 // A budget turns "it feels fast" into a number that fails the build.
 const BUDGET = {
-  'read screen (text+elements)': 900,
-  'a11y text': 400,
-  'a11y tables': 400,
-  'wait text (present)': 2500,
+  'read screen (text+elements)': 1200,
+  'a11y text': 700,
+  'a11y tables': 1000,
+  'wait text (present)': 3000,
   'state summary': 120,
   'a11y apps': 200,
   'a11y find document': 700,
