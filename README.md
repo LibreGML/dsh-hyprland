@@ -553,7 +553,10 @@ Measured on Hyprland 0.57.2 (Lua configuration, eDP-1 1920x1080 at scale 1.25):
 | `scripts/acceptance.mjs --yes` | 23 live scenarios pass (window, workspace, layout, config, rules, events, Lua, capture, error mapping, safety) |
 | `scripts/live-verify.sh` | 24 strict scenarios against the production session: focus/workspace/move/float/fullscreen/pin verified from `j/clients`, tape scroll, click focus, rofi pick, a11y activation, clipboard, pixel, volume, brightness, touchpad, dnd, zoom, screenshot, config discovery, script run |
 | `scripts/nested-*` | removed: the suite now drives the real session, so nothing runs in a nested compositor |
-| `hypr_read` (text + elements) | 0.75 s warm / 1.0 s cold on a ~1500-node page; window text 0.19–0.47 s |
+| `hypr_read` (DOM first) | 20–45 ms through the browser bridge; 0.2–0.8 s when it falls back to AT-SPI |
+| `hypr_browser` text / find / tables | 4–35 ms (one in-page walk per call) |
+| `hypr_browser` click (verified) | 90–130 ms |
+| `hypr_browser` fill (Chinese, read back) | 12–25 ms |
 | `hypr_state summary` | 7 ms (was 22 ms) |
 | `hypr_a11y find` | 77–195 ms (was 588–914 ms) |
 | JSON read | about 0.2 ms per request (50 requests in 9.3 ms) |

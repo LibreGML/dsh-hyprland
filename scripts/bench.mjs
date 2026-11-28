@@ -143,7 +143,12 @@ if (process.argv.includes('--enforce')) {
     console.log('every budgeted action is inside its budget')
   }
 }
-void 0
+// The agent allows one session at a time, so the measurement must give it back.
+try {
+  await tools.get('hypr_browser').execute({ action: 'detach' }, exec)
+} catch {
+  /* there was no session */
+}
 console.log('resident bridge: ' + (worker ? 'pid ' + worker.pid + ', RSS ' + Math.round((worker.rssKb ?? 0) / 1024) + ' MiB' : 'not running'))
 service.dispose()
 process.exit(0)

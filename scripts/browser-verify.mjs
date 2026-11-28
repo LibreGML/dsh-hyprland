@@ -58,9 +58,17 @@ const status = await call('hypr_browser', { action: 'status' })
 const restoreUrl = status.tabs?.[0]?.url ?? null
 
 try {
-  await check('1 the agent answers', async () => {
+  await check('1 the agent answers and a session exists', async () => {
     let state = await call('hypr_browser', { action: 'status' })
-    if (!state.ready) {
+    // "The port answers" is not "a session can be created": Firefox allows a
+    // single one and keeps a closed client's slot for a while, so attach is the
+    // only honest readiness test.
+    let attached = null
+    if (state.ready) {
+      attached = await call('hypr_browser', { action: 'attach' }).catch((error) => ({ error: String(error.message) }))
+      if (attached.error) attached = null
+    }
+    if (!attached) {
       const enabled = await call('hypr_browser', { action: 'enable', confirm: true, force: true, url: restoreUrl })
       need(enabled.attached, 'enable failed: ' + (enabled.error ?? 'unknown'))
       state = await call('hypr_browser', { action: 'status' })
