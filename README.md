@@ -194,6 +194,7 @@ Dependencies point one way only: `core → hypr / wayland / a11y / browser / saf
 - [docs/errors.md](docs/errors.md) — every error code: what it means and what to do
 - [docs/developers.md](docs/developers.md) — invariants with check commands, every configuration default, how to add a tool
 - [docs/marketplace.md](docs/marketplace.md) — how the listing works, versioning, and the release flow
+- [CHANGELOG.md](CHANGELOG.md) — releases, and what changed in each
 - [docs/index.json](docs/index.json) — the same indexes as data, for a program
 
 ---

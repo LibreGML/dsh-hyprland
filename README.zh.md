@@ -189,6 +189,7 @@ lib/service.js 组合根 · lib/index.js 插件入口
 - [docs/errors.md](docs/errors.md) — 每个错误码：含义与怎么办
 - [docs/developers.md](docs/developers.md) — 可执行的不变量、全部配置默认值、加工具的清单
 - [docs/marketplace.md](docs/marketplace.md) — 收录规则、版本号与发版流程
+- [CHANGELOG.md](CHANGELOG.md) — releases, and what changed in each
 - [docs/index.json](docs/index.json) — 同样的索引的机器可读版本
 
 ---
