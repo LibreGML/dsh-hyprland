@@ -1,241 +1,609 @@
 # 工具参考
 
-> 26 个工具的用途、参数、返回值与拦截条件。参数与实际默认值来自 `lib/tools/*.js` 与 `lib/core/config.js`。
-> 加粗的默认值是**默认关闭**的项，需要显式打开或显式确认。
+> 25 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
+> 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
+
+## 一览
+
+| 工具 | action 数 | 参数数 | 源码 |
+| --- | --- | --- | --- |
+| [`hypr_a11y`](#hypr_a11y) | 21 | 28 | `lib/tools/a11y.js` |
+| [`hypr_act`](#hypr_act) | 45 | 24 | `lib/tools/act.js` |
+| [`hypr_app`](#hypr_app) | 6 | 6 | `lib/tools/app.js` |
+| [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
+| [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
+| [`hypr_capture`](#hypr_capture) | — | 11 | `lib/tools/capture.js` |
+| [`hypr_clipboard`](#hypr_clipboard) | 6 | 7 | `lib/tools/clipboard.js` |
+| [`hypr_config`](#hypr_config) | 9 | 13 | `lib/tools/config.js` |
+| [`hypr_events`](#hypr_events) | 2 | 6 | `lib/tools/events.js` |
+| [`hypr_exec`](#hypr_exec) | 2 | 11 | `lib/tools/exec.js` |
+| [`hypr_help`](#hypr_help) | — | 1 | `lib/tools/help.js` |
+| [`hypr_input`](#hypr_input) | 4 | 31 | `lib/tools/input.js` |
+| [`hypr_keys`](#hypr_keys) | 5 | 8 | `lib/tools/keys.js` |
+| [`hypr_layout`](#hypr_layout) | 5 | 7 | `lib/tools/layout.js` |
+| [`hypr_lock`](#hypr_lock) | 3 | 3 | `lib/tools/lock.js` |
+| [`hypr_look`](#hypr_look) | — | 22 | `lib/tools/look.js` |
+| [`hypr_lua`](#hypr_lua) | — | 1 | `lib/tools/lua.js` |
+| [`hypr_monitor`](#hypr_monitor) | 5 | 17 | `lib/tools/monitor.js` |
+| [`hypr_overview`](#hypr_overview) | — | 5 | `lib/tools/overview.js` |
+| [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
+| [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
+| [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
+| [`hypr_wait`](#hypr_wait) | 9 | 15 | `lib/tools/wait.js` |
+| [`hypr_window`](#hypr_window) | 24 | 30 | `lib/tools/window.js` |
+| [`hypr_workspace`](#hypr_workspace) | 8 | 8 | `lib/tools/workspace.js` |
+
+## 通用约定
+
+- **参数缺失即默认**：没有默认值的参数都是可选的；表格里 `必填` 一列写「是」的必须给。
+- **返回值**：每段 `返回` 是该工具稳定输出的形状；`OUTPUT_SCHEMA` 是 `{ type: 'object', additionalProperties: true }`，字段稳定、允许附加。
+- **dryRun**：`dryRun: true` 时写操作只报告 `{ dryRun: true, would: … }`，不改桌面。
+- **错误**：失败一律抛 `HyprlandError`，`code` 取值见 [errors.md](./errors.md)。
+- **图片**：带 `image` 字段的结果在模型支持图片时附带图片块，否则只有文本。
 
 ## `hypr_a11y`
 
-- **用途**：读取和操作 GTK / Qt / Firefox 的无障碍树：apps / tree / find / text / tables / ensure / inspect / activate / set-text / type / value / select / focus / scroll-to / links / link-targets / table / document / attributes / hover / wait
-- **action**：—
-- **参数**：app、role、query、state、interface、depth、maxNodes、index、path、actionName、active、text、replace、value、selected、all、clear、bands、limit、maxRows、enable、mode
-- **返回**：元素列表（role/name/text/rect/actions/state/interfaces）、文本行（阅读顺序、含 rect）、表格（表头+行）
-- **默认与拦截**：应用必须已桥接；未桥接时 `ensure` 返回 `content:false` 与需要的环境变量
+- **用途**：appsfindactivateset-texttypevalueselectfocusscroll-tolinkstabledocumentattributeswait
+- **action**：`apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait`
+- **返回**：elements[] / lines[] / tables[] / { apps } / { content, bridged, needs }
+- **相关配置**：a11y.*
 - **源码**：`lib/tools/a11y.js`
 
-## `hypr_app`
-
-- **用途**：应用层面的能力：status（含无障碍/浏览器/OCR 状况）、enable、disable、env-for、relaunch、probe-webview、capabilities
-- **action**：status / enable / disable / env-for / relaunch / probe-webview
-- **参数**：action、name、toolkit、args、host、port
-- **返回**：应用名、pid、命令、环境；`capabilities` 报告 a11y.content / browser / ocr 三段
-- **默认与拦截**：relaunch 受 `a11y.allowRelaunch` 限制
-- **源码**：`lib/tools/app.js`
-
-## `hypr_bar`
-
-- **用途**：读取和控制状态栏（waybar/polybar）层表面
-- **action**：status / toggle / reload
-- **参数**：action: status / toggle / reload
-- **返回**：每个 bar 层的几何与模块文字；toggle 返回是否真的变了
-- **默认与拦截**：没有状态栏时报告 0 个层
-- **源码**：`lib/tools/bar.js`
-
-## `hypr_browser`
-
-- **用途**：通过 WebDriver BiDi 读取和操作 Firefox 页面：status / enable / attach / detach / tabs / select / open / reload / back / forward / text / find / tables / click / fill / type / key / select-option / check / scroll / hover / wait / prompt / evaluate
-- **action**：—
-- **参数**：port、profile、confirm、force、url、tab、query、role、index、id、text、value、key、mode、deltaX/deltaY、maxLines、maxElements、expression、accept、timeoutMs
-- **返回**：text 返回阅读顺序文字；find 返回带 id 的元素；click/fill 返回 `verified`；status 返回 agent/firefox/profile/tabs
-- **默认与拦截**：`enable` 需 `confirm:true`（会重启 Firefox）；破坏性控件需 `confirm:true`；`evaluate` 默认允许
-- **源码**：`lib/tools/browser.js`
-
-## `hypr_capture`
-
-- **用途**：截图并给出精确像素↔逻辑坐标映射
-- **action**：—
-- **参数**：target、monitor、window、region、scale、native_scale、format、quality、attach、save、path
-- **返回**：图片 + `frame` + `scale`
-- **默认与拦截**：超过 maxBytes 失败；`save:false` 不落盘
-- **源码**：`lib/tools/capture.js`
-
-## `hypr_clipboard`
-
-- **用途**：读写 Wayland 剪贴板与 cliphist 历史
-- **action**：get / set / paste / history / decode / types
-- **参数**：action: get / set / paste / history / decode / types；text、window、limit、method、id、primary
-- **返回**：当前文本或历史条目
-- **默认与拦截**：`paste` 后会在客户端读取前保持剪贴板，避免丢字
-- **源码**：`lib/tools/clipboard.js`
-
-## `hypr_config`
-
-- **用途**：读取和修改 Hyprland 运行时配置、规则、按键绑定
-- **action**：—
-- **参数**：action: get/set/describe/rules/bind/unbind/binds/reload/errors 及对应字段
-- **返回**：选项当前值、规则列表、绑定列表
-- **默认与拦截**：所有改动进 ledger 可撤销；不写 `~/.config/hypr`
-- **源码**：`lib/tools/config.js`
-
-## `hypr_events`
-
-- **用途**：读取或等待 Hyprland 事件流
-- **action**：recent / wait
-- **参数**：action: recent / wait；name、match、limit、timeoutMs、snapshot
-- **返回**：事件列表或匹配到的单个事件
-- **默认与拦截**：超时返回 `matched:false`，不是错误
-- **源码**：`lib/tools/events.js`
-
-## `hypr_exec`
-
-- **用途**：启动应用（经合成器）或发通知
-- **action**：run / notify
-- **参数**：action: run / notify；command、argv、env、rules、wait、text、durationMs、icon
-- **返回**：启动后的 pid 或窗口快照
-- **默认与拦截**：命令失败会带 stderr 返回
-- **源码**：`lib/tools/exec.js`
-
-## `hypr_help`
-
-- **用途**：内置参考文档
-- **action**：—
-- **参数**：topic: all/computer/pointer/coordinates/dispatchers/rules/events/selectors/layouts
-- **返回**：对应主题的文本
-- **默认与拦截**：未知主题返回可用主题列表
-- **源码**：`lib/tools/help.js`
-
-## `hypr_input`
-
-- **用途**：注入真实输入：指针、键盘、滚动
-- **action**：—
-- **参数**：action: pointer / key / text / scroll；kind、at、target、from/to、modifiers、keys、text、steps、intervalMs、value
-- **返回**：执行结果；带 `target` 时返回 `verified` 与前后状态
-- **默认与拦截**：设备 id 过期返回 `STALE_ELEMENT`；破坏性控件需 `confirm:true`
-- **源码**：`lib/tools/input.js`
-
-## `hypr_keys`
-
-- **用途**：读取 owner 的 Hyprland 配置、按键列表与用户脚本，并执行绑定
-- **action**：configs / list / press / scripts / script
-- **参数**：action: configs / list / press / scripts / script；config、combo、query、script、args、limit、confirm
-- **返回**：绑定描述、脚本列表、执行结果
-- **默认与拦截**：破坏性绑定需 `confirm:true`
-- **源码**：`lib/tools/keys.js`
-
-## `hypr_layout`
-
-- **用途**：读取、设置与调整布局
-- **action**：—
-- **参数**：action: state / set / message / scroll / help；layout、workspace、message、direction、columns
-- **返回**：每个工作区的布局、执行结果
-- **默认与拦截**：未知 layoutMsg 返回 `HYPRLAND_ACTION_FAILED` 并附带合成器原文
-- **源码**：`lib/tools/layout.js`
-
-## `hypr_lock`
-
-- **用途**：会话锁状态与锁定/清除
-- **action**：status / lock / clear
-- **参数**：action: status / lock / clear；grace、command
-- **返回**：是否锁定、锁屏客户端、覆盖层
-- **默认与拦截**：活锁屏下 `clear` 需 `safety.allowUnlock`
-- **源码**：`lib/tools/lock.js`
-
-## `hypr_look`
-
-- **用途**：带标注网格与光标的放大视图：monitor / window / region / all；可加 markers、rectangles、measure、probe、tiles
-- **action**：—
-- **参数**：zoom: 1–8；grid/gridStyle/gridStep；decorate；maxEdge；cursor；quality；format
-- **返回**：图片 + `frame {x,y,w,h}`（逻辑坐标）与 `scale`，映射 `layout = frame.xy + 图像像素 / scale`
-- **默认与拦截**：不写盘（`save:false`）；超过 maxEdge 会降采样并在结果里说明
-- **源码**：`lib/tools/look.js`
-
-## `hypr_lua`
-
-- **用途**：在 Hyprland 的常驻 Lua 状态里执行代码
-- **action**：—
-- **参数**：code
-- **返回**：`return` 的值或错误
-- **默认与拦截**：`dryRun` 下拒绝执行
-- **源码**：`lib/tools/lua.js`
-
-## `hypr_monitor`
-
-- **用途**：读取、聚焦、配置显示器；DPMS；虚拟输出
-- **action**：—
-- **参数**：action: state / focus / dpms / configure / fake_output；monitor、mode、position、scale、transform、mirror、disabled、reserved_area、vrr、bitdepth、cm、backend、name、remove、screenshot
-- **返回**：配置后的显示器状态
-- **默认与拦截**：配置失败返回合成器错误原文
-- **源码**：`lib/tools/monitor.js`
-
-## `hypr_overview`
-
-- **用途**：把每个可见窗口截一张缩略图并烧上类名/标题，拼成一张总览
-- **action**：—
-- **参数**：maxWindows（默认 6，≤12）、columns、quality、attach、save
-- **返回**：单张拼接图
-- **默认与拦截**：窗口数为 0 时返回空说明，不报错
-- **源码**：`lib/tools/overview.js`
-
-## `hypr_pixel`
-
-- **用途**：读取某点或某区域的合成后颜色
-- **action**：—
-- **参数**：x/y、w/h、points（一次最多 64 点）
-- **返回**：每点 `{hex, rgb}`（含模糊、透明度、gamma 的真实结果）
-- **默认与拦截**：采集合成失败返回 CAPTURE_FAILED
-- **源码**：`lib/tools/pixel.js`
-
-## `hypr_read`
-
-- **用途**：一次读出屏幕文字、元素与表格（DOM 优先、AT-SPI 兜底）
-- **action**：—
-- **参数**：target、window、app、sources、query、roles、tables、maxLines、maxElements、depth、maxNodes
-- **返回**：`lines[]{id,text,rect,logical,source}`、`elements[]{id,role,name,text,rect,logical,source,destructive}`、`tables[]{headers,rows}`、`sources{dom,a11y}`、`modal`
-- **默认与拦截**：DOM 未 attach 时自动退回 AT-SPI；两者都没有时只返回空并说明
-- **源码**：`lib/tools/read.js`
-
-## `hypr_state`
-
-- **用途**：读取桌面状态：summary / version / monitors / workspaces / windows / activewindow / activeworkspace / layers / devices / binds / submap / cursor / configerrors / plugins / layouts / input / pointer / instances / raw
-- **action**：—
-- **参数**：what: 要返回的分区数组；window: 过滤窗口；limit: 窗口上限；raw: { command, json } 直连任意 hyprctl 读命令
-- **返回**：按分区返回对象；每个矩形都是逻辑布局坐标；`cached: true` 表示来自事件缓存
-- **默认与拦截**：随事件代数失效；`fresh` 由 hypr_state 的 raw 绕过
-- **源码**：`lib/tools/state.js`
-
-## `hypr_wait`
-
-- **用途**：等待状态出现或消失（settle / window / gone / layer / layer-gone / a11y / text / modal / value）
-- **action**：settle / window / gone / layer / layer-gone / a11y / text / modal / value
-- **参数**：action、monitor、region、window、namespace、app、role、query、text、mode、target、value、timeoutMs、intervalMs、stable
-- **返回**：`{matched, elapsedMs, observed/line/dialog}`
-- **默认与拦截**：超时是正常返回 `matched:false`
-- **源码**：`lib/tools/wait.js`
-
-## `hypr_window`
-
-- **用途**：窗口操作：聚焦、关闭、浮动、全屏、固定、居中、移动、缩放、交换、成组、层级、属性、信号
-- **action**：—
-- **参数**：action、window、x/y、relative、workspace、monitor、direction、follow、prop、value、tag、signal
-- **返回**：操作后的窗口状态
-- **默认与拦截**：kill 需 `safety.allowKill`；坐标操作只对浮动窗口生效
-- **源码**：`lib/tools/window.js`
-
-## `hypr_workspace`
-
-- **用途**：工作区切换、创建、重命名、移动窗口、交换监视器工作区、特殊工作区
-- **action**：—
-- **参数**：action、workspace、name、monitor、monitor2、window、follow、id
-- **返回**：工作区列表或结果
-- **默认与拦截**：未知工作区返回合成器错误
-- **源码**：`lib/tools/workspace.js`
-
-## 默认关闭的五项
-
-| 配置键 | 影响 |
-| --- | --- |
-| `safety.allowExit` | `hypr_exec` / `hypr_act` 退出 Hyprland |
-| `safety.allowKill` | `hypr_window { action:"kill" }` 发 SIGKILL |
-| `safety.allowUnlock` | `hypr_lock { action:"clear" }` 清除活锁屏 |
-| `safety.allowPower` | `hypr_act` 的 suspend / poweroff / reboot |
-| `safety.allowBulkSelect` | 表头「全选」在行数 >1 时不再判定为破坏性 |
-
-`browser.allowEval` **默认开启**，`hypr_browser { action:"evaluate" }` 无需配置即可用。
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `apps` `tree` `find` `text` `tables` `ensure` …(21) | Operation to perform. |
+| `app` | string | — | — | Restrict to one application name (case-insensitive substring). |
+| `role` | string | — | — | Restrict to a role substring, e.g.  |
+| `query` | string | — | — | Text or /regex/ matched against role, name, description and editable text. |
+| `state` | string | — | — | Match a state, e.g.  |
+| `interface` | string | — | — | Match an interface, e.g.  |
+| `depth` | integer | — | — | Maximum tree depth (default 12). |
+| `maxNodes` | integer | — | — | Maximum nodes to inspect (default 600). |
+| `index` | integer | — | — | Which match to use when several are equally good (default 0). |
+| `path` | array | — | — | Act on one exact node from inspect/find (its path), so a scroll or a re-render cannot pick another. |
+| `actionName` | string | — | — | activate: the accessibility action to invoke, e.g.  |
+| `active` | boolean | — | — | Keep the focused tab/document only (Firefox holds every tab in one tree). |
+| `text` | string | — | — | set-text/type: the text to write. |
+| `replace` | boolean | — | — | type: replace the existing text instead of inserting (default false). |
+| `value` | number | — | — | value: a new range value to set. |
+| `selected` | integer | — | — | select: the child index to select. |
+| `all` | boolean | — | — | select: select every child. |
+| `clear` | boolean | — | — | select: clear the selection first. |
+| `to` | string | — | `top` `bottom` `left` `right` `up` `down` …(7) | scroll-to: where to scroll. |
+| `row` | integer | — | — | table: the row to read. |
+| `column` | integer | — | — | table: the column to read. |
+| `roles` | array | — | — | text: keep only these roles, e.g. [ |
+| `bandPx` | integer | — | — | text: y tolerance in pixels when joining one visual line (default 6). |
+| `limit` | integer | — | — | text/tables: maximum lines or tables (default 2000 / 10). |
+| `maxRows` | integer | — | — | tables: maximum rows per table (default 200). |
+| `enable` | boolean | — | — | ensure: turn the accessibility switch on when it is off (default true). |
+| `mode` | string | — | `appear` `disappear` `gone` `state` `name` | wait: what to wait for (default appear). |
+| `timeoutMs` | integer | — | — | wait: deadline in milliseconds (default 5000, max 60000). |
 
 ## `hypr_act`
 
-- **用途**：执行系统动作而不依赖快捷键：音量、麦克风、媒体、亮度、键盘亮度、飞行模式、触摸板、通知、勿扰、壁纸、取色、截图、启动器、缩放、锁屏/挂起/关机；另含 history（语义动作日志）与 undo（撤销本插件写入的值）
-- **action**：capabilities / volume-status / volume-up / volume-down / volume-set / volume-mute / mic-status / mic-mute / media-status / play-pause / media-next / media-previous / media-stop / brightness-status / brightness-up / brightness-down / brightness-set / kbd-brightness-status / kbd-brightness-up / kbd-brightness-down / kbd-brightness-set / airplane-status / airplane-toggle / touchpad-status / touchpad-toggle / touchpad-enable / touchpad-disable / notify / notification-status / notification-panel-toggle / dnd-toggle / wallpaper-status / wallpaper-set / wallpaper-random / color-pick / screenshot / launcher / launcher-close / zoom-toggle / screen-lock / suspend / poweroff / reboot / history / undo
-- **参数**：action、step、percent、text、title、icon、timeout、path、mode、destination、delay、launcher、query、pick、close、grace、sample、limit、only、status、seq、sinceSeq、snapshot、dry
-- **返回**：各动作自己的状态对象；history 返回 {count,total,entries[],undoable}；undo 返回 {undone,before,after,verified,undoable}
-- **默认与拦截**：power / kill / unlock 受 safety 开关限制；破坏性点击需 confirm:true；history 始终开启、只读，不写任何文件
-- **源码**：`lib/tools/act.js`（实现 `lib/desktop/act.js`）
+- **用途**：volume, microphone, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power.
+- **action**：`capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot`
+- **返回**：the action's own status object; `history` → { count, total, entries[], undoable }; `undo` → { undone, seq, action, before, after, verified, undoable }
+- **相关配置**：safety.*, capture.*, viewer.*
+- **源码**：`lib/tools/act.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` …(45) | The action to perform. |
+| `step` | number | — | — | Volume step in percent (default 5) or brightness step (default 10). |
+| `percent` | number | — | — | Absolute level for volume-set, brightness-set and kbd-brightness-set. |
+| `text` | string | — | — | notify: the notification body. |
+| `title` | string | — | — | notify: the notification title. |
+| `icon` | string | — | — | notify: icon name such as info, ok, warning or error. |
+| `timeout` | integer | — | — | notify: how long the notification stays, in ms (default 3000). |
+| `path` | string | — | — | wallpaper-set: image path; wallpaper-random: directory to pick from. |
+| `mode` | string | — | `"full"` `"region"` `"window"` `"active"` | screenshot: what to capture (default full). |
+| `destination` | string | — | `"clipboard"` `"file"` `"both"` | screenshot: where the image goes (default clipboard). |
+| `delay` | number | — | — | screenshot: seconds to wait first (default 0). |
+| `launcher` | string | — | — | launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun). |
+| `query` | string | — | — | launcher: text to type into the open launcher. |
+| `pick` | boolean | — | — | launcher: confirm the filtered entry with Return. |
+| `close` | boolean | — | — | launcher: close a running launcher instead of opening one. |
+| `grace` | integer | — | — | screen-lock: seconds before authentication is required. |
+| `sample` | number | — | — | color-pick: average over a square of this size (default 1 pixel). |
+| `limit` | integer | — | — | history: how many records to return (default 50, newest first). |
+| `only` | string | — | — | history: keep one action name, e.g. click, fill or press. |
+| `status` | string | — | — | history: keep one outcome, e.g. ok, blocked or unverified. |
+| `seq` | integer | — | — | history: read one record by its seq. |
+| `sinceSeq` | integer | — | — | history: only records newer than this seq. |
+| `snapshot` | boolean | — | — | history: include the pre-click text snapshots (default true). |
+| `dry` | boolean | — | — | undo: report what would be reverted without writing anything. |
+
+## `hypr_app`
+
+- **用途**：statusenabledisableenv-forrelaunchprobe-webview
+- **action**：`status` `enable` `disable` `env-for` `relaunch` `probe-webview`
+- **返回**：{ apps:[{ name, pid, class, toolkit, a11y:{ content, bridged, needs }, browser, ocr }] } for `status`; `capabilities` → { a11y, browser, ocr, toolkit }
+- **相关配置**：a11y.*, browser.*
+- **源码**：`lib/tools/app.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` |  |
+| `name` | string | — | — | Application name or a process-name substring, e.g.  |
+| `toolkit` | string | — | `gtk3` `gtk4` `qt5` `qt6` `firefox` `gecko` …(7) | env-for: the toolkit to explain. |
+| `args` | array | — | — | relaunch: an explicit command line (default: the running one). |
+| `host` | string | — | — | probe-webview: the inspector host to test (default 127.0.0.1). |
+| `port` | integer | — | — | probe-webview: the inspector port to test (default 9222). |
+
+## `hypr_bar`
+
+- **用途**：statustogglereload
+- **action**：`status` `toggle` `reload`
+- **返回**：{ bars:[{ namespace, monitor, layers, modules:[{ name, text, description, rect }] }] }
+- **相关配置**：—
+- **源码**：`lib/tools/bar.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `status` `toggle` `reload` |  |
+
+## `hypr_browser`
+
+- **用途**：statusenabletextfindtreeclickfilltypekeyselect-optioncheckscrollhoverwait
+- **action**：`status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt`
+- **返回**：{ action, sessionId, tabs[], url, title, lines[], elements[], verified, mutationsBefore, mutationsAfter, value }
+- **相关配置**：browser.*, safety.*
+- **源码**：`lib/tools/browser.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `status` `enable` `attach` `detach` `tabs` `select` …(25) |  |
+| `port` | integer | — | — | Remote Agent port (default browser.port, 9222). |
+| `profile` | string | — | — | Firefox profile directory (default: auto-detected). |
+| `confirm` | boolean | — | — | Allow enable (restart Firefox) and a destructive click. |
+| `force` | boolean | — | — | enable: restart even when the agent already answers (clears a session another client holds). |
+| `url` | string | — | — | open: the URL to navigate to. enable: the page to reopen. |
+| `tab` | string | — | — | Tab selector: an index, a title substring or a URL substring. |
+| `query` | string | — | — | Keep elements whose label/value contains this text. |
+| `role` | string | — | — | Keep elements with this role, e.g. button, textbox, link, checkbox. |
+| `index` | integer | — | — | Which match to use when several are equally good (default 0). |
+| `id` | string | — | — | Element id from hypr_browser find or hypr_read (el:<n>:<m>). |
+| `text` | string | — | — | fill/type: the text to write. wait: the text to wait for. |
+| `value` | string | — | — | select-option: the option value or label. |
+| `key` | string | — | — | key: the key to press, e.g. Enter, Escape, Tab, Ctrl+S. |
+| `mode` | string | — | `appear` `disappear` `idle` `visible` `gone` | wait: what to wait for. |
+| `deltaY` | number | — | — | scroll: vertical pixels (positive scrolls down). |
+| `deltaX` | number | — | — | scroll: horizontal pixels. |
+| `maxLines` | integer | — | — | Maximum text lines to return (default 120). |
+| `maxElements` | integer | — | — | Maximum elements to return (default 80). |
+| `expression` | string | — | — | evaluate: a JavaScript expression evaluated in the page (allowed unless browser.allowEval is false). |
+| `accept` | boolean | — | — | prompt: accept (default true) or dismiss the native dialog. |
+| `timeoutMs` | integer | — | — | Deadline in milliseconds (default 8000). |
+| `full` | boolean | — | — | Return the whole page instead of the filtered view. |
+
+## `hypr_capture`
+
+- **用途**：—
+- **返回**：image block + { path, bytes, width, height, frame:{x,y,w,h}, scale, format }
+- **相关配置**：capture.*
+- **源码**：`lib/tools/capture.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `target` | string | — | `monitor` `window` `region` `all` | Capture target (default monitor). |
+| `monitor` | string | — | — | Monitor name (target monitor). |
+| `window` | string | — | — | Window selector (target window). |
+| `region` | object | — | — | Logical rectangle (target region). |
+| `scale` | number | — | — | Output scale 0.05-1 (default 1); use  |
+| `native_scale` | boolean | — | — | Capture at the monitor native scale instead of 1:1 logical. |
+| `format` | string | — | `jpeg` `png` `webp` | Image format (default jpeg). |
+| `quality` | integer | — | — | Encoder quality 1-100 (default 80). |
+| `attach` | boolean | — | — | Return the image to the model (default: when the routed model accepts images). |
+| `save` | boolean | — | — | Keep a copy in the plugin cache (default true). |
+| `path` | string | — | — | Also write the image to this absolute path. |
+
+## `hypr_clipboard`
+
+- **用途**：getsetpastehistorydecodetypes
+- **action**：`get` `set` `paste` `history` `decode` `types`
+- **返回**：{ text } / { entries[] } / { types[] } / { decoded }
+- **相关配置**：—
+- **源码**：`lib/tools/clipboard.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `get` `set` `paste` `history` `decode` `types` |  |
+| `text` | string | — | — | Text for set/paste. |
+| `window` | string | — | — | Window selector for paste (default focused window). |
+| `limit` | integer | — | — | Maximum characters returned by get (default 4000). |
+| `method` | string | — | `auto` `keys` `clipboard` | Typing method for paste (default auto). |
+| `id` | string | — | — | decode: cliphist entry id. |
+| `primary` | boolean | — | — | Read or write the PRIMARY selection instead of the clipboard. |
+
+## `hypr_config`
+
+- **用途**：getsetgeneral.gaps_inscrolling.column_widthdescriberulesbindunbindbindsreloaderrors
+- **action**：`get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors`
+- **返回**：{ path, value } / { options[] } / { rules[] } / { binds[] } / { errors[] }
+- **相关配置**：dryRun
+- **源码**：`lib/tools/config.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `get` `set` `describe` `rules` `bind` `unbind` …(9) |  |
+| `path` | string | — | — | Dotted config path, e.g. general.gaps_in or scrolling.column_width. |
+| `value` | — | — | — | New value for  |
+| `values` | — | — | — | Nested config table for  |
+| `query` | string | — | — | Substring filter for  |
+| `limit` | integer | — | — | Maximum describe results (default 30). |
+| `kind` | string | — | `window` `workspace` `layer` `monitor` | Rule kind for  |
+| `rule` | object | — | — | Rule table: window {match={...}, ...effects}, workspace {workspace=..., ...}, layer, monitor. |
+| `keys` | string | — | — | Key combination for bind/unbind, e.g.  |
+| `dispatcher` | string | — | — | Dispatcher path below hl.dsp, e.g.  |
+| `dispatcher_args` | — | — | — | Dispatcher argument (table or string). |
+| `bind_options` | — | — | — | hl.bind options: {repeating, locked, release, non_consuming, auto_consuming, transparent, ignore_mods, long_press, mouse, description}. |
+| `full` | boolean | — | — | reload: perform a full config reset. |
+
+## `hypr_events`
+
+- **用途**：recentwait
+- **action**：`recent` `wait`
+- **返回**：{ events[] } for `recent`; { matched, event, elapsedMs } for `wait`
+- **相关配置**：events.*
+- **源码**：`lib/tools/events.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `recent` `wait` |  |
+| `name` | string | — | — | Event name (optionally a prefix, e.g.  |
+| `match` | — | — | — | Field filters applied to the event payload. |
+| `limit` | integer | — | — | recent: maximum events (default 20). |
+| `timeoutMs` | integer | — | — | wait: timeout in milliseconds (default 5000, max 120000). |
+| `snapshot` | boolean | — | — | wait: include a snapshot of the active window/workspace on match (default true). |
+
+## `hypr_exec`
+
+- **用途**：—
+- **action**：`run` `notify`
+- **返回**：{ pid, window } / { sent }
+- **相关配置**：safety.allowExit, safety.allowPower
+- **源码**：`lib/tools/exec.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `run` `notify` |  |
+| `command` | string | — | — | Shell command for  |
+| `argv` | array | — | — | Direct argv for  |
+| `env` | object | — | — | Environment for the launched program, e.g. {GTK_MODULES:  |
+| `rules` | object | — | — | Window rules applied to the launched window: {workspace, float, move, size, no_initial_focus, ...}. |
+| `wait` | — | — | — | Wait for the launched window. |
+| `text` | string | — | — | Notification text. |
+| `durationMs` | integer | — | — | Notification duration (default 3000). |
+| `icon` | string | — | — | Notification icon (default info). |
+| `color` | — | — | — | Notification color (0 for the icon default). |
+| `font_size` | integer | — | — |  |
+
+## `hypr_help`
+
+- **用途**：—
+- **返回**：{ topic, text } or { topics[] }
+- **相关配置**：—
+- **源码**：`lib/tools/help.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `topic` | string | — | — | Reference section (default all). |
+
+## `hypr_input`
+
+- **用途**：—
+- **action**：`pointer` `key` `text` `scroll`
+- **返回**：{ applied, cursor:{x,y}, focus, verified, hint }
+- **相关配置**：input.enabled, safety.*
+- **源码**：`lib/tools/input.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `pointer` `key` `text` `scroll` |  |
+| `kind` | string | — | — | Pointer gesture (action  |
+| `at` | object | — | — |  |
+| `clearDrag` | boolean | — | — | click: cancel a drag-and-drop stuck in the compositor first (it silently drops every button). |
+| `button` | string | — | — | click/down/up/drag: left, right, middle, side, extra, forward, back, task, or an evdev code such as 272. |
+| `axis` | string | — | `vertical` `horizontal` | scroll: which axis (default vertical). |
+| `source` | string | — | `wheel` `finger` `continuous` `wheel_tilt` | scroll: what produced it. wheel sends discrete notches (default); finger/continuous send one smooth vector then a stop, as a touchpad does. |
+| `steps` | integer | — | — | scroll: wheel notches (default 1, max 50); drag: interpolation steps. |
+| `intervalMs` | integer | — | — | scroll: gap between notches in ms (default 12). binds:scroll_event_delay drops a wheel bind when two scrolls are closer than 300 ms, so use 350+ to fire a wheel bind. |
+| `value` | number | — | — | scroll: touchpad units for one continuous vector (default 15 per notch). |
+| `stop` | boolean | — | — | scroll: send the axis stop a touchpad reports (default true for finger/continuous). |
+| `modifiers` | array | — | — | click/down/up/drag: keyboard keys to hold during it, e.g. [ |
+| `durationMs` | number | — | — | drag: how long the drag takes (default 500, 0 places instantly). |
+| `from` | object | — | — | Drag start point. |
+| `to` | object | — | — | Drag end point. |
+| `button` | string | — | — | Mouse button: left, right, middle, side, extra, or a numeric event code. |
+| `count` | integer | — | — | Click count (1-3). |
+| `dx` | number | — | — | Horizontal scroll amount per notch. |
+| `dy` | number | — | — | Vertical scroll amount per notch (positive scrolls down). |
+| `steps` | integer | — | — | Scroll notches or drag interpolation steps. |
+| `durationMs` | number | — | — | Smooth movement/drag duration in milliseconds (0 = instant). |
+| `keys` | string | — | — | Key combination such as  |
+| `mode` | string | — | `tap` `down` `up` | Key mode (default tap). |
+| `window` | string | — | — | Window selector used as the key target (default focused window). |
+| `text` | string | — | — | Text to type (action  |
+| `method` | string | — | `auto` `keys` `clipboard` | Typing method (default auto). |
+| `target` | string | — | — | Element id from hypr_read (el:<n>:<m>), or a text/name/role selector such as  |
+| `confirm` | boolean | — | — | Allow an element whose label is destructive (删除/清空/退出/…). Without it such a click is refused and nothing happens. |
+| `expect` | string | — | — | After the action, wait until this text appears on screen (up to timeoutMs) and report verified. |
+| `expectGone` | string | — | — | After the action, wait until this text disappears and report verified. |
+| `verify` | boolean | — | — | Verify the action landed (default true for target clicks). |
+
+## `hypr_keys`
+
+- **用途**：configsscriptslistpressscript
+- **action**：`configs` `list` `press` `scripts` `script`
+- **返回**：{ configs[] } / { binds[] } / { scripts[] } / { ran, stdout, stderr }
+- **相关配置**：keys.config
+- **源码**：`lib/tools/keys.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `configs` `list` `press` `scripts` `script` |  |
+| `config` | string | — | — | Restrict to one config path or file name, e.g. hyprland.lua. |
+| `combo` | string | — | — | press: the combo to run, e.g.  |
+| `query` | string | — | — | list: filter by combo or description substring. |
+| `script` | string | — | — | script: the script file name, e.g. WallpaperSelect.sh. |
+| `args` | string | — | — | script: space-separated arguments, e.g.  |
+| `limit` | integer | — | — | list/scripts: maximum rows (default 200). |
+| `confirm` | boolean | — | — | press: allow a destructive binding (one that closes, kills, locks or powers off). |
+
+## `hypr_layout`
+
+- **用途**：statesetmessagesplitratio 0.6colresize +0.1orientationtopcyclenexttogglesplitscrollhelp
+- **action**：`state` `set` `message` `scroll` `help`
+- **返回**：{ workspaces:[{ name, layout }] } / { applied }
+- **相关配置**：—
+- **源码**：`lib/tools/layout.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `state` `set` `message` `scroll` `help` |  |
+| `layout` | string | — | — | dwindle, master, scrolling, monocle, or lua:<name>. |
+| `workspace` | string | — | — | Workspace selector for  |
+| `message` | string | — | — | Layout message for  |
+| `direction` | string | — | `left` `right` | scroll: which way to move through the tape. |
+| `columns` | integer | — | — | scroll: how many columns to move (default 1). |
+| `layout_opts_direction` | string | — | — | For  |
+
+## `hypr_lock`
+
+- **用途**：statuslockclear
+- **action**：`status` `lock` `clear`
+- **返回**：{ locked, clients[], layers }
+- **相关配置**：safety.allowUnlock
+- **源码**：`lib/tools/lock.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `status` `lock` `clear` |  |
+| `grace` | integer | — | — | lock: seconds before authentication is required (hyprlock --grace). |
+| `command` | string | — | — | lock: explicit lock command (default  |
+
+## `hypr_look`
+
+- **用途**：—
+- **返回**：image block + { frame:{x,y,w,h}, scale, zoom, grid, image:{width,height}, markers[], measure, probe[] }
+- **相关配置**：capture.*, perf.captureCacheMs
+- **源码**：`lib/tools/look.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `target` | string | — | `monitor` `window` `region` `all` | Area to look at (default monitor). |
+| `monitor` | string | — | — | Monitor name for target monitor. |
+| `window` | string | — | — | Window selector for target window. |
+| `region` | object | — | — | Logical rectangle for target region. |
+| `zoom` | number | — | — | Magnification 1-8 (capped so the image stays readable, default 1). |
+| `grid` | boolean | — | — | Draw ruler ticks and coordinate labels (default true). |
+| `gridStyle` | string | — | `ticks` `lines` | ticks (default) mark the edges without covering content; lines draw the full grid. |
+| `gridStep` | number | — | — | Grid spacing in logical pixels (default: about 1/8 of the area). |
+| `markers` | array | — | — | Hollow rings at logical points, to see where a click will land. |
+| `rectangles` | array | — | — | Outlines at logical rectangles, e.g. a window or a target area. |
+| `measure` | object | — | — | Draw a line between two logical points and report the distance. |
+| `probe` | array | — | — | Sample these logical points from the raw capture and return their colours, unaffected by grid, cursor or markers. |
+| `decorate` | boolean | — | — | Draw overlays at all (default true); false returns the raw capture for pixel-critical work. |
+| `maxEdge` | integer | — | — | Longest image edge in pixels (default 1800, max 4096): a bigger value allows more magnification but the harness may downscale it. |
+| `cursor` | boolean | — | — | Draw a crosshair at the pointer (default true). |
+| `tiles` | — | — | — | Split the area into tiles, each returned as its own image. |
+| `quality` | integer | — | — | JPEG quality 1-100 (default 85). |
+| `format` | string | — | `jpeg` `png` | Image format (default jpeg). |
+| `cursorImage` | boolean | — | — | Include the compositor cursor image in the capture (grim -c). |
+| `clean` | boolean | — | — | Hide bars while capturing, then restore them, for an unobstructed view. |
+| `attach` | boolean | — | — | Return the image to the model (default: when the routed model accepts images). |
+| `save` | boolean | — | — | Keep a copy in the plugin cache (default false). |
+
+## `hypr_lua`
+
+- **用途**：return
+- **返回**：the `return` value of the code, or null
+- **相关配置**：timeouts.lua, dryRun
+- **源码**：`lib/tools/lua.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `code` | string | 是 | — | Lua function body. Use  |
+
+## `hypr_monitor`
+
+- **用途**：configuredpmsfake_output
+- **action**：`state` `focus` `dpms` `configure` `fake_output`
+- **返回**：{ monitors[] } / { applied, monitor }
+- **相关配置**：—
+- **源码**：`lib/tools/monitor.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `state` `focus` `dpms` `configure` `fake_output` |  |
+| `monitor` | string | — | — | Output name (eDP-1, DP-1) or  |
+| `dpms` | string | — | `on` `off` `toggle` |  |
+| `mode` | string | — | — | Mode: preferred, highres, highrr, maxwidth, WxH@Hz, or  |
+| `position` | string | — | — | Position: auto, auto-right, auto-left, auto-up, auto-down, or  |
+| `scale` | string | — | — | Scale factor or  |
+| `transform` | integer | — | — | Transform 0-7. |
+| `mirror` | string | — | — | Output to mirror. |
+| `disabled` | boolean | — | — |  |
+| `reserved_area` | string | — | — | Reserved area: integer or css gaps  |
+| `vrr` | integer | — | — | VRR mode -1..3. |
+| `bitdepth` | integer | — | — |  |
+| `cm` | string | — | — | Color management preset. |
+| `backend` | string | — | `headless` `wayland` `auto` | Backend for fake_output create. |
+| `name` | string | — | — | Fake output name. |
+| `remove` | boolean | — | — | Remove a fake output instead of creating it. |
+| `screenshot` | object | — | — |  |
+
+## `hypr_overview`
+
+- **用途**：—
+- **返回**：image block + { cells:[{ class, title, window, frame }], columns, windows }
+- **相关配置**：capture.*
+- **源码**：`lib/tools/overview.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `maxWindows` | integer | — | — | Windows to include (default 6, max 12). |
+| `columns` | integer | — | — | Grid columns (default 2 or 3). |
+| `quality` | integer | — | — | JPEG quality 1-100 (default 80). |
+| `attach` | boolean | — | — | Return the image to the model (default: when the routed model accepts images). |
+| `save` | boolean | — | — | Keep a copy in the plugin cache (default false). |
+
+## `hypr_pixel`
+
+- **用途**：—
+- **返回**：{ points:[{ x, y, hex, rgb, w, h }], samples }
+- **相关配置**：perf.captureCacheMs
+- **源码**：`lib/tools/pixel.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `x` | number | 是 | — | Logical x. |
+| `y` | number | 是 | — | Logical y. |
+| `w` | number | — | — | Rectangle width for an average sample (default 1). |
+| `h` | number | — | — | Rectangle height for an average sample (default 1). |
+| `points` | array | — | — | Sample up to 64 logical points in one capture; each gets its own colour. |
+
+## `hypr_read`
+
+- **用途**：what does this toast sayclick that button
+- **返回**：{ target, app, window, generation, takenAt, lines[], elements[], tables[], modal, sources, truncated }
+- **相关配置**：a11y.*, browser.*
+- **源码**：`lib/tools/read.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `target` | string | — | `screen` `window` | What to read (default screen). |
+| `window` | string | — | — | Window selector for target window (default: the active window). |
+| `app` | string | — | — | Application name to read, e.g. firefox. |
+| `sources` | array | — | — | Which sources to use (default [ |
+| `query` | string | — | — | Keep only lines and elements containing this text (case-insensitive). |
+| `roles` | array | — | — | Keep only these roles, e.g. [ |
+| `tables` | boolean | — | — | Include tables (default true). |
+| `maxLines` | integer | — | — | Maximum text lines to return (default 120). |
+| `maxElements` | integer | — | — | Maximum elements to return (default 80, 0 skips them). |
+| `depth` | integer | — | — | Maximum tree depth (default 18). |
+| `maxNodes` | integer | — | — | Maximum nodes to walk (default 4000). |
+
+## `hypr_state`
+
+- **用途**：—
+- **返回**：{ <section>: … } plus `cached` / `generation`; `raw` returns the verbatim hyprctl reply
+- **相关配置**：perf.stateCacheMs
+- **源码**：`lib/tools/state.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `what` | — | — | — | State sections to return. Defaults to [ |
+| `window` | — | — | — | Filter for the windows section. |
+| `limit` | — | — | — | Maximum number of windows to return (default 100, max 500). |
+| `raw` | — | — | — | Raw hyprctl read command, used with what:[ |
+
+## `hypr_wait`
+
+- **用途**：settlewindowgonelayerlayer-gone
+- **action**：`settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value`
+- **返回**：{ matched, elapsedMs, observed } / image block for `settle`
+- **相关配置**：perf.stateCacheMs
+- **源码**：`lib/tools/wait.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `settle` `window` `gone` `layer` `layer-gone` `a11y` …(9) |  |
+| `monitor` | string | — | — | settle: monitor name (default focused monitor). |
+| `region` | — | — | — | settle: logical rectangle to watch instead of the whole monitor. |
+| `window` | string | — | — | window/gone: window selector to wait for. |
+| `namespace` | string | — | — | layer/layer-gone: layer namespace, e.g. rofi, wofi or fuzzel. |
+| `app` | string | — | — | a11y: restrict to one application name. |
+| `role` | string | — | — | a11y: role substring, e.g. button or document web. |
+| `query` | string | — | — | a11y: text or /regex/ matched against role, name and text. |
+| `text` | string | — | — | text/value: the literal text to wait for (or the value a field must read back). |
+| `mode` | string | — | `appear` `disappear` `gone` `state` | a11y: what to wait for (default appear). |
+| `target` | string | — | — | value: element id from hypr_read. |
+| `value` | string | — | — | value: the text the element must read back. |
+| `timeoutMs` | integer | — | — | Deadline in milliseconds (default 5000, max 60000). |
+| `intervalMs` | integer | — | — | settle: sampling interval (default 120ms). |
+| `stable` | integer | — | — | settle: consecutive identical frames required (default 2). |
+
+## `hypr_window`
+
+- **用途**：—
+- **action**：`focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group`
+- **返回**：{ windows[] } / { address, title, class, workspace, floating, rect }
+- **相关配置**：safety.allowKill
+- **源码**：`lib/tools/window.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `focus` `close` `kill` `float` `fullscreen` `pin` …(24) | Operation to perform. |
+| `window` | object | — | — |  |
+| `x` | number | — | — | Target x (move) or width (resize), in logical layout pixels. |
+| `y` | number | — | — | Target y (move) or height (resize), in logical layout pixels. |
+| `relative` | boolean | — | — | Treat x/y as a delta. |
+| `workspace` | string | — | — | Destination workspace selector (move). |
+| `monitor` | string | — | — | Destination monitor name (move). |
+| `direction` | string | — | `left` `right` `up` `down` |  |
+| `follow` | boolean | — | — | Follow the window when moving to another workspace/monitor (default true). |
+| `group_aware` | boolean | — | — |  |
+| `into_group` | string | — | `left` `right` `up` `down` |  |
+| `into_or_create_group` | string | — | `left` `right` `up` `down` |  |
+| `out_of_group` | string | — | `left` `right` `up` `down` |  |
+| `verb` | string | — | `toggle` `enable` `disable` | Tri-state verb for float/fullscreen/pin/pseudo/group_lock. |
+| `fullscreen_mode` | string | — | `fullscreen` `maximized` |  |
+| `layout_aware` | boolean | — | — | Use the layout fullscreen handler (scrolling supports it). |
+| `target` | string | — | — | Other window selector for swap. |
+| `next` | boolean | — | — |  |
+| `prev` | boolean | — | — |  |
+| `index` | number | — | — |  |
+| `forward` | boolean | — | — |  |
+| `all` | boolean | — | — |  |
+| `prop` | string | — | — |  |
+| `value` | string | — | — |  |
+| `signal` | integer | — | — |  |
+| `tag` | string | — | — |  |
+| `animate` | boolean | — | — | Ease coordinate moves/resizes (default true; floating windows only). |
+| `durationMs` | number | — | — | Easing duration in milliseconds (default 160). |
+| `easing` | string | — | `easeOutCubic` `linear` |  |
+| `screenshot` | object | — | — |  |
+
+## `hypr_workspace`
+
+- **用途**：special:name
+- **action**：`focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id`
+- **返回**：{ workspaces:[{ id, name, monitor }] } / { applied }
+- **相关配置**：—
+- **源码**：`lib/tools/workspace.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `focus` `create` `rename` `move` `move_window` `swap_monitors` …(8) |  |
+| `workspace` | string | — | — | Workspace name/id, or  |
+| `name` | string | — | — | New name (rename) or special-workspace name (toggle_special). |
+| `monitor` | string | — | — | Target monitor name. |
+| `window` | string | — | — | Window selector for move_window (default activewindow). |
+| `follow` | boolean | — | — | Follow the window when moving it (default true). |
+| `id` | integer | — | — | New numeric id (change_id). |
+| `screenshot` | object | — | — |  |
+

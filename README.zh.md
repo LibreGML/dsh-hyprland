@@ -181,9 +181,15 @@ lib/service.js 组合根 · lib/index.js 插件入口
 
 ## 文档
 
-- [docs/modules.md](docs/modules.md) — 模块 ↔ 职责 ↔ 测试索引，以及「我要找 X」定位表
-- [docs/tools.md](docs/tools.md) — 每个工具的用途、动作、参数、返回、默认值与拦截条件
-- [docs/developers.md](docs/developers.md) — 分层规则、全部配置默认值、行为约定
+- [docs/llms.txt](docs/llms.txt) — 助手入口：每个答案在哪
+- [docs/index.md](docs/index.md) — 导航：哪个问题看哪个文件
+- [docs/tools.md](docs/tools.md) — 每个工具：action、全部参数的类型/必填/默认、返回、拦截条件
+- [docs/modules.md](docs/modules.md) — 分层、每模块的导出与依赖、「某个功能在哪」
+- [docs/symbols.md](docs/symbols.md) — 每个导出符号 → 文件，以及反向
+- [docs/errors.md](docs/errors.md) — 每个错误码：含义与怎么办
+- [docs/developers.md](docs/developers.md) — 可执行的不变量、全部配置默认值、加工具的清单
+- [docs/marketplace.md](docs/marketplace.md) — 收录规则、版本号与发版流程
+- [docs/index.json](docs/index.json) — 同样的索引的机器可读版本
 
 ---
 

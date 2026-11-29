@@ -1,86 +1,120 @@
-# dsh-hyprland 开发者指南
+# 开发者指南
 
-> 本文件由源码核对后生成，每个工具名、参数、配置键都能在 `lib/` 里找到实现。
-> 模块索引见 [modules.md](./modules.md)，工具索引见 [tools.md](./tools.md)。
+> 与源码同步的手工文档：分层不变量、可执行的检查、配置默认值全表、加一个工具的清单、发版流程。
+> 派生文档见 [modules.md](./modules.md)、[tools.md](./tools.md)、[symbols.md](./symbols.md)、[errors.md](./errors.md)。
 
-## 分层
+## 1. 分层与不变量
 
 ```
-lib/core/     基础：错误码、配置、缓存、变更流、元素注册表、动作日志、剪贴板、设备状态
-lib/hypr/     Hyprland 传输：S1 请求、S2 事件、实例发现、Lua 执行、状态读取、按键文本注入、崩溃恢复
-lib/wayland/  Wayland 协议：virtual pointer
-lib/a11y/     AT-SPI：常驻 python 桥、会话、动作
-lib/browser/  Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用
-lib/safety/   危险动作分类与拦截
-lib/desktop/  领域能力：act / keys / shell / capture / look / overview / pixel
-lib/tools/    工具注册与参数（26 个）
-lib/read.js   跨域读模型（DOM 优先、AT-SPI 兜底）
-lib/service.js 组合根：连接、缓存、浏览器会话、元素注册表
-lib/index.js  插件入口：注册工具、技能、实时查看器
+core → hypr / wayland / a11y / browser / safety → desktop → tools → index
 ```
 
-依赖方向单向：`core → hypr/wayland/a11y/browser/safety → desktop → tools`。
-`lib/core/` 不导入任何上层模块；`lib/tools/` 只被 `lib/index.js` 使用。
+四条不变量，每条都能用一条命令验证：
 
-## 配置默认值（`lib/core/config.js`）
+| 不变量 | 检查命令 |
+| --- | --- |
+| `lib/core/` 不导入上层 | `grep -rn "from '\.\./" lib/core/` 无输出 |
+| `lib/tools/` 不被下层导入 | `grep -rn "tools/" lib --include=*.js \| grep -v "^lib/tools/\|^lib/index.js"` 无输出 |
+| 只被 `lib/index.js` 引用工具 | `grep -rln "from './tools/" lib \| grep -v "lib/index.js"` 无输出 |
+| 两个聚合层可独立加载 | `node --input-type=module -e "await import('./lib/core/index.js'); await import('./lib/desktop/index.js')"` |
 
-| 键 | 默认 | 说明 |
-| --- | --- | --- |
-| `instance` / `runtimeDir` / `waylandDisplay` | 空 | 留空自动发现 |
-| `timeouts.socket` / `lua` / `capture` / `spawn` | 2000 / 3000 / 6000 / 10000 | 毫秒 |
-| `events.buffer` / `reconnectMinMs` / `reconnectMaxMs` | 500 / 250 / 5000 | 事件历史与重连退避 |
-| `input.enabled` | **true** | 关闭后不注入指针与键盘 |
-| `capture.format` / `quality` / `scale` / `maxBytes` / `keepFiles` | jpeg / 80 / 1 / 8388608 / 50 | 采集 |
-| `capture.attach` | auto | 模型支持图片时才附图 |
-| `viewer.enabled` / `fps` / `scale` / `quality` | true / 5 / 0.5 / 60 | 实时查看器 |
-| `a11y.enabled` / `allowWrite` / `allowRelaunch` / `autoEnable` | true | 无障碍桥 |
-| `a11y.python` / `timeoutMs` | python3 / 8000 | 桥进程 |
-| `browser.enabled` / `port` / `allowRestart` | true / 9222 / true | Firefox Remote Agent |
-| `browser.allowEval` | **true** | `evaluate` 默认可用；设 false 才禁 |
-| `browser.timeoutMs` / `settleMs` / `profile` | 15000 / 500 / 空 | 会话与点击后的等待 |
-| `safety.allowExit` / `allowKill` / `allowUnlock` / `allowPower` | **false** | 四个危险动作默认拒绝 |
-| `safety.allowBulkSelect` | **false** | 表头「全选」在 >1 行时默认拦截 |
-| `safety.restoreOnStart` | true | 启动时恢复上次被杀的运行时改动 |
-| `perf.stateCacheMs` / `captureCacheMs` / `rssWarnMb` | 150 / 200 / 120 | 缓存与内存预警 |
-| `dryRun` | false | 只报告不执行 |
+## 2. 每个模块的形状
 
-**默认关闭的只有五项**（都是危险动作的授权）：`safety.allowExit`、`safety.allowKill`、`safety.allowUnlock`、`safety.allowPower`、`safety.allowBulkSelect`。
-`safety.confirmDestructive` 与 `safety.requireVerified` **只是计划、未实现**：破坏性控件永远要求 `confirm:true`，`hypr_browser` 的点击与写入永远做校验，没有开关能放松。
+1. 文件头一段 `/** … @module dsh-hyprland/<层>/<名> */`：说明**为什么**存在，不是复述函数名。
+2. 导出函数带 `@param` / `@returns`，返回对象写清字段含义。
+3. 失败一律 `fail(Code.X, '原因') `，不抛裸 `Error`；`Code` 只能新增、不能改语义。
+4. 副作用（socket、进程、文件）集中在少数模块：`lib/hypr/client.js`、`lib/hypr/events.js`、`lib/a11y/client.js`、`lib/browser/transport.js`、`lib/desktop/capture.js`、`lib/desktop/act.js` 的 `run`。
 
-## 工具（26 个）
+## 3. 配置默认值（`lib/core/config.js`）
 
-| 工具 | action 取值 | 关键参数 | 源码 |
+| 键 | 默认 | 取值 | 说明 |
 | --- | --- | --- | --- |
-| `hypr_a11y` | apps, tree, find, text, tables, ensure, inspect, activate, set-text, type, value, select, focus, scroll-to, links, link-targets, table, document, attributes, hover, wait | app, role, query, state, interface, depth, maxNodes, index | `lib/tools/a11y.js` |
-| `act.js` | — | step, percent, text, title, icon, timeout, path, mode | `lib/tools/act.js` |
-| `hypr_app` | status, enable, disable, env-for, relaunch, probe-webview | name, toolkit, args, host, port | `lib/tools/app.js` |
-| `hypr_bar` | status, toggle, reload |  | `lib/tools/bar.js` |
-| `hypr_browser` | status, enable, attach, detach, tabs, select, tree, text, find, tables, click, fill, type, key, select-option, check, scroll, hover, wait, evaluate, open, reload, back, forward, prompt | port, profile, confirm, force, url, tab, query, role | `lib/tools/browser.js` |
-| `hypr_capture` | — | target, monitor, window, region, scale, native_scale, format, quality | `lib/tools/capture.js` |
-| `hypr_clipboard` | get, set, paste, history, decode, types | text, window, limit, method, id, primary | `lib/tools/clipboard.js` |
-| `hypr_config` | get, set, describe, rules, bind, unbind, binds, reload, errors | path, value, values, query, limit, kind, rule, keys | `lib/tools/config.js` |
-| `hypr_events` | recent, wait | name, match, limit, timeoutMs, snapshot | `lib/tools/events.js` |
-| `hypr_exec` | run, notify | command, argv, env, rules, wait, text, durationMs, icon | `lib/tools/exec.js` |
-| `hypr_help` | — | topic | `lib/tools/help.js` |
-| `hypr_input` | pointer, key, text, scroll | kind, at, clearDrag, button, axis, source, steps, intervalMs | `lib/tools/input.js` |
-| `hypr_keys` | configs, list, press, scripts, script | config, combo, query, script, args, limit, confirm | `lib/tools/keys.js` |
-| `hypr_layout` | state, set, message, scroll, help | layout, workspace, message, direction, columns, layout_opts_direction | `lib/tools/layout.js` |
-| `hypr_lock` | status, lock, clear | grace, command | `lib/tools/lock.js` |
-| `hypr_look` | — | target, monitor, window, region, zoom, grid, gridStyle, gridStep | `lib/tools/look.js` |
-| `hypr_lua` | — | code | `lib/tools/lua.js` |
-| `hypr_monitor` | state, focus, dpms, configure, fake_output | monitor, dpms, mode, position, scale, transform, mirror, disabled | `lib/tools/monitor.js` |
-| `hypr_overview` | — | maxWindows, columns, quality, attach, save | `lib/tools/overview.js` |
-| `hypr_pixel` | — | x, y, w, h, points | `lib/tools/pixel.js` |
-| `hypr_read` | — | target, window, app, sources, query, roles, tables, maxLines | `lib/tools/read.js` |
-| `hypr_state` | — | what, window, limit, raw | `lib/tools/state.js` |
-| `hypr_wait` | settle, window, gone, layer, layer-gone, a11y, text, modal, value | monitor, region, window, namespace, app, role, query, text | `lib/tools/wait.js` |
-| `hypr_window` | focus, close, kill, float, fullscreen, pin, pseudo, center, move, resize, swap, cycle_next, tag, clear_tags, group_toggle, group_next, group_prev, group_active, group_lock, group_move, zorder, set_prop, signal, deny_from_group | window, x, y, relative, workspace, monitor, direction, follow | `lib/tools/window.js` |
-| `hypr_workspace` | focus, create, rename, move, move_window, swap_monitors, toggle_special, change_id | workspace, name, monitor, window, follow, id, screenshot | `lib/tools/workspace.js` |
+| `instance` / `runtimeDir` / `waylandDisplay` | `''` | 字符串 | 留空自动发现 |
+| `timeouts.socket` | 2000 | 100–60000 | S1 请求超时 |
+| `timeouts.lua` | 3000 | 250–60000 | Lua 执行超时 |
+| `timeouts.capture` | 6000 | 500–60000 | 截图超时 |
+| `timeouts.spawn` | 10000 | 1000–120000 | 子进程超时 |
+| `events.buffer` | 500 | 50–5000 | 保留的事件条数 |
+| `events.reconnectMinMs` / `reconnectMaxMs` | 250 / 5000 | | 事件流重连退避 |
+| `input.enabled` | **true** | 布尔 | 关掉后不注入指针与键盘 |
+| `capture.format` | `jpeg` | jpeg/png/webp | 截图格式 |
+| `capture.quality` | 80 | 1–100 | 编码质量 |
+| `capture.scale` | 1 | 0.05–1 | 输出缩放 |
+| `capture.maxBytes` | 8388608 | 1024–64M | 超过即失败 |
+| `capture.keepFiles` | 50 | 0–1000 | 缓存保留张数 |
+| `capture.attach` | `auto` | auto/always/never | 模型支持图片才附图 |
+| `viewer.enabled` | true | 布尔 | 实时查看器 |
+| `viewer.fps` / `scale` / `quality` | 5 / 0.5 / 60 | | 查看器画质 |
+| `a11y.enabled` | true | 布尔 | 无障碍总开关 |
+| `a11y.allowWrite` / `allowRelaunch` / `autoEnable` | true / true / true | 布尔 | 写、重启、自动桥接 |
+| `a11y.python` / `timeoutMs` | `python3` / 8000 | | 桥进程 |
+| `browser.enabled` | true | 布尔 | Firefox 桥总开关 |
+| `browser.port` | 9222 | 1024–65535 | Remote Agent 端口 |
+| `browser.profile` | `''` | 路径 | 留空自动发现 |
+| `browser.allowRestart` | true | 布尔 | 允许 `enable` 重启 Firefox |
+| `browser.allowEval` | **true** | 布尔 | `evaluate` 默认可用 |
+| `browser.timeoutMs` / `settleMs` | 15000 / 500 | | 会话与点击后等待 |
+| `safety.allowExit` | **false** | 布尔 | 退出 Hyprland |
+| `safety.allowKill` | **false** | 布尔 | SIGKILL 窗口 |
+| `safety.allowUnlock` | **false** | 布尔 | 清除活锁屏 |
+| `safety.allowPower` | **false** | 布尔 | suspend / poweroff / reboot |
+| `safety.allowBulkSelect` | **false** | 布尔 | 表头全选在 >1 行时不算破坏性 |
+| `safety.restoreOnStart` | true | 布尔 | 启动时恢复上次被杀的运行时改动 |
+| `perf.stateCacheMs` / `captureCacheMs` / `rssWarnMb` | 150 / 200 / 120 | | 缓存窗口与内存预警 |
+| `dryRun` | false | 布尔 | 只报告不执行 |
 
-## 行为约定
+**默认关闭的只有五项**：`safety.allowExit`、`allowKill`、`allowUnlock`、`allowPower`、`allowBulkSelect`。
+`safety.confirmDestructive` 与 `safety.requireVerified` **不存在**：破坏性控件永远要求 `confirm: true`，`hypr_browser` 的写入永远校验。
 
-- `hypr_read` 先走 Firefox DOM（`lib/browser/`），拿不到才退回 AT-SPI（`lib/a11y/`），两者都没有时只返回像素。
-- `hypr_browser` 的 `click` 用 BiDi `input.performActions` 发真指针，并用页面内 MutationObserver 或状态变化校验；`fill` 用原生 setter + `input`/`change`，读回相等才报 `verified: true`。
-- 元素 id（`el:<n>:<m>`）由 `lib/core/registry.js` 发放，点击前复验；失效返回 `STALE_ELEMENT` 而不是按旧坐标点。
-- `hypr_act` 的 `history` 是内存里的语义日志（窗口、控件文字、角色、结果、URL/行数/勾选数），破坏性点击前带文字快照；`undo` 只回退本插件写进页面的值（文本、勾选、下拉），服务端已生效的操作明确报不可撤销。
-- 默认值以 `lib/core/config.js` 的 `normalizeConfig` 为准；本文件与代码不一致时以代码为准。
+## 4. 加一个工具的清单
+
+1. **能力函数**：在 `lib/desktop/`（或对应层）写纯函数，只用 `Code` 报错，不读配置。
+2. **工具定义**：`lib/tools/<名>.js`，导出 `create<Name>Tool(toolkit)`；参数用 `toolParameters`，输出用 `OUTPUT_SCHEMA` + `renderValue`，执行体包在 `guard(async () => …)` 里。
+3. **注册**：在 `lib/index.js` 的 `tools` 数组里加一行；工具数由 `test/registration.test.mjs` 断言，必须同步改。
+4. **配置**：若需要开关，只在 `lib/core/config.js` 加键，并在 README 的配置段与 `docs/developers.md` 的默认值表各加一行。
+5. **错误**：只新增 `Code`，并在 `docs/errors.md` 补一行「含义 / 谁抛 / 怎么办」。
+6. **文档**：跑一遍下面的重新生成命令，让 `tools.md`、`modules.md`、`symbols.md`、`index.json` 跟上。
+7. **测试**：单元测试放 `test/<名>.test.mjs`；需要真实会话的放进 `scripts/acceptance.mjs` 或 `scripts/live-verify.mjs`。
+
+## 5. 测试与验证
+
+| 入口 | 覆盖 | 需要 |
+| --- | --- | --- |
+| `node --test test/` | 159 个单元测试 | 无 |
+| `node scripts/smoke.mjs` | 只读连通性 | Hyprland |
+| `node scripts/acceptance.mjs` | 49 个真实窗口场景 | Hyprland + GTK/Qt |
+| `node scripts/live-verify.mjs` | 41 个严格场景 | Hyprland + Firefox |
+| `node scripts/full-verify.mjs` | 42 项逐工具核对 | Hyprland + Firefox |
+| `node scripts/browser-verify.mjs` | 22 个页面桥场景 | Hyprland + Firefox（自带 fixture） |
+| `node scripts/bench.mjs --enforce` | 延迟预算 | Hyprland |
+
+测试断言只允许**收紧**，不允许为了通过而放宽；真实会话的断言必须回合成器复核，不用模拟对象。
+
+## 6. 发版
+
+```bash
+node --test test/ && node scripts/smoke.mjs
+npm version minor -m "v%s"
+git push origin master --tags
+npm publish --access public
+```
+
+- `patch`：只修 bug；`minor`：加工具或 action；`major`：改配置键名、参数语义或 `dsh.bundle`。
+- 市场里安装的用户取的是 **master 最新提交**（目录条目是 `url` 指向仓库），所以推送即生效；npm 只服务 `dsh plugin add dsh-hyprland` 的用户。
+- 只有改 `data/plugins/LibreGML__dsh-hyprland.yml` 的字段（`description`、`category`、`icon`、`url`）时才需要再开一次目录 PR；文件名必须与 `url` 推出的 slug 一致。
+- 目录条目的 `description` 含 `": "` 时必须加引号，否则 YAML 解析失败——本地先验证：
+
+```bash
+node -e "require('js-yaml').load(require('fs').readFileSync('data/plugins/<owner>__<repo>.yml','utf8'))"
+```
+
+## 7. 重新生成派生文档
+
+`modules.md`、`symbols.md`、`tools.md`、`index.json` 都由源码派生：改了导出、参数或错误码后重跑生成脚本，再核对 diff 只有预期变化。文档与代码对不上即为缺陷，不是「文档滞后」。
+
+## 8. 不该做的事
+
+- 不新增日志文件、不存截图、不加 OCR 依赖：截图只进 `~/.cache/dsh-hyprland`，历史只在内存。
+- 不把 `safety.*` 的五个默认关改成默认开。
+- 不为迁就新结构改测试断言；重构只移动与归类，不改对外行为与参数语义。
+- 不写 `~/.config/hypr`：所有改动走运行时 API 并记入 ledger。

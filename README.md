@@ -186,9 +186,15 @@ Dependencies point one way only: `core → hypr / wayland / a11y / browser / saf
 
 ## Documentation
 
-- [docs/modules.md](docs/modules.md) — module ↔ responsibility ↔ tests index, and "where is X" lookup
-- [docs/tools.md](docs/tools.md) — every tool: purpose, actions, parameters, returns, defaults, refusals
-- [docs/developers.md](docs/developers.md) — layering rules, every configuration default, behaviour contracts
+- [docs/llms.txt](docs/llms.txt) — the entry point for an assistant: where every answer lives
+- [docs/index.md](docs/index.md) — the map: which file answers which question
+- [docs/tools.md](docs/tools.md) — every tool: actions, all parameters with types and defaults, returns, refusals
+- [docs/modules.md](docs/modules.md) — the layers, every module's exports and dependencies, "where does X live"
+- [docs/symbols.md](docs/symbols.md) — every exported symbol to its file, and back
+- [docs/errors.md](docs/errors.md) — every error code: what it means and what to do
+- [docs/developers.md](docs/developers.md) — invariants with check commands, every configuration default, how to add a tool
+- [docs/marketplace.md](docs/marketplace.md) — how the listing works, versioning, and the release flow
+- [docs/index.json](docs/index.json) — the same indexes as data, for a program
 
 ---
 

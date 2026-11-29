@@ -1,0 +1,34 @@
+# 文档导航
+
+> 先看这一页，再按需跳到具体文件。机器可读入口是 [index.json](./index.json)，助手入口是 [llms.txt](./llms.txt)。
+
+## 按身份选入口
+
+| 你是 | 从这开始 | 然后 |
+| --- | --- | --- |
+| 想装来用 | [../README.zh.md](../README.zh.md) | [tools.md](./tools.md) 查参数 |
+| 想写代码 | [developers.md](./developers.md) | [modules.md](./modules.md) 定位文件 |
+| 想查某个参数 | [tools.md](./tools.md) | [errors.md](./errors.md) 查失败原因 |
+| 想查某个函数 | [symbols.md](./symbols.md) | 该文件的 `@module` 注释 |
+| 是助手 | [llms.txt](./llms.txt) | [index.json](./index.json) 取结构化数据 |
+| 想上架/改条目 | [marketplace.md](./marketplace.md) | [developers.md](./developers.md) 的发版规则 |
+
+## 文件清单
+
+| 文件 | 内容 | 生成方式 |
+| --- | --- | --- |
+| [tools.md](./tools.md) | 25 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js` |
+| [modules.md](./modules.md) | 分层、每模块的导出与依赖、「症状 → 文件」、按层分组的模块表 | 由源码的 import/export 派生 |
+| [symbols.md](./symbols.md) | 每个导出符号 → 文件；每个文件 → 导出；入口点表 | 由源码的 export 派生 |
+| [errors.md](./errors.md) | 25 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
+| [developers.md](./developers.md) | 分层不变量、可执行的检查命令、配置默认值全表、加工具的清单、发版流程 | 手工维护，与源码同步 |
+| [index.json](./index.json) | 上面四项的机器可读版本：模块、工具、参数、返回 | 由源码派生 |
+| [index.md](./index.md) | 这一页：按身份选入口、文件清单、写作约定 | 手工维护 |
+| [llms.txt](./llms.txt) | 助手入口：是什么、去哪找、25 个工具一览、配置、规则 | 手工维护 |
+
+## 约定
+
+- 文档里出现的每个工具名、参数名、配置键、错误码都能在 `lib/` 找到实现；找不到即为缺陷。
+- 参数与默认值以代码为准：参数取自 `toolParameters`，配置取自 `normalizeConfig`。
+- 标题层级固定为 `#` → `##` → `###`，不跳级；每个工具一个 `##`，工具内的小节用列表而非更深的标题。
+- 引用代码一律写 `path/to/file.js` 加符号名，不写「某处」「相关文件」。

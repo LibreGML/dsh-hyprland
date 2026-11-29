@@ -1,0 +1,85 @@
+# dsh-hyprland
+
+> Hyprland computer-use plugin for DeepSeek Harness. 25 tools, no keybinds, Linux only.
+> This file is the entry point for an assistant: it says where every answer lives.
+
+## What it is
+
+`dsh-hyprland` lets a DSH agent read and drive a Hyprland desktop: read the screen as text and
+elements, click by element id, drive the page inside Firefox over WebDriver BiDi, arrange windows and
+workspaces, sample pixels, wait on state. It talks to Hyprland over its own IPC and to Wayland over the
+virtual-pointer protocol; only `grim` and the clipboard helpers are spawned.
+
+## Where to look
+
+| Question | File |
+| --- | --- |
+| Which tools exist, with every parameter, default and return shape | [docs/tools.md](docs/tools.md) |
+| Which module does what, and where a symptom lives | [docs/modules.md](docs/modules.md) |
+| Which symbol is in which file | [docs/symbols.md](docs/symbols.md) |
+| What a failure code means and what to do about it | [docs/errors.md](docs/errors.md) |
+| Layering rules, config defaults, how to add a tool | [docs/developers.md](docs/developers.md) |
+| Everything above as JSON, for a program | [docs/index.json](docs/index.json) |
+| This file, to hand to an assistant | [docs/llms.txt](docs/llms.txt) |
+| The map: which file answers which question | [docs/index.md](docs/index.md) |
+| How the listing, versioning and the release work | [docs/marketplace.md](docs/marketplace.md) |
+| Skim the feature surface | [README.md](README.md) / [README.zh.md](README.zh.md) |
+
+## The 25 tools
+
+| Tool | Actions | One line |
+| --- | --- | --- |
+| `hypr_read` | — | visible text, elements with ids, tables: DOM first, AT-SPI fallback |
+| `hypr_look` | — | magnified view with a labelled grid, and the pixel→logical mapping |
+| `hypr_overview` | — | every window as one labelled contact sheet |
+| `hypr_pixel` | — | composited colour at points or over a rectangle |
+| `hypr_capture` | — | a screenshot plus the exact frame and scale |
+| `hypr_input` | 4 | pointer, keyboard, text, scroll; click by element id and verify |
+| `hypr_browser` | 25 | read and drive a Firefox page over WebDriver BiDi |
+| `hypr_a11y` | 21 | GTK / Qt / Firefox accessibility trees |
+| `hypr_clipboard` | 6 | clipboard and cliphist history |
+| `hypr_state` | sections | monitors, workspaces, windows, focus, devices, binds |
+| `hypr_window` | 24 | focus, close, float, fullscreen, move, resize, groups |
+| `hypr_workspace` | 8 | switch, create, rename, move, special |
+| `hypr_layout` | 5 | read or set the layout, send a layout message |
+| `hypr_monitor` | 5 | configure, DPMS, fake outputs |
+| `hypr_act` | 45 | volume, media, brightness, notifications, wallpaper, history, undo |
+| `hypr_keys` | 5 | the owner's config, binds and scripts |
+| `hypr_exec` | 2 | launch through the compositor, or notify |
+| `hypr_bar` | 3 | bar layers and module labels |
+| `hypr_lock` | 3 | lock state, lock, clear a crashed lock |
+| `hypr_events` | 2 | recent events, or wait for one |
+| `hypr_wait` | 9 | settle, window, layer, text, dialog, field value |
+| `hypr_app` | 6 | application status and capabilities |
+| `hypr_config` | 9 | runtime options, rules, binds |
+| `hypr_lua` | — | run code in Hyprland's persistent Lua state |
+| `hypr_help` | topics | built-in reference |
+
+## Configuration
+
+Defaults live in `lib/core/config.js`. `browser.allowEval` is **on**; the five gates
+`safety.allowExit`, `safety.allowKill`, `safety.allowUnlock`, `safety.allowPower` and
+`safety.allowBulkSelect` are **off**. `safety.confirmDestructive` and `safety.requireVerified`
+do not exist: destructive controls always need `confirm: true`, and browser writes always verify.
+
+## Rules an assistant should keep
+
+1. Read before clicking: `hypr_read` first, then act on the returned element id.
+2. Never add `confirm: true` to make a step pass; ask the user first.
+3. A stale id is answered with `STALE_ELEMENT` and candidates — read again, do not guess.
+4. Wait on state (`hypr_wait`) instead of sleeping.
+5. The plugin refuses to load where Hyprland is not the compositor, and the bundle declares
+   `dsh.bundle.platforms: ["linux"]`.
+
+## Install
+
+```bash
+dsh plugin --profile web add dsh-hyprland
+```
+
+## Facts worth not guessing
+
+- Author: 葛墨林 · https://libregml.github.io
+- Configuration reference: https://github.com/LibreGML/ArchConfig
+- License: GPL-3.0-only
+- Repository: https://github.com/LibreGML/dsh-hyprland

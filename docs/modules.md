@@ -1,82 +1,168 @@
 # 模块索引
 
-> 每个模块一行：路径 ↔ 职责 ↔ 对外导出 ↔ 相关测试。
-> 想找某个功能时，先在这里定位到文件，再去该文件的 `@module` 注释看导出细节。
+> 本文件由源码派生，**每个模块一行**：路径 ↔ 职责 ↔ 对外导出 ↔ 依赖 ↔ 相关测试。
+> 机器可读版本：[index.json](./index.json)；工具参考：[tools.md](./tools.md)；错误码：[errors.md](./errors.md)。
+
+## 怎么用这份索引
+
+- 找**功能**：先看下面的「症状 → 文件」，再看对应模块的 `@module` 注释。
+- 找**符号**：看「符号索引」，一个导出对应一个文件。
+- 找**调用方向**：看「依赖方向」，下层永不导入上层。
 
 ## 分层
 
-| 层 | 职责 | 允许依赖 |
-| --- | --- | --- |
-| `lib/core/` | 错误码、配置与默认值、状态缓存、变更流、元素注册表、动作日志、剪贴板、设备状态 | 无（最底层） |
-| `lib/hypr/` | S1 请求、S2 事件、实例发现、Lua 执行、状态读取、按键与文本注入、崩溃恢复 | core |
-| `lib/wayland/` | virtual pointer 协议（鼠标注入） | core |
-| `lib/a11y/` | AT-SPI 常驻 python 桥、应用会话、动作调用 | core, hypr |
-| `lib/browser/` | Firefox Remote Agent 的 BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
-| `lib/safety/` | 危险动作与批量选择分类 | core |
-| `lib/desktop/` | 领域能力：act / keys / shell / capture / look / overview / pixel | core, hypr, a11y, browser, safety |
-| `lib/tools/` | 26 个工具的注册、参数与渲染 | core, desktop, browser, safety |
-| `lib/read.js` | 跨域读模型：DOM 优先、AT-SPI 兜底 | a11y, browser, safety |
-| `lib/service.js` | 组合根：连接、缓存、浏览器会话、元素注册表、动作日志 | 全部下层 |
-| `lib/index.js` | 插件入口：注册工具、技能、实时查看器 | tools, skill, viewer |
+| 层 | 目录 | 职责 | 允许依赖 |
+| --- | --- | --- | --- |
+| `core` | `lib/core/` | 错误码、配置默认值、缓存、变更流、元素注册表、动作日志、剪贴板、设备状态 | 无（最底层） |
+| `hypr` | `lib/hypr/` | Hyprland 传输：S1 请求、S2 事件、实例发现、Lua 执行、状态读取、按键与文本注入、运行时 ledger 与崩溃恢复 | core |
+| `wayland` | `lib/wayland/` | virtual pointer 协议（指针注入） | core |
+| `a11y` | `lib/a11y/` | AT-SPI 常驻 python 桥、应用会话、动作调用 | core, hypr |
+| `browser` | `lib/browser/` | Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
+| `safety` | `lib/safety/` | 危险动作与批量选择分类 | core |
+| `desktop` | `lib/desktop/` | 领域能力：act / keys / shell / capture / look / overview / pixel | core, hypr, a11y, browser, safety |
+| `tools` | `lib/tools/` | 25 个工具的 schema 与执行入口 | core, desktop, browser, safety |
+| `root` | `lib/` | 插件入口与跨域读模型 | 本层之下全部 |
 
-依赖方向是单向的：上层可以导入下层，下层永不导入上层。`lib/tools/` 只被 `lib/index.js` 引用。
+依赖方向单向：`core → hypr / wayland / a11y / browser / safety → desktop → tools → root`。
+`lib/core/` 不导入任何上层模块；`lib/tools/` 只被 `lib/index.js` 引用。
 
-## 工具 → 实现
-
-| 工具 | 实现 | 主要依赖 |
-| --- | --- | --- |
-| `hypr_a11y` | `lib/a11y.js` | `lib/tools/a11y.js` |
-| `act.js` | `—` | `lib/tools/act.js` |
-| `hypr_app` | `lib/a11y/session.js` | `lib/tools/app.js` |
-| `hypr_bar` | `lib/desktop/shell.js` | `lib/tools/bar.js` |
-| `hypr_browser` | `lib/browser/session.js` | `lib/tools/browser.js` |
-| `hypr_capture` | `lib/desktop/capture.js` | `lib/tools/capture.js` |
-| `hypr_clipboard` | `lib/core/clipboard.js + lib/hypr/text.js` | `lib/tools/clipboard.js` |
-| `hypr_config` | `lib/hypr/state.js + lib/hypr/lua.js` | `lib/tools/config.js` |
-| `hypr_events` | `lib/hypr/events.js` | `lib/tools/events.js` |
-| `hypr_exec` | `lib/desktop/act.js + lib/hypr/lua.js` | `lib/tools/exec.js` |
-| `hypr_help` | `lib/help.js` | `lib/tools/help.js` |
-| `hypr_input` | `lib/hypr/text.js + lib/wayland/virtual-pointer.js` | `lib/tools/input.js` |
-| `hypr_keys` | `lib/desktop/keys.js` | `lib/tools/keys.js` |
-| `hypr_layout` | `lib/hypr/lua.js + lib/hypr/state.js` | `lib/tools/layout.js` |
-| `hypr_lock` | `lib/desktop/shell.js` | `lib/tools/lock.js` |
-| `hypr_look` | `lib/desktop/look.js` | `lib/tools/look.js` |
-| `hypr_lua` | `lib/hypr/lua.js` | `lib/tools/lua.js` |
-| `hypr_monitor` | `lib/hypr/lua.js + lib/hypr/state.js` | `lib/tools/monitor.js` |
-| `hypr_overview` | `lib/desktop/overview.js` | `lib/tools/overview.js` |
-| `hypr_pixel` | `lib/desktop/pixel.js` | `lib/tools/pixel.js` |
-| `hypr_read` | `lib/read.js` | `lib/tools/read.js` |
-| `hypr_state` | `lib/hypr/state.js` | `lib/tools/state.js` |
-| `hypr_wait` | `lib/core/change-feed.js + lib/read.js` | `lib/tools/wait.js` |
-| `hypr_window` | `lib/hypr/lua.js + lib/hypr/state.js` | `lib/tools/window.js` |
-| `hypr_workspace` | `lib/hypr/lua.js` | `lib/tools/workspace.js` |
-
-## 常见问题 → 文件
+## 症状 → 文件
 
 | 我想找… | 看这里 |
 | --- | --- |
 | 某个配置项的默认值 | `lib/core/config.js` 的 `normalizeConfig` |
 | 为什么某个动作被拒绝 | `lib/safety/risk.js` 的 `classify` / `guard` |
-| 元素 id 从哪来、失效怎么判 | `lib/core/registry.js` |
-| 点击后怎么校验 | `lib/browser/session.js` 的 `click` / `#awaitChange` |
-| 中文怎么输入 | `lib/browser/dom.js` 的 `FILL_SOURCE`；AT-SPI 侧 `lib/a11y/actions.js` |
-| 屏幕文字从哪读 | `lib/read.js`（DOM 优先）→ `lib/browser/session.js` → `lib/a11y.js` |
+| 元素 id 从哪来、失效怎么判 | `lib/core/registry.js`、`lib/tools/browser.js` 的 `resolveElement` |
+| 点击后怎么校验 | `lib/browser/session.js` 的 `click`、`lib/browser/dom.js` 的 `OBSERVER_SOURCE` |
+| 中文怎么输入 | `lib/browser/dom.js` 的 `FILL_SOURCE`；AT-SPI 侧 `lib/a11y/actions.js` 的 `typeText` |
+| 屏幕文字从哪读 | `lib/read.js` → `lib/browser/session.js` → `lib/a11y.js` 的 `text` |
 | 表格怎么读 | `lib/browser/dom.js` 的 `DESCRIBE_SOURCE`；AT-SPI `lib/a11y/bridge.py` 的 `op_tables` |
-| 拉起带调试端口的 Firefox | `lib/browser/activate.js` |
-| 重启后标签怎么恢复 | `lib/browser/sessionstore.js`（mozLz4 解压） |
-| 动作日志与撤销 | `lib/core/action-log.js` |
-| 状态读取为什么不再调 hyprctl | `lib/core/state-cache.js` + `lib/hypr/events.js` |
-| 运行时改动怎么恢复 | `lib/hypr/ledger.js` + `lib/hypr/recover.js` |
-| 截图怎么映射到逻辑坐标 | `lib/desktop/look.js`、`lib/desktop/capture.js` |
+| 拉起带调试端口的 Firefox | `lib/browser/activate.js` 的 `enable` |
+| 重启后标签怎么恢复 | `lib/browser/sessionstore.js` 的 `readTabs` / `decodeMozLz4` |
+| 为什么读状态不再调 hyprctl | `lib/core/state-cache.js` 的 `read` + `lib/hypr/events.js` 的 `recent` |
+| 运行时改动怎么撤销/恢复 | `lib/hypr/ledger.js` 的 `record` / `recover` |
+| 截图怎么映射到逻辑坐标 | `lib/desktop/look.js` 的 `mapPoint`、`lib/desktop/capture.js` 的 `capture` |
+| 动作历史与撤销 | `lib/core/action-log.js` 的 `ActionLog` |
+| 键盘组合键怎么编码 | `lib/hypr/encoder.js`、`lib/wayland/wire.js` |
+| 事件流怎么订阅 | `lib/hypr/events.js` 的 `recent` / `waitFor` |
 
-## 测试与脚本
+## 模块
 
-| 入口 | 覆盖 |
-| --- | --- |
-| `node --test test/` | 155 个单元测试（配置、缓存、变更流、注册表、动作日志、BiDi 传输、mozLz4、DOM 选择器、按键字符表、Wayland 编码） |
-| `scripts/smoke.mjs` | 只读连通性：版本、监视器、窗口、Lua、截图、配置项 |
-| `scripts/acceptance.mjs` | 49 个真实会话场景（临时 GTK/Qt 窗口、Lua 状态、安全拦截） |
-| `scripts/live-verify.mjs` | 41 个严格场景，直接跑生产会话并回到合成器核对 |
-| `scripts/full-verify.mjs` | 42 项逐工具双向核对 |
-| `scripts/browser-verify.mjs` | 22 个 Firefox 页面桥场景（自带 `test/fixtures/page.html`） |
-| `scripts/bench.mjs [n] [--enforce]` | 21 项延迟与预算检查 |
+### `core`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/core/action-log.js` | `ActionLog` `snapshotPage` `snapshotContext` | — |
+| `lib/core/change-feed.js` | `ChangeFeed` | — |
+| `lib/core/clipboard.js` | `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` | — |
+| `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |
+| `lib/core/device-note.js` | `noteDeviceState` `knownDeviceState` `knownDevices` | — |
+| `lib/core/errors.js` | `Code` `HyprlandError` `fail` `formatError` | — |
+| `lib/core/index.js` | 重新导出 | `./errors.js` `./config.js` `./state-cache.js` `./change-feed.js` `./registry.js` `./action-log.js` `./clipboard.js` `./device-note.js` |
+| `lib/core/registry.js` | `ElementRegistry` | — |
+| `lib/core/state-cache.js` | `StateCache` | — |
+
+### `hypr`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/hypr/client.js` | `HyprClient` `abortedError` | `../core/errors.js` |
+| `lib/hypr/dispatch.js` | `dspCall` `runDispatch` `dispatch` `dispatchReport` | `./lua.js` |
+| `lib/hypr/encoder.js` | `ENCODER_LUA` | — |
+| `lib/hypr/events.js` | `HyprEvents` | `../core/errors.js` |
+| `lib/hypr/instance.js` | `listInstances` `discoverInstance` `resolveWaylandSocket` `socketExists` | `../core/config.js` `../core/errors.js` |
+| `lib/hypr/ledger.js` | `record` `list` `restore` `forget` `pending` `recover` | — |
+| `lib/hypr/lua.js` | `REPLY_MARKER` `luaQuote` `luaValue` `wrapCode` `wrapDispatch` `cleanLuaError` `parseReply` `runLua` `luaDispatch` | `../core/errors.js` `./encoder.js` |
+| `lib/hypr/recover.js` | `recoverState` | `../core/device-note.js` |
+| `lib/hypr/rules.js` | `writeWindowRule` `writeWorkspaceRule` `writeLayerRule` `writeMonitorRule` `writeBind` `removeBind` `configGet` `configSet` `configSetMany` | `./lua.js` `./ledger.js` |
+| `lib/hypr/state.js` | `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readStatus` `readOption` `filterWindows` | `../core/errors.js` |
+| `lib/hypr/text.js` | `parseKeyCombo` `characterPayload` `encodeText` `pressKeys` `typeAscii` `waylandEnv` `readClipboard` `writeClipboard` `pasteClipboard` `isTerminalClass` `typeText` `clearDrag` | `./lua.js` `../core/errors.js` |
+
+### `wayland`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/wayland/virtual-pointer.js` | `BUTTONS` `AXIS` `AXIS_SOURCE` `resolveButton` `resolveAxis` `resolveAxisSource` `NOTCH` `VirtualPointer` | `../core/errors.js` `./wire.js` |
+| `lib/wayland/wire.js` | `fixed` `wlString` `wlArray` `WaylandConnection` `readU32` `readString` `abortedError` `assertConnection` | `../core/errors.js` |
+
+### `a11y`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/a11y/actions.js` | `choose` `locate` `activate` `setText` `typeText` `hover` `value` `select` `focus` `scrollTo` `links` `table` `document` `attributes` `inspect` `waitFor` | `./client.js` |
+| `lib/a11y/client.js` | `A11yBridge` `bridgeFor` `closeBridges` | `../core/errors.js` |
+| `lib/a11y/session.js` | `TOOLKIT_ENV` `toolkitKey` `busAddress` `isEnabled` `setEnabled` `applications` `needsFor` `findProcesses` `relaunch` | `../core/errors.js` `../hypr/ledger.js` `./client.js` |
+| `lib/a11y/webview.js` | `probeInspector` | — |
+
+### `browser`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/browser/activate.js` | `status` `enable` | `../core/errors.js` `./sessionstore.js` `./transport.js` |
+| `lib/browser/dom.js` | `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE` | — |
+| `lib/browser/session.js` | `BrowserSession` | `../core/errors.js` `./dom.js` `./transport.js` |
+| `lib/browser/sessionstore.js` | `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile` | — |
+| `lib/browser/transport.js` | `deserialize` `BidiTransport` `probe` | `../core/errors.js` |
+
+### `safety`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/safety/risk.js` | `DESTRUCTIVE_PATTERNS` `CAUTION_PATTERNS` `BULK_PATTERNS` `matchesAny` `classify` `guard` | `../core/errors.js` |
+
+### `desktop`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/desktop/act.js` | `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` |
+| `lib/desktop/capture.js` | `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures` | `../core/errors.js` |
+| `lib/desktop/index.js` | 重新导出 | `./act.js` `./keys.js` `./shell.js` `./capture.js` `./look.js` `./overview.js` `./pixel.js` |
+| `lib/desktop/keys.js` | `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript` | `../core/errors.js` `../hypr/lua.js` |
+| `lib/desktop/look.js` | `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
+| `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
+| `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
+| `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
+
+### `tools`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/tools/a11y.js` | `createA11yTool` | `../a11y.js` `../a11y/actions.js` `../a11y/session.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/act.js` | `createActTool` | `../desktop/act.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/app.js` | `createAppTool` | `../a11y/session.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/bar.js` | `createBarTool` | `../desktop/shell.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/browser.js` | `createBrowserTool` | `../browser/activate.js` `../core/action-log.js` `../browser/dom.js` `../browser/session.js` `../core/errors.js` `../safety/risk.js` `./helpers.js` |
+| `lib/tools/capture.js` | `createCaptureTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/clipboard.js` | `createClipboardTool` | `../hypr/text.js` `../core/clipboard.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/config.js` | `createConfigTool` | `../hypr/dispatch.js` `../hypr/ledger.js` `../hypr/rules.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/events.js` | `createEventsTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/exec.js` | `createExecTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/help.js` | `createHelpTool` | `./helpers.js` `../help.js` |
+| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` | `../core/errors.js` |
+| `lib/tools/input.js` | `createInputTool` `actOnElement` `waitForText` | `../core/errors.js` `../hypr/text.js` `../a11y/actions.js` `../safety/risk.js` `./helpers.js` |
+| `lib/tools/keys.js` | `isDestructive` `createKeysTool` `mapHyprlang` | `../desktop/keys.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/layout.js` | `createLayoutTool` | `../hypr/lua.js` `../hypr/ledger.js` `../core/errors.js` `./helpers.js` `../help.js` |
+| `lib/tools/lock.js` | `createLockTool` | `../desktop/shell.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/look.js` | `createLookTool` | `../desktop/look.js` `../desktop/shell.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/lua.js` | `createLuaTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/monitor.js` | `createMonitorTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` `../hypr/rules.js` |
+| `lib/tools/overview.js` | `createOverviewTool` | `../desktop/overview.js` `./helpers.js` |
+| `lib/tools/pixel.js` | `createPixelTool` | `../desktop/pixel.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/read.js` | `createReadTool` | `../read.js` `./helpers.js` |
+| `lib/tools/state.js` | `createStateTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/wait.js` | `createWaitTool` | `../desktop/capture.js` `../hypr/instance.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/window.js` | `createWindowTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/workspace.js` | `createWorkspaceTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
+
+### `root`
+
+| 模块 | 导出 | 依赖 |
+| --- | --- | --- |
+| `lib/a11y.js` | `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `onlyActive` | `./core/errors.js` `./a11y/client.js` `./a11y/session.js` |
+| `lib/help.js` | `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP` | — |
+| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
+| `lib/read.js` | `readWindow` | `./a11y.js` `./browser/dom.js` `./safety/risk.js` |
+| `lib/service.js` | `HyprlandService` | `./desktop/capture.js` `./core/config.js` `./core/errors.js` `./hypr/client.js` `./hypr/events.js` `./hypr/instance.js` `./hypr/lua.js` `./hypr/state.js` `./core/action-log.js` `./browser/session.js` `./core/registry.js` `./core/state-cache.js` `./wayland/virtual-pointer.js` |
+| `lib/skill.js` | `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill` | — |
+| `lib/viewer.js` | `installViewer` | — |
+

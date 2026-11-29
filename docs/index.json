@@ -1,0 +1,4242 @@
+{
+ "package": "dsh-hyprland",
+ "version": "0.1.0",
+ "license": "GPL-3.0-only",
+ "layers": [
+  "core",
+  "hypr",
+  "wayland",
+  "a11y",
+  "browser",
+  "safety",
+  "desktop",
+  "tools",
+  "root"
+ ],
+ "modules": [
+  {
+   "path": "lib/a11y.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/a11y",
+   "exports": [
+    "matchLayer",
+    "isOnScreen",
+    "matchWindow",
+    "absolutize",
+    "linkTargets",
+    "text",
+    "tables",
+    "ensure",
+    "a11y",
+    "onlyActive"
+   ],
+   "reExports": [],
+   "imports": [
+    "./core/errors.js",
+    "./a11y/client.js",
+    "./a11y/session.js"
+   ]
+  },
+  {
+   "path": "lib/a11y/actions.js",
+   "layer": "a11y",
+   "purpose": "dsh-hyprland/a11y/actions",
+   "exports": [
+    "choose",
+    "locate",
+    "activate",
+    "setText",
+    "typeText",
+    "hover",
+    "value",
+    "select",
+    "focus",
+    "scrollTo",
+    "links",
+    "table",
+    "document",
+    "attributes",
+    "inspect",
+    "waitFor"
+   ],
+   "reExports": [],
+   "imports": [
+    "./client.js"
+   ]
+  },
+  {
+   "path": "lib/a11y/client.js",
+   "layer": "a11y",
+   "purpose": "dsh-hyprland/a11y/client",
+   "exports": [
+    "A11yBridge",
+    "bridgeFor",
+    "closeBridges"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/a11y/session.js",
+   "layer": "a11y",
+   "purpose": "dsh-hyprland/a11y/session",
+   "exports": [
+    "TOOLKIT_ENV",
+    "toolkitKey",
+    "busAddress",
+    "isEnabled",
+    "setEnabled",
+    "applications",
+    "needsFor",
+    "findProcesses",
+    "relaunch"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "../hypr/ledger.js",
+    "./client.js"
+   ]
+  },
+  {
+   "path": "lib/a11y/webview.js",
+   "layer": "a11y",
+   "purpose": "dsh-hyprland/a11y/webview",
+   "exports": [
+    "probeInspector"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/browser/activate.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/activate",
+   "exports": [
+    "status",
+    "enable"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./sessionstore.js",
+    "./transport.js"
+   ]
+  },
+  {
+   "path": "lib/browser/dom.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/dom",
+   "exports": [
+    "INTERACTIVE_ROLES",
+    "DESCRIBE_SOURCE",
+    "DESCRIBE_DECLARATION",
+    "toElement",
+    "matchesQuery",
+    "pickElements",
+    "chooseElement",
+    "FILL_SOURCE",
+    "READ_SOURCE",
+    "SCROLL_INTO_VIEW_SOURCE",
+    "OBSERVER_SOURCE",
+    "MUTATIONS_SOURCE"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/browser/session.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/session",
+   "exports": [
+    "BrowserSession"
+   ],
+   "reExports": [
+    "escapeForScript, chooseElement, pickElements"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./dom.js",
+    "./transport.js"
+   ]
+  },
+  {
+   "path": "lib/browser/sessionstore.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/sessionstore",
+   "exports": [
+    "decodeLz4Block",
+    "decodeMozLz4",
+    "sessionFiles",
+    "readTabs",
+    "profileTabs",
+    "findProfile"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/browser/transport.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/transport",
+   "exports": [
+    "deserialize",
+    "BidiTransport",
+    "probe"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/core/action-log.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/action-log",
+   "exports": [
+    "ActionLog",
+    "snapshotPage",
+    "snapshotContext"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/change-feed.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/change-feed",
+   "exports": [
+    "ChangeFeed"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/clipboard.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/clipboard",
+   "exports": [
+    "clipboardTypes",
+    "historyAvailable",
+    "readClipboardHistory",
+    "decodeClipboardEntry"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/config.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/config",
+   "exports": [
+    "DEFAULT_MAX_CAPTURE_BYTES",
+    "normalizeConfig",
+    "Config",
+    "resolveRuntimeRoot",
+    "cacheDir",
+    "captureDir"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/device-note.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/device-note",
+   "exports": [
+    "noteDeviceState",
+    "knownDeviceState",
+    "knownDevices"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/errors.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/errors",
+   "exports": [
+    "Code",
+    "HyprlandError",
+    "fail",
+    "formatError"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/index.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core",
+   "exports": [],
+   "reExports": [
+    "Code, HyprlandError, fail, formatError",
+    "Config, normalizeConfig, cacheDir, captureDir, resolveRuntimeRoot, DEFAULT_MAX_CAPTURE_BYTES",
+    "StateCache",
+    "ChangeFeed",
+    "ElementRegistry",
+    "ActionLog, snapshotPage, snapshotContext",
+    "clipboardTypes, readClipboardHistory, decodeClipboardEntry, historyAvailable",
+    "noteDeviceState, knownDeviceState, knownDevices"
+   ],
+   "imports": [
+    "./errors.js",
+    "./config.js",
+    "./state-cache.js",
+    "./change-feed.js",
+    "./registry.js",
+    "./action-log.js",
+    "./clipboard.js",
+    "./device-note.js"
+   ]
+  },
+  {
+   "path": "lib/core/registry.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/registry",
+   "exports": [
+    "ElementRegistry"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/core/state-cache.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/state-cache",
+   "exports": [
+    "StateCache"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/desktop/act.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/act",
+   "exports": [
+    "run",
+    "which",
+    "number",
+    "parseWpctlVolume",
+    "parsePamixer",
+    "parseBrightness",
+    "parseRfkill",
+    "parseAwww",
+    "clampPercent",
+    "ACTIONS",
+    "capabilities",
+    "volumeStatus",
+    "changeVolume",
+    "toggleMic",
+    "mediaStatus",
+    "media",
+    "brightnessStatus",
+    "changeBrightness",
+    "radioStatus",
+    "toggleAirplane",
+    "touchpads",
+    "touchpadStatus",
+    "setTouchpad",
+    "notify",
+    "notificationStatus",
+    "toggleNotificationPanel",
+    "toggleDnd",
+    "wallpaperStatus",
+    "setWallpaper",
+    "randomWallpaper",
+    "colorPick",
+    "screenshot",
+    "LAUNCHER_NAMES",
+    "findLauncher",
+    "launcher",
+    "zoomToggle",
+    "power",
+    "act"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "../core/device-note.js",
+    "../hypr/ledger.js",
+    "../hypr/lua.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/capture.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/capture",
+   "exports": [
+    "imageSize",
+    "captureEnv",
+    "capture",
+    "saveCapture",
+    "pruneCaptures"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/index.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop",
+   "exports": [],
+   "reExports": [
+    "ACTIONS, act, capabilities as actCapabilities",
+    "readKeybinds, listScripts, runScript",
+    "readBars, barsVisible, signalBars, lockStatus, BAR_SIGNAL_TOGGLE, BAR_SIGNAL_RELOAD",
+    "capture, imageSize, saveCapture, pruneCaptures",
+    "inspectRegion, targetFrame, mapPoint, tileFrames, gridSpacingFor, gridLabels",
+    "overview",
+    "samplePixel, samplePixels, sampleImage, parsePixel"
+   ],
+   "imports": [
+    "./act.js",
+    "./keys.js",
+    "./shell.js",
+    "./capture.js",
+    "./look.js",
+    "./overview.js",
+    "./pixel.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/keys.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/keys",
+   "exports": [
+    "splitArguments",
+    "resolveValue",
+    "expandExpression",
+    "describe",
+    "parseBinds",
+    "configPath",
+    "readKeybinds",
+    "isDestructive",
+    "preamble",
+    "runBind",
+    "configCandidates",
+    "discoverConfigs",
+    "parseHyprlangBinds",
+    "listScripts",
+    "runScript"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "../hypr/lua.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/look.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/look",
+   "exports": [
+    "targetFrame",
+    "inspectRegion",
+    "gridSpacingFor",
+    "gridLabels",
+    "tileFrames",
+    "mapPoint"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./capture.js",
+    "../hypr/instance.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/overview.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/overview",
+   "exports": [
+    "overview"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./capture.js",
+    "../hypr/instance.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/pixel.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/pixel",
+   "exports": [
+    "parsePixel",
+    "samplePixels",
+    "sampleImage",
+    "samplePixel"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./capture.js",
+    "../hypr/instance.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/shell.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/shell",
+   "exports": [
+    "BAR_SIGNAL_TOGGLE",
+    "BAR_SIGNAL_RELOAD",
+    "barLayers",
+    "readBars",
+    "signalBars",
+    "barsVisible",
+    "withBarsHidden",
+    "BAR_TOGGLE_HINT",
+    "lockStatus",
+    "clearCrashedLock",
+    "lockSession"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "../a11y.js"
+   ]
+  },
+  {
+   "path": "lib/help.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/help",
+   "exports": [
+    "LAYOUTS",
+    "COORDINATE_HELP",
+    "DISPATCHER_HELP",
+    "RULES_HELP",
+    "EVENT_HELP",
+    "SELECTOR_HELP",
+    "LAYOUT_HELP",
+    "COMPUTER_HELP",
+    "POINTER_HELP",
+    "HELP"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/hypr/client.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/client",
+   "exports": [
+    "HyprClient",
+    "abortedError"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/dispatch.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/dispatch",
+   "exports": [
+    "dspCall",
+    "runDispatch",
+    "dispatch",
+    "dispatchReport"
+   ],
+   "reExports": [],
+   "imports": [
+    "./lua.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/encoder.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/encoder",
+   "exports": [
+    "ENCODER_LUA"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/hypr/events.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/events",
+   "exports": [
+    "HyprEvents"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/instance.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/instance",
+   "exports": [
+    "listInstances",
+    "discoverInstance",
+    "resolveWaylandSocket",
+    "socketExists"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/config.js",
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/ledger.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/ledger",
+   "exports": [
+    "record",
+    "list",
+    "restore",
+    "forget",
+    "pending",
+    "recover"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/hypr/lua.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/lua",
+   "exports": [
+    "REPLY_MARKER",
+    "luaQuote",
+    "luaValue",
+    "wrapCode",
+    "wrapDispatch",
+    "cleanLuaError",
+    "parseReply",
+    "runLua",
+    "luaDispatch"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./encoder.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/recover.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/recover",
+   "exports": [
+    "recoverState"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/device-note.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/rules.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/rules",
+   "exports": [
+    "writeWindowRule",
+    "writeWorkspaceRule",
+    "writeLayerRule",
+    "writeMonitorRule",
+    "writeBind",
+    "removeBind",
+    "configGet",
+    "configSet",
+    "configSetMany"
+   ],
+   "reExports": [],
+   "imports": [
+    "./lua.js",
+    "./ledger.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/state.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/state",
+   "exports": [
+    "isTransposed",
+    "monitorLogicalBox",
+    "layoutBox",
+    "normalizeMonitor",
+    "normalizeWorkspace",
+    "normalizeWindow",
+    "readVersion",
+    "readMonitors",
+    "readWorkspaces",
+    "readWindows",
+    "readActiveWindow",
+    "readActiveWorkspace",
+    "readLayers",
+    "readDevices",
+    "readBinds",
+    "readSubmap",
+    "readCursorPos",
+    "readConfigErrors",
+    "readPlugins",
+    "readDescriptions",
+    "readAnimations",
+    "readWorkspaceRules",
+    "readStatus",
+    "readOption",
+    "filterWindows"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/hypr/text.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/text",
+   "exports": [
+    "parseKeyCombo",
+    "characterPayload",
+    "encodeText",
+    "pressKeys",
+    "typeAscii",
+    "waylandEnv",
+    "readClipboard",
+    "writeClipboard",
+    "pasteClipboard",
+    "isTerminalClass",
+    "typeText",
+    "clearDrag"
+   ],
+   "reExports": [],
+   "imports": [
+    "./lua.js",
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/index.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland",
+   "exports": [
+    "name",
+    "inject",
+    "hasHyprland",
+    "apply"
+   ],
+   "reExports": [
+    "Config"
+   ],
+   "imports": [
+    "./core/config.js",
+    "./service.js",
+    "./skill.js",
+    "./viewer.js",
+    "./tools/a11y.js",
+    "./tools/app.js",
+    "./tools/act.js",
+    "./tools/bar.js",
+    "./tools/browser.js",
+    "./tools/capture.js",
+    "./tools/clipboard.js",
+    "./tools/keys.js",
+    "./tools/lock.js",
+    "./tools/config.js",
+    "./tools/events.js",
+    "./tools/exec.js",
+    "./tools/help.js",
+    "./tools/input.js",
+    "./tools/layout.js",
+    "./tools/look.js",
+    "./tools/overview.js",
+    "./tools/pixel.js",
+    "./tools/read.js",
+    "./tools/lua.js",
+    "./tools/monitor.js",
+    "./tools/state.js",
+    "./tools/window.js",
+    "./tools/wait.js",
+    "./tools/workspace.js"
+   ]
+  },
+  {
+   "path": "lib/read.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/read",
+   "exports": [
+    "readWindow"
+   ],
+   "reExports": [],
+   "imports": [
+    "./a11y.js",
+    "./browser/dom.js",
+    "./safety/risk.js"
+   ]
+  },
+  {
+   "path": "lib/safety/risk.js",
+   "layer": "safety",
+   "purpose": "dsh-hyprland/safety/risk",
+   "exports": [
+    "DESTRUCTIVE_PATTERNS",
+    "CAUTION_PATTERNS",
+    "BULK_PATTERNS",
+    "matchesAny",
+    "classify",
+    "guard"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/service.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/service",
+   "exports": [
+    "HyprlandService"
+   ],
+   "reExports": [],
+   "imports": [
+    "./desktop/capture.js",
+    "./core/config.js",
+    "./core/errors.js",
+    "./hypr/client.js",
+    "./hypr/events.js",
+    "./hypr/instance.js",
+    "./hypr/lua.js",
+    "./hypr/state.js",
+    "./core/action-log.js",
+    "./browser/session.js",
+    "./core/registry.js",
+    "./core/state-cache.js",
+    "./wayland/virtual-pointer.js"
+   ]
+  },
+  {
+   "path": "lib/skill.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/skill",
+   "exports": [
+    "SKILL_NAME",
+    "SKILL_DESCRIPTION",
+    "SKILL_WHEN_TO_USE",
+    "SKILL_CONTENT",
+    "registerSkill"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/tools/a11y.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/a11y",
+   "exports": [
+    "createA11yTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../a11y.js",
+    "../a11y/actions.js",
+    "../a11y/session.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/act.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/act",
+   "exports": [
+    "createActTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/act.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/app.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/app",
+   "exports": [
+    "createAppTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../a11y/session.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/bar.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/bar",
+   "exports": [
+    "createBarTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/shell.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/browser.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/browser",
+   "exports": [
+    "createBrowserTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../browser/activate.js",
+    "../core/action-log.js",
+    "../browser/dom.js",
+    "../browser/session.js",
+    "../core/errors.js",
+    "../safety/risk.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/capture.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/capture",
+   "exports": [
+    "createCaptureTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/clipboard.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/clipboard",
+   "exports": [
+    "createClipboardTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/text.js",
+    "../core/clipboard.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/config.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/config",
+   "exports": [
+    "createConfigTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/dispatch.js",
+    "../hypr/ledger.js",
+    "../hypr/rules.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/events.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/events",
+   "exports": [
+    "createEventsTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/exec.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/exec",
+   "exports": [
+    "createExecTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/lua.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/help.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/help",
+   "exports": [
+    "createHelpTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "./helpers.js",
+    "../help.js"
+   ]
+  },
+  {
+   "path": "lib/tools/helpers.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/helpers",
+   "exports": [
+    "WINDOW_SELECTOR",
+    "SCREENSHOT_FLAG",
+    "RECT",
+    "toolParameters",
+    "OUTPUT_SCHEMA",
+    "renderValue",
+    "toLossless",
+    "guard",
+    "requireString",
+    "optionalBoolean",
+    "optionalNumber",
+    "clamp",
+    "rectangle",
+    "captureAndAttach",
+    "imageInputActive",
+    "shouldAttach",
+    "lockedWarning",
+    "windowFilter"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/tools/input.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/input",
+   "exports": [
+    "createInputTool",
+    "actOnElement",
+    "waitForText"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "../hypr/text.js",
+    "../a11y/actions.js",
+    "../safety/risk.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/keys.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/keys",
+   "exports": [
+    "isDestructive",
+    "createKeysTool",
+    "mapHyprlang"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/keys.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/layout.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/layout",
+   "exports": [
+    "createLayoutTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/lua.js",
+    "../hypr/ledger.js",
+    "../core/errors.js",
+    "./helpers.js",
+    "../help.js"
+   ]
+  },
+  {
+   "path": "lib/tools/lock.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/lock",
+   "exports": [
+    "createLockTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/shell.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/look.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/look",
+   "exports": [
+    "createLookTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/look.js",
+    "../desktop/shell.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/lua.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/lua",
+   "exports": [
+    "createLuaTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/monitor.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/monitor",
+   "exports": [
+    "createMonitorTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/lua.js",
+    "../core/errors.js",
+    "./helpers.js",
+    "../hypr/rules.js"
+   ]
+  },
+  {
+   "path": "lib/tools/overview.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/overview",
+   "exports": [
+    "createOverviewTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/overview.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/pixel.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/pixel",
+   "exports": [
+    "createPixelTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/pixel.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/read.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/read",
+   "exports": [
+    "createReadTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../read.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/state.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/state",
+   "exports": [
+    "createStateTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/wait.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/wait",
+   "exports": [
+    "createWaitTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../desktop/capture.js",
+    "../hypr/instance.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/window.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/window",
+   "exports": [
+    "createWindowTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/lua.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/workspace.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/workspace",
+   "exports": [
+    "createWorkspaceTool"
+   ],
+   "reExports": [],
+   "imports": [
+    "../hypr/lua.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/viewer.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/viewer",
+   "exports": [
+    "installViewer"
+   ],
+   "reExports": [],
+   "imports": []
+  },
+  {
+   "path": "lib/wayland/virtual-pointer.js",
+   "layer": "wayland",
+   "purpose": "dsh-hyprland/wayland/virtual-pointer",
+   "exports": [
+    "BUTTONS",
+    "AXIS",
+    "AXIS_SOURCE",
+    "resolveButton",
+    "resolveAxis",
+    "resolveAxisSource",
+    "NOTCH",
+    "VirtualPointer"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js",
+    "./wire.js"
+   ]
+  },
+  {
+   "path": "lib/wayland/wire.js",
+   "layer": "wayland",
+   "purpose": "dsh-hyprland/wayland/wire",
+   "exports": [
+    "fixed",
+    "wlString",
+    "wlArray",
+    "WaylandConnection",
+    "readU32",
+    "readString",
+    "abortedError",
+    "assertConnection"
+   ],
+   "reExports": [],
+   "imports": [
+    "../core/errors.js"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "hypr_a11y",
+   "module": "lib/tools/a11y.js",
+   "actions": [
+    "apps",
+    "tree",
+    "find",
+    "text",
+    "tables",
+    "ensure",
+    "inspect",
+    "activate",
+    "set-text",
+    "type",
+    "value",
+    "select",
+    "focus",
+    "scroll-to",
+    "links",
+    "link-targets",
+    "table",
+    "document",
+    "attributes",
+    "hover",
+    "wait"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "apps",
+      "tree",
+      "find",
+      "text",
+      "tables",
+      "ensure",
+      "inspect",
+      "activate",
+      "set-text",
+      "type",
+      "value",
+      "select",
+      "focus",
+      "scroll-to",
+      "links",
+      "link-targets",
+      "table",
+      "document",
+      "attributes",
+      "hover",
+      "wait"
+     ],
+     "description": "Operation to perform."
+    },
+    {
+     "name": "app",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Restrict to one application name (case-insensitive substring)."
+    },
+    {
+     "name": "role",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Restrict to a role substring, e.g. "
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Text or /regex/ matched against role, name, description and editable text."
+    },
+    {
+     "name": "state",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Match a state, e.g. "
+    },
+    {
+     "name": "interface",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Match an interface, e.g. "
+    },
+    {
+     "name": "depth",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum tree depth (default 12)."
+    },
+    {
+     "name": "maxNodes",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum nodes to inspect (default 600)."
+    },
+    {
+     "name": "index",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Which match to use when several are equally good (default 0)."
+    },
+    {
+     "name": "path",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Act on one exact node from inspect/find (its path), so a scroll or a re-render cannot pick another."
+    },
+    {
+     "name": "actionName",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "activate: the accessibility action to invoke, e.g. "
+    },
+    {
+     "name": "active",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Keep the focused tab/document only (Firefox holds every tab in one tree)."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "set-text/type: the text to write."
+    },
+    {
+     "name": "replace",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "type: replace the existing text instead of inserting (default false)."
+    },
+    {
+     "name": "value",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "value: a new range value to set."
+    },
+    {
+     "name": "selected",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "select: the child index to select."
+    },
+    {
+     "name": "all",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "select: select every child."
+    },
+    {
+     "name": "clear",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "select: clear the selection first."
+    },
+    {
+     "name": "to",
+     "type": "string",
+     "required": false,
+     "values": [
+      "top",
+      "bottom",
+      "left",
+      "right",
+      "up",
+      "down",
+      "anywhere"
+     ],
+     "description": "scroll-to: where to scroll."
+    },
+    {
+     "name": "row",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "table: the row to read."
+    },
+    {
+     "name": "column",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "table: the column to read."
+    },
+    {
+     "name": "roles",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "text: keep only these roles, e.g. ["
+    },
+    {
+     "name": "bandPx",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "text: y tolerance in pixels when joining one visual line (default 6)."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "text/tables: maximum lines or tables (default 2000 / 10)."
+    },
+    {
+     "name": "maxRows",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "tables: maximum rows per table (default 200)."
+    },
+    {
+     "name": "enable",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "ensure: turn the accessibility switch on when it is off (default true)."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "appear",
+      "disappear",
+      "gone",
+      "state",
+      "name"
+     ],
+     "description": "wait: what to wait for (default appear)."
+    },
+    {
+     "name": "timeoutMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "wait: deadline in milliseconds (default 5000, max 60000)."
+    }
+   ],
+   "returns": "elements[] / lines[] / tables[] / { apps } / { content, bridged, needs }",
+   "config": "a11y.*",
+   "errors": [
+    "A11Y_UNAVAILABLE",
+    "BLOCKED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_act",
+   "module": "lib/tools/act.js",
+   "actions": [
+    "capabilities",
+    "history",
+    "undo",
+    "volume-status",
+    "volume-up",
+    "volume-down",
+    "volume-set",
+    "volume-mute",
+    "mic-status",
+    "mic-mute",
+    "media-status",
+    "play-pause",
+    "media-next",
+    "media-previous",
+    "media-stop",
+    "brightness-status",
+    "brightness-up",
+    "brightness-down",
+    "brightness-set",
+    "kbd-brightness-status",
+    "kbd-brightness-up",
+    "kbd-brightness-down",
+    "kbd-brightness-set",
+    "airplane-status",
+    "airplane-toggle",
+    "touchpad-status",
+    "touchpad-toggle",
+    "touchpad-enable",
+    "touchpad-disable",
+    "notify",
+    "notification-status",
+    "notification-panel-toggle",
+    "dnd-toggle",
+    "wallpaper-status",
+    "wallpaper-set",
+    "wallpaper-random",
+    "color-pick",
+    "screenshot",
+    "launcher",
+    "launcher-close",
+    "zoom-toggle",
+    "screen-lock",
+    "suspend",
+    "poweroff",
+    "reboot"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "capabilities",
+      "history",
+      "undo",
+      "volume-status",
+      "volume-up",
+      "volume-down",
+      "volume-set",
+      "volume-mute",
+      "mic-status",
+      "mic-mute",
+      "media-status",
+      "play-pause",
+      "media-next",
+      "media-previous",
+      "media-stop",
+      "brightness-status",
+      "brightness-up",
+      "brightness-down",
+      "brightness-set",
+      "kbd-brightness-status",
+      "kbd-brightness-up",
+      "kbd-brightness-down",
+      "kbd-brightness-set",
+      "airplane-status",
+      "airplane-toggle",
+      "touchpad-status",
+      "touchpad-toggle",
+      "touchpad-enable",
+      "touchpad-disable",
+      "notify",
+      "notification-status",
+      "notification-panel-toggle",
+      "dnd-toggle",
+      "wallpaper-status",
+      "wallpaper-set",
+      "wallpaper-random",
+      "color-pick",
+      "screenshot",
+      "launcher",
+      "launcher-close",
+      "zoom-toggle",
+      "screen-lock",
+      "suspend",
+      "poweroff",
+      "reboot"
+     ],
+     "description": "The action to perform."
+    },
+    {
+     "name": "step",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Volume step in percent (default 5) or brightness step (default 10)."
+    },
+    {
+     "name": "percent",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Absolute level for volume-set, brightness-set and kbd-brightness-set."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "notify: the notification body."
+    },
+    {
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "notify: the notification title."
+    },
+    {
+     "name": "icon",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "notify: icon name such as info, ok, warning or error."
+    },
+    {
+     "name": "timeout",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "notify: how long the notification stays, in ms (default 3000)."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "wallpaper-set: image path; wallpaper-random: directory to pick from."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "\"full\"",
+      "\"region\"",
+      "\"window\"",
+      "\"active\""
+     ],
+     "description": "screenshot: what to capture (default full)."
+    },
+    {
+     "name": "destination",
+     "type": "string",
+     "required": false,
+     "values": [
+      "\"clipboard\"",
+      "\"file\"",
+      "\"both\""
+     ],
+     "description": "screenshot: where the image goes (default clipboard)."
+    },
+    {
+     "name": "delay",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "screenshot: seconds to wait first (default 0)."
+    },
+    {
+     "name": "launcher",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun)."
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "launcher: text to type into the open launcher."
+    },
+    {
+     "name": "pick",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "launcher: confirm the filtered entry with Return."
+    },
+    {
+     "name": "close",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "launcher: close a running launcher instead of opening one."
+    },
+    {
+     "name": "grace",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "screen-lock: seconds before authentication is required."
+    },
+    {
+     "name": "sample",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "color-pick: average over a square of this size (default 1 pixel)."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "history: how many records to return (default 50, newest first)."
+    },
+    {
+     "name": "only",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "history: keep one action name, e.g. click, fill or press."
+    },
+    {
+     "name": "status",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "history: keep one outcome, e.g. ok, blocked or unverified."
+    },
+    {
+     "name": "seq",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "history: read one record by its seq."
+    },
+    {
+     "name": "sinceSeq",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "history: only records newer than this seq."
+    },
+    {
+     "name": "snapshot",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "history: include the pre-click text snapshots (default true)."
+    },
+    {
+     "name": "dry",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "undo: report what would be reverted without writing anything."
+    }
+   ],
+   "returns": "the action's own status object; `history` → { count, total, entries[], undoable }; `undo` → { undone, seq, action, before, after, verified, undoable }",
+   "config": "safety.*, capture.*, viewer.*",
+   "errors": [
+    "BLOCKED",
+    "CAPTURE_FAILED",
+    "HYPRLAND_ACTION_FAILED",
+    "INPUT_UNAVAILABLE",
+    "INTERNAL",
+    "INVALID_ARGUMENT",
+    "WINDOW_NOT_FOUND"
+   ]
+  },
+  {
+   "name": "hypr_app",
+   "module": "lib/tools/app.js",
+   "actions": [
+    "status",
+    "enable",
+    "disable",
+    "env-for",
+    "relaunch",
+    "probe-webview"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "status",
+      "enable",
+      "disable",
+      "env-for",
+      "relaunch",
+      "probe-webview"
+     ],
+     "description": ""
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Application name or a process-name substring, e.g. "
+    },
+    {
+     "name": "toolkit",
+     "type": "string",
+     "required": false,
+     "values": [
+      "gtk3",
+      "gtk4",
+      "qt5",
+      "qt6",
+      "firefox",
+      "gecko",
+      "webkitgtk"
+     ],
+     "description": "env-for: the toolkit to explain."
+    },
+    {
+     "name": "args",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "relaunch: an explicit command line (default: the running one)."
+    },
+    {
+     "name": "host",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "probe-webview: the inspector host to test (default 127.0.0.1)."
+    },
+    {
+     "name": "port",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "probe-webview: the inspector port to test (default 9222)."
+    }
+   ],
+   "returns": "{ apps:[{ name, pid, class, toolkit, a11y:{ content, bridged, needs }, browser, ocr }] } for `status`; `capabilities` → { a11y, browser, ocr, toolkit }",
+   "config": "a11y.*, browser.*",
+   "errors": [
+    "A11Y_UNAVAILABLE",
+    "BLOCKED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_bar",
+   "module": "lib/tools/bar.js",
+   "actions": [
+    "status",
+    "toggle",
+    "reload"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "status",
+      "toggle",
+      "reload"
+     ],
+     "description": ""
+    }
+   ],
+   "returns": "{ bars:[{ namespace, monitor, layers, modules:[{ name, text, description, rect }] }] }",
+   "config": null,
+   "errors": [
+    "BLOCKED",
+    "HYPRLAND_ACTION_FAILED",
+    "INTERNAL",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_browser",
+   "module": "lib/tools/browser.js",
+   "actions": [
+    "status",
+    "enable",
+    "attach",
+    "detach",
+    "tabs",
+    "select",
+    "tree",
+    "text",
+    "find",
+    "tables",
+    "click",
+    "fill",
+    "type",
+    "key",
+    "select-option",
+    "check",
+    "scroll",
+    "hover",
+    "wait",
+    "evaluate",
+    "open",
+    "reload",
+    "back",
+    "forward",
+    "prompt"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "status",
+      "enable",
+      "attach",
+      "detach",
+      "tabs",
+      "select",
+      "tree",
+      "text",
+      "find",
+      "tables",
+      "click",
+      "fill",
+      "type",
+      "key",
+      "select-option",
+      "check",
+      "scroll",
+      "hover",
+      "wait",
+      "evaluate",
+      "open",
+      "reload",
+      "back",
+      "forward",
+      "prompt"
+     ],
+     "description": ""
+    },
+    {
+     "name": "port",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Remote Agent port (default browser.port, 9222)."
+    },
+    {
+     "name": "profile",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Firefox profile directory (default: auto-detected)."
+    },
+    {
+     "name": "confirm",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Allow enable (restart Firefox) and a destructive click."
+    },
+    {
+     "name": "force",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "enable: restart even when the agent already answers (clears a session another client holds)."
+    },
+    {
+     "name": "url",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "open: the URL to navigate to. enable: the page to reopen."
+    },
+    {
+     "name": "tab",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Tab selector: an index, a title substring or a URL substring."
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Keep elements whose label/value contains this text."
+    },
+    {
+     "name": "role",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Keep elements with this role, e.g. button, textbox, link, checkbox."
+    },
+    {
+     "name": "index",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Which match to use when several are equally good (default 0)."
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Element id from hypr_browser find or hypr_read (el:<n>:<m>)."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "fill/type: the text to write. wait: the text to wait for."
+    },
+    {
+     "name": "value",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "select-option: the option value or label."
+    },
+    {
+     "name": "key",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "key: the key to press, e.g. Enter, Escape, Tab, Ctrl+S."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "appear",
+      "disappear",
+      "idle",
+      "visible",
+      "gone"
+     ],
+     "description": "wait: what to wait for."
+    },
+    {
+     "name": "deltaY",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "scroll: vertical pixels (positive scrolls down)."
+    },
+    {
+     "name": "deltaX",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "scroll: horizontal pixels."
+    },
+    {
+     "name": "maxLines",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum text lines to return (default 120)."
+    },
+    {
+     "name": "maxElements",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum elements to return (default 80)."
+    },
+    {
+     "name": "expression",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "evaluate: a JavaScript expression evaluated in the page (allowed unless browser.allowEval is false)."
+    },
+    {
+     "name": "accept",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "prompt: accept (default true) or dismiss the native dialog."
+    },
+    {
+     "name": "timeoutMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Deadline in milliseconds (default 8000)."
+    },
+    {
+     "name": "full",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Return the whole page instead of the filtered view."
+    }
+   ],
+   "returns": "{ action, sessionId, tabs[], url, title, lines[], elements[], verified, mutationsBefore, mutationsAfter, value }",
+   "config": "browser.*, safety.*",
+   "errors": [
+    "BLOCKED",
+    "BROWSER_FAILED",
+    "INVALID_ARGUMENT",
+    "STALE_ELEMENT"
+   ]
+  },
+  {
+   "name": "hypr_capture",
+   "module": "lib/tools/capture.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": [
+      "monitor",
+      "window",
+      "region",
+      "all"
+     ],
+     "description": "Capture target (default monitor)."
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Monitor name (target monitor)."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Window selector (target window)."
+    },
+    {
+     "name": "region",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Logical rectangle (target region)."
+    },
+    {
+     "name": "scale",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Output scale 0.05-1 (default 1); use "
+    },
+    {
+     "name": "native_scale",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Capture at the monitor native scale instead of 1:1 logical."
+    },
+    {
+     "name": "format",
+     "type": "string",
+     "required": false,
+     "values": [
+      "jpeg",
+      "png",
+      "webp"
+     ],
+     "description": "Image format (default jpeg)."
+    },
+    {
+     "name": "quality",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Encoder quality 1-100 (default 80)."
+    },
+    {
+     "name": "attach",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Return the image to the model (default: when the routed model accepts images)."
+    },
+    {
+     "name": "save",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Keep a copy in the plugin cache (default true)."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Also write the image to this absolute path."
+    }
+   ],
+   "returns": "image block + { path, bytes, width, height, frame:{x,y,w,h}, scale, format }",
+   "config": "capture.*",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_clipboard",
+   "module": "lib/tools/clipboard.js",
+   "actions": [
+    "get",
+    "set",
+    "paste",
+    "history",
+    "decode",
+    "types"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "get",
+      "set",
+      "paste",
+      "history",
+      "decode",
+      "types"
+     ],
+     "description": ""
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Text for set/paste."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Window selector for paste (default focused window)."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum characters returned by get (default 4000)."
+    },
+    {
+     "name": "method",
+     "type": "string",
+     "required": false,
+     "values": [
+      "auto",
+      "keys",
+      "clipboard"
+     ],
+     "description": "Typing method for paste (default auto)."
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "decode: cliphist entry id."
+    },
+    {
+     "name": "primary",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Read or write the PRIMARY selection instead of the clipboard."
+    }
+   ],
+   "returns": "{ text } / { entries[] } / { types[] } / { decoded }",
+   "config": "—",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INPUT_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_config",
+   "module": "lib/tools/config.js",
+   "actions": [
+    "get",
+    "set",
+    "describe",
+    "rules",
+    "bind",
+    "unbind",
+    "binds",
+    "reload",
+    "errors"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "get",
+      "set",
+      "describe",
+      "rules",
+      "bind",
+      "unbind",
+      "binds",
+      "reload",
+      "errors"
+     ],
+     "description": ""
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Dotted config path, e.g. general.gaps_in or scrolling.column_width."
+    },
+    {
+     "name": "value",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "New value for "
+    },
+    {
+     "name": "values",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Nested config table for "
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Substring filter for "
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum describe results (default 30)."
+    },
+    {
+     "name": "kind",
+     "type": "string",
+     "required": false,
+     "values": [
+      "window",
+      "workspace",
+      "layer",
+      "monitor"
+     ],
+     "description": "Rule kind for "
+    },
+    {
+     "name": "rule",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Rule table: window {match={...}, ...effects}, workspace {workspace=..., ...}, layer, monitor."
+    },
+    {
+     "name": "keys",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Key combination for bind/unbind, e.g. "
+    },
+    {
+     "name": "dispatcher",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Dispatcher path below hl.dsp, e.g. "
+    },
+    {
+     "name": "dispatcher_args",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Dispatcher argument (table or string)."
+    },
+    {
+     "name": "bind_options",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "hl.bind options: {repeating, locked, release, non_consuming, auto_consuming, transparent, ignore_mods, long_press, mouse, description}."
+    },
+    {
+     "name": "full",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "reload: perform a full config reset."
+    }
+   ],
+   "returns": "{ path, value } / { options[] } / { rules[] } / { binds[] } / { errors[] }",
+   "config": "dryRun",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_events",
+   "module": "lib/tools/events.js",
+   "actions": [
+    "recent",
+    "wait"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "recent",
+      "wait"
+     ],
+     "description": ""
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Event name (optionally a prefix, e.g. "
+    },
+    {
+     "name": "match",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Field filters applied to the event payload."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "recent: maximum events (default 20)."
+    },
+    {
+     "name": "timeoutMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "wait: timeout in milliseconds (default 5000, max 120000)."
+    },
+    {
+     "name": "snapshot",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "wait: include a snapshot of the active window/workspace on match (default true)."
+    }
+   ],
+   "returns": "{ events[] } for `recent`; { matched, event, elapsedMs } for `wait`",
+   "config": "events.*",
+   "errors": [
+    "INTERNAL",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_exec",
+   "module": "lib/tools/exec.js",
+   "actions": [
+    "run",
+    "notify"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "run",
+      "notify"
+     ],
+     "description": ""
+    },
+    {
+     "name": "command",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Shell command for "
+    },
+    {
+     "name": "argv",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Direct argv for "
+    },
+    {
+     "name": "env",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Environment for the launched program, e.g. {GTK_MODULES: "
+    },
+    {
+     "name": "rules",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Window rules applied to the launched window: {workspace, float, move, size, no_initial_focus, ...}."
+    },
+    {
+     "name": "wait",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Wait for the launched window."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Notification text."
+    },
+    {
+     "name": "durationMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Notification duration (default 3000)."
+    },
+    {
+     "name": "icon",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Notification icon (default info)."
+    },
+    {
+     "name": "color",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Notification color (0 for the icon default)."
+    },
+    {
+     "name": "font_size",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": ""
+    }
+   ],
+   "returns": "{ pid, window } / { sent }",
+   "config": "safety.allowExit, safety.allowPower",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INTERNAL",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_help",
+   "module": "lib/tools/help.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "topic",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Reference section (default all)."
+    }
+   ],
+   "returns": "{ topic, text } or { topics[] }",
+   "config": "—",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_input",
+   "module": "lib/tools/input.js",
+   "actions": [
+    "pointer",
+    "key",
+    "text",
+    "scroll"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "pointer",
+      "key",
+      "text",
+      "scroll"
+     ],
+     "description": ""
+    },
+    {
+     "name": "kind",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Pointer gesture (action "
+    },
+    {
+     "name": "at",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "clearDrag",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "click: cancel a drag-and-drop stuck in the compositor first (it silently drops every button)."
+    },
+    {
+     "name": "button",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "click/down/up/drag: left, right, middle, side, extra, forward, back, task, or an evdev code such as 272."
+    },
+    {
+     "name": "axis",
+     "type": "string",
+     "required": false,
+     "values": [
+      "vertical",
+      "horizontal"
+     ],
+     "description": "scroll: which axis (default vertical)."
+    },
+    {
+     "name": "source",
+     "type": "string",
+     "required": false,
+     "values": [
+      "wheel",
+      "finger",
+      "continuous",
+      "wheel_tilt"
+     ],
+     "description": "scroll: what produced it. wheel sends discrete notches (default); finger/continuous send one smooth vector then a stop, as a touchpad does."
+    },
+    {
+     "name": "steps",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "scroll: wheel notches (default 1, max 50); drag: interpolation steps."
+    },
+    {
+     "name": "intervalMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "scroll: gap between notches in ms (default 12). binds:scroll_event_delay drops a wheel bind when two scrolls are closer than 300 ms, so use 350+ to fire a wheel bind."
+    },
+    {
+     "name": "value",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "scroll: touchpad units for one continuous vector (default 15 per notch)."
+    },
+    {
+     "name": "stop",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "scroll: send the axis stop a touchpad reports (default true for finger/continuous)."
+    },
+    {
+     "name": "modifiers",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "click/down/up/drag: keyboard keys to hold during it, e.g. ["
+    },
+    {
+     "name": "durationMs",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "drag: how long the drag takes (default 500, 0 places instantly)."
+    },
+    {
+     "name": "from",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Drag start point."
+    },
+    {
+     "name": "to",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Drag end point."
+    },
+    {
+     "name": "button",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Mouse button: left, right, middle, side, extra, or a numeric event code."
+    },
+    {
+     "name": "count",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Click count (1-3)."
+    },
+    {
+     "name": "dx",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Horizontal scroll amount per notch."
+    },
+    {
+     "name": "dy",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Vertical scroll amount per notch (positive scrolls down)."
+    },
+    {
+     "name": "steps",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Scroll notches or drag interpolation steps."
+    },
+    {
+     "name": "durationMs",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Smooth movement/drag duration in milliseconds (0 = instant)."
+    },
+    {
+     "name": "keys",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Key combination such as "
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "tap",
+      "down",
+      "up"
+     ],
+     "description": "Key mode (default tap)."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Window selector used as the key target (default focused window)."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Text to type (action "
+    },
+    {
+     "name": "method",
+     "type": "string",
+     "required": false,
+     "values": [
+      "auto",
+      "keys",
+      "clipboard"
+     ],
+     "description": "Typing method (default auto)."
+    },
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Element id from hypr_read (el:<n>:<m>), or a text/name/role selector such as "
+    },
+    {
+     "name": "confirm",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Allow an element whose label is destructive (删除/清空/退出/…). Without it such a click is refused and nothing happens."
+    },
+    {
+     "name": "expect",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "After the action, wait until this text appears on screen (up to timeoutMs) and report verified."
+    },
+    {
+     "name": "expectGone",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "After the action, wait until this text disappears and report verified."
+    },
+    {
+     "name": "verify",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Verify the action landed (default true for target clicks)."
+    }
+   ],
+   "returns": "{ applied, cursor:{x,y}, focus, verified, hint }",
+   "config": "input.enabled, safety.*",
+   "errors": [
+    "BLOCKED",
+    "INPUT_FAILED",
+    "INVALID_ARGUMENT",
+    "WINDOW_NOT_FOUND"
+   ]
+  },
+  {
+   "name": "hypr_keys",
+   "module": "lib/tools/keys.js",
+   "actions": [
+    "configs",
+    "list",
+    "press",
+    "scripts",
+    "script"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "configs",
+      "list",
+      "press",
+      "scripts",
+      "script"
+     ],
+     "description": ""
+    },
+    {
+     "name": "config",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Restrict to one config path or file name, e.g. hyprland.lua."
+    },
+    {
+     "name": "combo",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "press: the combo to run, e.g. "
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "list: filter by combo or description substring."
+    },
+    {
+     "name": "script",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "script: the script file name, e.g. WallpaperSelect.sh."
+    },
+    {
+     "name": "args",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "script: space-separated arguments, e.g. "
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "list/scripts: maximum rows (default 200)."
+    },
+    {
+     "name": "confirm",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "press: allow a destructive binding (one that closes, kills, locks or powers off)."
+    }
+   ],
+   "returns": "{ configs[] } / { binds[] } / { scripts[] } / { ran, stdout, stderr }",
+   "config": "keys.config",
+   "errors": [
+    "BLOCKED",
+    "HYPRLAND_ACTION_FAILED",
+    "INVALID_ARGUMENT",
+    "NOT_SUPPORTED"
+   ]
+  },
+  {
+   "name": "hypr_layout",
+   "module": "lib/tools/layout.js",
+   "actions": [
+    "state",
+    "set",
+    "message",
+    "scroll",
+    "help"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "state",
+      "set",
+      "message",
+      "scroll",
+      "help"
+     ],
+     "description": ""
+    },
+    {
+     "name": "layout",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "dwindle, master, scrolling, monocle, or lua:<name>."
+    },
+    {
+     "name": "workspace",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Workspace selector for "
+    },
+    {
+     "name": "message",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Layout message for "
+    },
+    {
+     "name": "direction",
+     "type": "string",
+     "required": false,
+     "values": [
+      "left",
+      "right"
+     ],
+     "description": "scroll: which way to move through the tape."
+    },
+    {
+     "name": "columns",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "scroll: how many columns to move (default 1)."
+    },
+    {
+     "name": "layout_opts_direction",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "For "
+    }
+   ],
+   "returns": "{ workspaces:[{ name, layout }] } / { applied }",
+   "config": "—",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_lock",
+   "module": "lib/tools/lock.js",
+   "actions": [
+    "status",
+    "lock",
+    "clear"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "status",
+      "lock",
+      "clear"
+     ],
+     "description": ""
+    },
+    {
+     "name": "grace",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "lock: seconds before authentication is required (hyprlock --grace)."
+    },
+    {
+     "name": "command",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "lock: explicit lock command (default "
+    }
+   ],
+   "returns": "{ locked, clients[], layers }",
+   "config": "safety.allowUnlock",
+   "errors": [
+    "BLOCKED",
+    "HYPRLAND_ACTION_FAILED",
+    "INTERNAL",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_look",
+   "module": "lib/tools/look.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": [
+      "monitor",
+      "window",
+      "region",
+      "all"
+     ],
+     "description": "Area to look at (default monitor)."
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Monitor name for target monitor."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Window selector for target window."
+    },
+    {
+     "name": "region",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Logical rectangle for target region."
+    },
+    {
+     "name": "zoom",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Magnification 1-8 (capped so the image stays readable, default 1)."
+    },
+    {
+     "name": "grid",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Draw ruler ticks and coordinate labels (default true)."
+    },
+    {
+     "name": "gridStyle",
+     "type": "string",
+     "required": false,
+     "values": [
+      "ticks",
+      "lines"
+     ],
+     "description": "ticks (default) mark the edges without covering content; lines draw the full grid."
+    },
+    {
+     "name": "gridStep",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Grid spacing in logical pixels (default: about 1/8 of the area)."
+    },
+    {
+     "name": "markers",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Hollow rings at logical points, to see where a click will land."
+    },
+    {
+     "name": "rectangles",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Outlines at logical rectangles, e.g. a window or a target area."
+    },
+    {
+     "name": "measure",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": "Draw a line between two logical points and report the distance."
+    },
+    {
+     "name": "probe",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Sample these logical points from the raw capture and return their colours, unaffected by grid, cursor or markers."
+    },
+    {
+     "name": "decorate",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Draw overlays at all (default true); false returns the raw capture for pixel-critical work."
+    },
+    {
+     "name": "maxEdge",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Longest image edge in pixels (default 1800, max 4096): a bigger value allows more magnification but the harness may downscale it."
+    },
+    {
+     "name": "cursor",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Draw a crosshair at the pointer (default true)."
+    },
+    {
+     "name": "tiles",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Split the area into tiles, each returned as its own image."
+    },
+    {
+     "name": "quality",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "JPEG quality 1-100 (default 85)."
+    },
+    {
+     "name": "format",
+     "type": "string",
+     "required": false,
+     "values": [
+      "jpeg",
+      "png"
+     ],
+     "description": "Image format (default jpeg)."
+    },
+    {
+     "name": "cursorImage",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Include the compositor cursor image in the capture (grim -c)."
+    },
+    {
+     "name": "clean",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Hide bars while capturing, then restore them, for an unobstructed view."
+    },
+    {
+     "name": "attach",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Return the image to the model (default: when the routed model accepts images)."
+    },
+    {
+     "name": "save",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Keep a copy in the plugin cache (default false)."
+    }
+   ],
+   "returns": "image block + { frame:{x,y,w,h}, scale, zoom, grid, image:{width,height}, markers[], measure, probe[] }",
+   "config": "capture.*, perf.captureCacheMs",
+   "errors": [
+    "BLOCKED",
+    "CAPTURE_FAILED",
+    "HYPRLAND_ACTION_FAILED",
+    "INTERNAL",
+    "INVALID_ARGUMENT",
+    "WINDOW_NOT_FOUND"
+   ]
+  },
+  {
+   "name": "hypr_lua",
+   "module": "lib/tools/lua.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "code",
+     "type": "string",
+     "required": true,
+     "values": null,
+     "description": "Lua function body. Use "
+    }
+   ],
+   "returns": "the `return` value of the code, or null",
+   "config": "timeouts.lua, dryRun",
+   "errors": [
+    "DRY_RUN",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_monitor",
+   "module": "lib/tools/monitor.js",
+   "actions": [
+    "state",
+    "focus",
+    "dpms",
+    "configure",
+    "fake_output"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "state",
+      "focus",
+      "dpms",
+      "configure",
+      "fake_output"
+     ],
+     "description": ""
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Output name (eDP-1, DP-1) or "
+    },
+    {
+     "name": "dpms",
+     "type": "string",
+     "required": false,
+     "values": [
+      "on",
+      "off",
+      "toggle"
+     ],
+     "description": ""
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Mode: preferred, highres, highrr, maxwidth, WxH@Hz, or "
+    },
+    {
+     "name": "position",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Position: auto, auto-right, auto-left, auto-up, auto-down, or "
+    },
+    {
+     "name": "scale",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Scale factor or "
+    },
+    {
+     "name": "transform",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Transform 0-7."
+    },
+    {
+     "name": "mirror",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Output to mirror."
+    },
+    {
+     "name": "disabled",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "reserved_area",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Reserved area: integer or css gaps "
+    },
+    {
+     "name": "vrr",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "VRR mode -1..3."
+    },
+    {
+     "name": "bitdepth",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "cm",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Color management preset."
+    },
+    {
+     "name": "backend",
+     "type": "string",
+     "required": false,
+     "values": [
+      "headless",
+      "wayland",
+      "auto"
+     ],
+     "description": "Backend for fake_output create."
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Fake output name."
+    },
+    {
+     "name": "remove",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Remove a fake output instead of creating it."
+    },
+    {
+     "name": "screenshot",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": ""
+    }
+   ],
+   "returns": "{ monitors[] } / { applied, monitor }",
+   "config": "—",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_overview",
+   "module": "lib/tools/overview.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "maxWindows",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Windows to include (default 6, max 12)."
+    },
+    {
+     "name": "columns",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Grid columns (default 2 or 3)."
+    },
+    {
+     "name": "quality",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "JPEG quality 1-100 (default 80)."
+    },
+    {
+     "name": "attach",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Return the image to the model (default: when the routed model accepts images)."
+    },
+    {
+     "name": "save",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Keep a copy in the plugin cache (default false)."
+    }
+   ],
+   "returns": "image block + { cells:[{ class, title, window, frame }], columns, windows }",
+   "config": "capture.*",
+   "errors": [
+    "CAPTURE_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_pixel",
+   "module": "lib/tools/pixel.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "x",
+     "type": "number",
+     "required": true,
+     "values": null,
+     "description": "Logical x."
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "required": true,
+     "values": null,
+     "description": "Logical y."
+    },
+    {
+     "name": "w",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Rectangle width for an average sample (default 1)."
+    },
+    {
+     "name": "h",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Rectangle height for an average sample (default 1)."
+    },
+    {
+     "name": "points",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Sample up to 64 logical points in one capture; each gets its own colour."
+    }
+   ],
+   "returns": "{ points:[{ x, y, hex, rgb, w, h }], samples }",
+   "config": "perf.captureCacheMs",
+   "errors": [
+    "CAPTURE_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_read",
+   "module": "lib/tools/read.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": [
+      "screen",
+      "window"
+     ],
+     "description": "What to read (default screen)."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Window selector for target window (default: the active window)."
+    },
+    {
+     "name": "app",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Application name to read, e.g. firefox."
+    },
+    {
+     "name": "sources",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Which sources to use (default ["
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Keep only lines and elements containing this text (case-insensitive)."
+    },
+    {
+     "name": "roles",
+     "type": "array",
+     "required": false,
+     "values": null,
+     "description": "Keep only these roles, e.g. ["
+    },
+    {
+     "name": "tables",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Include tables (default true)."
+    },
+    {
+     "name": "maxLines",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum text lines to return (default 120)."
+    },
+    {
+     "name": "maxElements",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum elements to return (default 80, 0 skips them)."
+    },
+    {
+     "name": "depth",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum tree depth (default 18)."
+    },
+    {
+     "name": "maxNodes",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Maximum nodes to walk (default 4000)."
+    }
+   ],
+   "returns": "{ target, app, window, generation, takenAt, lines[], elements[], tables[], modal, sources, truncated }",
+   "config": "a11y.*, browser.*",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_state",
+   "module": "lib/tools/state.js",
+   "actions": [],
+   "params": [
+    {
+     "name": "what",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "State sections to return. Defaults to ["
+    },
+    {
+     "name": "window",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Filter for the windows section."
+    },
+    {
+     "name": "limit",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Maximum number of windows to return (default 100, max 500)."
+    },
+    {
+     "name": "raw",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "Raw hyprctl read command, used with what:["
+    }
+   ],
+   "returns": "{ <section>: … } plus `cached` / `generation`; `raw` returns the verbatim hyprctl reply",
+   "config": "perf.stateCacheMs",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_wait",
+   "module": "lib/tools/wait.js",
+   "actions": [
+    "settle",
+    "window",
+    "gone",
+    "layer",
+    "layer-gone",
+    "a11y",
+    "text",
+    "modal",
+    "value"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "settle",
+      "window",
+      "gone",
+      "layer",
+      "layer-gone",
+      "a11y",
+      "text",
+      "modal",
+      "value"
+     ],
+     "description": ""
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "settle: monitor name (default focused monitor)."
+    },
+    {
+     "name": "region",
+     "type": "",
+     "required": false,
+     "values": null,
+     "description": "settle: logical rectangle to watch instead of the whole monitor."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "window/gone: window selector to wait for."
+    },
+    {
+     "name": "namespace",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "layer/layer-gone: layer namespace, e.g. rofi, wofi or fuzzel."
+    },
+    {
+     "name": "app",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "a11y: restrict to one application name."
+    },
+    {
+     "name": "role",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "a11y: role substring, e.g. button or document web."
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "a11y: text or /regex/ matched against role, name and text."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "text/value: the literal text to wait for (or the value a field must read back)."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "appear",
+      "disappear",
+      "gone",
+      "state"
+     ],
+     "description": "a11y: what to wait for (default appear)."
+    },
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "value: element id from hypr_read."
+    },
+    {
+     "name": "value",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "value: the text the element must read back."
+    },
+    {
+     "name": "timeoutMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "Deadline in milliseconds (default 5000, max 60000)."
+    },
+    {
+     "name": "intervalMs",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "settle: sampling interval (default 120ms)."
+    },
+    {
+     "name": "stable",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "settle: consecutive identical frames required (default 2)."
+    }
+   ],
+   "returns": "{ matched, elapsedMs, observed } / image block for `settle`",
+   "config": "perf.stateCacheMs",
+   "errors": [
+    "CAPTURE_FAILED",
+    "HYPRLAND_NOT_FOUND",
+    "INPUT_UNAVAILABLE",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_window",
+   "module": "lib/tools/window.js",
+   "actions": [
+    "focus",
+    "close",
+    "kill",
+    "float",
+    "fullscreen",
+    "pin",
+    "pseudo",
+    "center",
+    "move",
+    "resize",
+    "swap",
+    "cycle_next",
+    "tag",
+    "clear_tags",
+    "group_toggle",
+    "group_next",
+    "group_prev",
+    "group_active",
+    "group_lock",
+    "group_move",
+    "zorder",
+    "set_prop",
+    "signal",
+    "deny_from_group"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "focus",
+      "close",
+      "kill",
+      "float",
+      "fullscreen",
+      "pin",
+      "pseudo",
+      "center",
+      "move",
+      "resize",
+      "swap",
+      "cycle_next",
+      "tag",
+      "clear_tags",
+      "group_toggle",
+      "group_next",
+      "group_prev",
+      "group_active",
+      "group_lock",
+      "group_move",
+      "zorder",
+      "set_prop",
+      "signal",
+      "deny_from_group"
+     ],
+     "description": "Operation to perform."
+    },
+    {
+     "name": "window",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "x",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Target x (move) or width (resize), in logical layout pixels."
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Target y (move) or height (resize), in logical layout pixels."
+    },
+    {
+     "name": "relative",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Treat x/y as a delta."
+    },
+    {
+     "name": "workspace",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Destination workspace selector (move)."
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Destination monitor name (move)."
+    },
+    {
+     "name": "direction",
+     "type": "string",
+     "required": false,
+     "values": [
+      "left",
+      "right",
+      "up",
+      "down"
+     ],
+     "description": ""
+    },
+    {
+     "name": "follow",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Follow the window when moving to another workspace/monitor (default true)."
+    },
+    {
+     "name": "group_aware",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "into_group",
+     "type": "string",
+     "required": false,
+     "values": [
+      "left",
+      "right",
+      "up",
+      "down"
+     ],
+     "description": ""
+    },
+    {
+     "name": "into_or_create_group",
+     "type": "string",
+     "required": false,
+     "values": [
+      "left",
+      "right",
+      "up",
+      "down"
+     ],
+     "description": ""
+    },
+    {
+     "name": "out_of_group",
+     "type": "string",
+     "required": false,
+     "values": [
+      "left",
+      "right",
+      "up",
+      "down"
+     ],
+     "description": ""
+    },
+    {
+     "name": "verb",
+     "type": "string",
+     "required": false,
+     "values": [
+      "toggle",
+      "enable",
+      "disable"
+     ],
+     "description": "Tri-state verb for float/fullscreen/pin/pseudo/group_lock."
+    },
+    {
+     "name": "fullscreen_mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "fullscreen",
+      "maximized"
+     ],
+     "description": ""
+    },
+    {
+     "name": "layout_aware",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Use the layout fullscreen handler (scrolling supports it)."
+    },
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Other window selector for swap."
+    },
+    {
+     "name": "next",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "prev",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "index",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "forward",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "all",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "prop",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "value",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "signal",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "tag",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": ""
+    },
+    {
+     "name": "animate",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Ease coordinate moves/resizes (default true; floating windows only)."
+    },
+    {
+     "name": "durationMs",
+     "type": "number",
+     "required": false,
+     "values": null,
+     "description": "Easing duration in milliseconds (default 160)."
+    },
+    {
+     "name": "easing",
+     "type": "string",
+     "required": false,
+     "values": [
+      "easeOutCubic",
+      "linear"
+     ],
+     "description": ""
+    },
+    {
+     "name": "screenshot",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": ""
+    }
+   ],
+   "returns": "{ windows[] } / { address, title, class, workspace, floating, rect }",
+   "config": "safety.allowKill",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INVALID_ARGUMENT",
+    "NOT_SUPPORTED",
+    "WINDOW_NOT_FOUND"
+   ]
+  },
+  {
+   "name": "hypr_workspace",
+   "module": "lib/tools/workspace.js",
+   "actions": [
+    "focus",
+    "create",
+    "rename",
+    "move",
+    "move_window",
+    "swap_monitors",
+    "toggle_special",
+    "change_id"
+   ],
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "focus",
+      "create",
+      "rename",
+      "move",
+      "move_window",
+      "swap_monitors",
+      "toggle_special",
+      "change_id"
+     ],
+     "description": ""
+    },
+    {
+     "name": "workspace",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Workspace name/id, or "
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "New name (rename) or special-workspace name (toggle_special)."
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Target monitor name."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": null,
+     "description": "Window selector for move_window (default activewindow)."
+    },
+    {
+     "name": "follow",
+     "type": "boolean",
+     "required": false,
+     "values": null,
+     "description": "Follow the window when moving it (default true)."
+    },
+    {
+     "name": "id",
+     "type": "integer",
+     "required": false,
+     "values": null,
+     "description": "New numeric id (change_id)."
+    },
+    {
+     "name": "screenshot",
+     "type": "object",
+     "required": false,
+     "values": null,
+     "description": ""
+    }
+   ],
+   "returns": "{ workspaces:[{ id, name, monitor }] } / { applied }",
+   "config": "—",
+   "errors": [
+    "HYPRLAND_ACTION_FAILED",
+    "INVALID_ARGUMENT"
+   ]
+  }
+ ]
+}
