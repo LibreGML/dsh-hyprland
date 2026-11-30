@@ -1,6 +1,6 @@
 {
  "package": "dsh-hyprland",
- "version": "0.1.0",
+ "version": "0.1.1",
  "license": "GPL-3.0-only",
  "layers": [
   "core",
@@ -30,7 +30,6 @@
     "a11y",
     "onlyActive"
    ],
-   "reExports": [],
    "imports": [
     "./core/errors.js",
     "./a11y/client.js",
@@ -59,7 +58,6 @@
     "inspect",
     "waitFor"
    ],
-   "reExports": [],
    "imports": [
     "./client.js"
    ]
@@ -73,7 +71,6 @@
     "bridgeFor",
     "closeBridges"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -93,7 +90,6 @@
     "findProcesses",
     "relaunch"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "../hypr/ledger.js",
@@ -107,7 +103,6 @@
    "exports": [
     "probeInspector"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -118,7 +113,6 @@
     "status",
     "enable"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./sessionstore.js",
@@ -143,7 +137,6 @@
     "OBSERVER_SOURCE",
     "MUTATIONS_SOURCE"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -152,9 +145,6 @@
    "purpose": "dsh-hyprland/browser/session",
    "exports": [
     "BrowserSession"
-   ],
-   "reExports": [
-    "escapeForScript, chooseElement, pickElements"
    ],
    "imports": [
     "../core/errors.js",
@@ -174,7 +164,6 @@
     "profileTabs",
     "findProfile"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -186,7 +175,6 @@
     "BidiTransport",
     "probe"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -200,7 +188,6 @@
     "snapshotPage",
     "snapshotContext"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -210,7 +197,6 @@
    "exports": [
     "ChangeFeed"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -223,7 +209,6 @@
     "readClipboardHistory",
     "decodeClipboardEntry"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -238,7 +223,6 @@
     "cacheDir",
     "captureDir"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -250,7 +234,6 @@
     "knownDeviceState",
     "knownDevices"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -263,7 +246,6 @@
     "fail",
     "formatError"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -271,16 +253,6 @@
    "layer": "core",
    "purpose": "dsh-hyprland/core",
    "exports": [],
-   "reExports": [
-    "Code, HyprlandError, fail, formatError",
-    "Config, normalizeConfig, cacheDir, captureDir, resolveRuntimeRoot, DEFAULT_MAX_CAPTURE_BYTES",
-    "StateCache",
-    "ChangeFeed",
-    "ElementRegistry",
-    "ActionLog, snapshotPage, snapshotContext",
-    "clipboardTypes, readClipboardHistory, decodeClipboardEntry, historyAvailable",
-    "noteDeviceState, knownDeviceState, knownDevices"
-   ],
    "imports": [
     "./errors.js",
     "./config.js",
@@ -299,7 +271,6 @@
    "exports": [
     "ElementRegistry"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -309,7 +280,6 @@
    "exports": [
     "StateCache"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -356,7 +326,6 @@
     "power",
     "act"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "../core/device-note.js",
@@ -375,7 +344,6 @@
     "saveCapture",
     "pruneCaptures"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -385,15 +353,6 @@
    "layer": "desktop",
    "purpose": "dsh-hyprland/desktop",
    "exports": [],
-   "reExports": [
-    "ACTIONS, act, capabilities as actCapabilities",
-    "readKeybinds, listScripts, runScript",
-    "readBars, barsVisible, signalBars, lockStatus, BAR_SIGNAL_TOGGLE, BAR_SIGNAL_RELOAD",
-    "capture, imageSize, saveCapture, pruneCaptures",
-    "inspectRegion, targetFrame, mapPoint, tileFrames, gridSpacingFor, gridLabels",
-    "overview",
-    "samplePixel, samplePixels, sampleImage, parsePixel"
-   ],
    "imports": [
     "./act.js",
     "./keys.js",
@@ -425,7 +384,6 @@
     "listScripts",
     "runScript"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "../hypr/lua.js"
@@ -443,7 +401,6 @@
     "tileFrames",
     "mapPoint"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./capture.js",
@@ -457,7 +414,6 @@
    "exports": [
     "overview"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./capture.js",
@@ -474,7 +430,6 @@
     "sampleImage",
     "samplePixel"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./capture.js",
@@ -498,7 +453,6 @@
     "clearCrashedLock",
     "lockSession"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "../a11y.js"
@@ -520,7 +474,6 @@
     "POINTER_HELP",
     "HELP"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -531,7 +484,6 @@
     "HyprClient",
     "abortedError"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -546,7 +498,6 @@
     "dispatch",
     "dispatchReport"
    ],
-   "reExports": [],
    "imports": [
     "./lua.js"
    ]
@@ -558,8 +509,19 @@
    "exports": [
     "ENCODER_LUA"
    ],
-   "reExports": [],
    "imports": []
+  },
+  {
+   "path": "lib/hypr/errors.js",
+   "layer": "hypr",
+   "purpose": "dsh-hyprland/hypr/errors",
+   "exports": [
+    "actionFailureCode",
+    "cleanActionError"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
   },
   {
    "path": "lib/hypr/events.js",
@@ -568,7 +530,6 @@
    "exports": [
     "HyprEvents"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -583,7 +544,6 @@
     "resolveWaylandSocket",
     "socketExists"
    ],
-   "reExports": [],
    "imports": [
     "../core/config.js",
     "../core/errors.js"
@@ -601,7 +561,6 @@
     "pending",
     "recover"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -619,7 +578,6 @@
     "runLua",
     "luaDispatch"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./encoder.js"
@@ -632,7 +590,6 @@
    "exports": [
     "recoverState"
    ],
-   "reExports": [],
    "imports": [
     "../core/device-note.js"
    ]
@@ -652,7 +609,6 @@
     "configSet",
     "configSetMany"
    ],
-   "reExports": [],
    "imports": [
     "./lua.js",
     "./ledger.js"
@@ -689,7 +645,6 @@
     "readOption",
     "filterWindows"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -712,7 +667,6 @@
     "typeText",
     "clearDrag"
    ],
-   "reExports": [],
    "imports": [
     "./lua.js",
     "../core/errors.js"
@@ -727,9 +681,6 @@
     "inject",
     "hasHyprland",
     "apply"
-   ],
-   "reExports": [
-    "Config"
    ],
    "imports": [
     "./core/config.js",
@@ -770,7 +721,6 @@
    "exports": [
     "readWindow"
    ],
-   "reExports": [],
    "imports": [
     "./a11y.js",
     "./browser/dom.js",
@@ -789,7 +739,6 @@
     "classify",
     "guard"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -801,7 +750,6 @@
    "exports": [
     "HyprlandService"
    ],
-   "reExports": [],
    "imports": [
     "./desktop/capture.js",
     "./core/config.js",
@@ -829,7 +777,6 @@
     "SKILL_CONTENT",
     "registerSkill"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -839,7 +786,6 @@
    "exports": [
     "createA11yTool"
    ],
-   "reExports": [],
    "imports": [
     "../a11y.js",
     "../a11y/actions.js",
@@ -855,7 +801,6 @@
    "exports": [
     "createActTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/act.js",
     "../core/errors.js",
@@ -869,7 +814,6 @@
    "exports": [
     "createAppTool"
    ],
-   "reExports": [],
    "imports": [
     "../a11y/session.js",
     "../core/errors.js",
@@ -883,7 +827,6 @@
    "exports": [
     "createBarTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/shell.js",
     "../core/errors.js",
@@ -897,7 +840,6 @@
    "exports": [
     "createBrowserTool"
    ],
-   "reExports": [],
    "imports": [
     "../browser/activate.js",
     "../core/action-log.js",
@@ -915,7 +857,6 @@
    "exports": [
     "createCaptureTool"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./helpers.js"
@@ -928,7 +869,6 @@
    "exports": [
     "createClipboardTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/text.js",
     "../core/clipboard.js",
@@ -943,7 +883,6 @@
    "exports": [
     "createConfigTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/dispatch.js",
     "../hypr/ledger.js",
@@ -959,7 +898,6 @@
    "exports": [
     "createEventsTool"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./helpers.js"
@@ -972,7 +910,6 @@
    "exports": [
     "createExecTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/lua.js",
     "../core/errors.js",
@@ -986,7 +923,6 @@
    "exports": [
     "createHelpTool"
    ],
-   "reExports": [],
    "imports": [
     "./helpers.js",
     "../help.js"
@@ -1014,9 +950,9 @@
     "imageInputActive",
     "shouldAttach",
     "lockedWarning",
-    "windowFilter"
+    "windowFilter",
+    "regionImpliesTarget"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -1030,7 +966,6 @@
     "actOnElement",
     "waitForText"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "../hypr/text.js",
@@ -1048,7 +983,6 @@
     "createKeysTool",
     "mapHyprlang"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/keys.js",
     "../core/errors.js",
@@ -1062,7 +996,6 @@
    "exports": [
     "createLayoutTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/lua.js",
     "../hypr/ledger.js",
@@ -1078,7 +1011,6 @@
    "exports": [
     "createLockTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/shell.js",
     "../core/errors.js",
@@ -1092,7 +1024,6 @@
    "exports": [
     "createLookTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/look.js",
     "../desktop/shell.js",
@@ -1107,7 +1038,6 @@
    "exports": [
     "createLuaTool"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./helpers.js"
@@ -1120,7 +1050,6 @@
    "exports": [
     "createMonitorTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/lua.js",
     "../core/errors.js",
@@ -1135,7 +1064,6 @@
    "exports": [
     "createOverviewTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/overview.js",
     "./helpers.js"
@@ -1148,7 +1076,6 @@
    "exports": [
     "createPixelTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/pixel.js",
     "../core/errors.js",
@@ -1162,7 +1089,6 @@
    "exports": [
     "createReadTool"
    ],
-   "reExports": [],
    "imports": [
     "../read.js",
     "./helpers.js"
@@ -1175,7 +1101,6 @@
    "exports": [
     "createStateTool"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./helpers.js"
@@ -1188,7 +1113,6 @@
    "exports": [
     "createWaitTool"
    ],
-   "reExports": [],
    "imports": [
     "../desktop/capture.js",
     "../hypr/instance.js",
@@ -1203,7 +1127,6 @@
    "exports": [
     "createWindowTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/lua.js",
     "../core/errors.js",
@@ -1217,7 +1140,6 @@
    "exports": [
     "createWorkspaceTool"
    ],
-   "reExports": [],
    "imports": [
     "../hypr/lua.js",
     "../core/errors.js",
@@ -1231,7 +1153,6 @@
    "exports": [
     "installViewer"
    ],
-   "reExports": [],
    "imports": []
   },
   {
@@ -1248,7 +1169,6 @@
     "NOTCH",
     "VirtualPointer"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js",
     "./wire.js"
@@ -1268,7 +1188,6 @@
     "abortedError",
     "assertConnection"
    ],
-   "reExports": [],
    "imports": [
     "../core/errors.js"
    ]
@@ -1277,178 +1196,114 @@
  "tools": [
   {
    "name": "hypr_a11y",
-   "module": "lib/tools/a11y.js",
-   "actions": [
-    "apps",
-    "tree",
-    "find",
-    "text",
-    "tables",
-    "ensure",
-    "inspect",
-    "activate",
-    "set-text",
-    "type",
-    "value",
-    "select",
-    "focus",
-    "scroll-to",
-    "links",
-    "link-targets",
-    "table",
-    "document",
-    "attributes",
-    "hover",
-    "wait"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "apps",
-      "tree",
-      "find",
-      "text",
-      "tables",
-      "ensure",
-      "inspect",
-      "activate",
-      "set-text",
-      "type",
-      "value",
-      "select",
-      "focus",
-      "scroll-to",
-      "links",
-      "link-targets",
-      "table",
-      "document",
-      "attributes",
-      "hover",
-      "wait"
-     ],
-     "description": "Operation to perform."
+     "values": []
     },
     {
      "name": "app",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Restrict to one application name (case-insensitive substring)."
+     "values": []
     },
     {
      "name": "role",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Restrict to a role substring, e.g. "
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Text or /regex/ matched against role, name, description and editable text."
+     "values": []
     },
     {
      "name": "state",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Match a state, e.g. "
+     "values": []
     },
     {
      "name": "interface",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Match an interface, e.g. "
+     "values": []
     },
     {
      "name": "depth",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum tree depth (default 12)."
+     "values": []
     },
     {
      "name": "maxNodes",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum nodes to inspect (default 600)."
+     "values": []
     },
     {
      "name": "index",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Which match to use when several are equally good (default 0)."
+     "values": []
     },
     {
      "name": "path",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Act on one exact node from inspect/find (its path), so a scroll or a re-render cannot pick another."
+     "values": []
     },
     {
      "name": "actionName",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "activate: the accessibility action to invoke, e.g. "
+     "values": []
     },
     {
      "name": "active",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Keep the focused tab/document only (Firefox holds every tab in one tree)."
+     "values": []
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "set-text/type: the text to write."
+     "values": []
     },
     {
      "name": "replace",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "type: replace the existing text instead of inserting (default false)."
+     "values": []
     },
     {
      "name": "value",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "value: a new range value to set."
+     "values": []
     },
     {
      "name": "selected",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "select: the child index to select."
+     "values": []
     },
     {
      "name": "all",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "select: select every child."
+     "values": []
     },
     {
      "name": "clear",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "select: clear the selection first."
+     "values": []
     },
     {
      "name": "to",
@@ -1462,57 +1317,49 @@
       "up",
       "down",
       "anywhere"
-     ],
-     "description": "scroll-to: where to scroll."
+     ]
     },
     {
      "name": "row",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "table: the row to read."
+     "values": []
     },
     {
      "name": "column",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "table: the column to read."
+     "values": []
     },
     {
      "name": "roles",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "text: keep only these roles, e.g. ["
+     "values": []
     },
     {
      "name": "bandPx",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "text: y tolerance in pixels when joining one visual line (default 6)."
+     "values": []
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "text/tables: maximum lines or tables (default 2000 / 10)."
+     "values": []
     },
     {
      "name": "maxRows",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "tables: maximum rows per table (default 200)."
+     "values": []
     },
     {
      "name": "enable",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "ensure: turn the accessibility switch on when it is off (default true)."
+     "values": []
     },
     {
      "name": "mode",
@@ -1524,19 +1371,16 @@
       "gone",
       "state",
       "name"
-     ],
-     "description": "wait: what to wait for (default appear)."
+     ]
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "wait: deadline in milliseconds (default 5000, max 60000)."
+     "values": []
     }
    ],
-   "returns": "elements[] / lines[] / tables[] / { apps } / { content, bridged, needs }",
-   "config": "a11y.*",
+   "module": "lib/tools/a11y.js",
    "errors": [
     "A11Y_UNAVAILABLE",
     "BLOCKED",
@@ -1545,302 +1389,168 @@
   },
   {
    "name": "hypr_act",
-   "module": "lib/tools/act.js",
-   "actions": [
-    "capabilities",
-    "history",
-    "undo",
-    "volume-status",
-    "volume-up",
-    "volume-down",
-    "volume-set",
-    "volume-mute",
-    "mic-status",
-    "mic-mute",
-    "media-status",
-    "play-pause",
-    "media-next",
-    "media-previous",
-    "media-stop",
-    "brightness-status",
-    "brightness-up",
-    "brightness-down",
-    "brightness-set",
-    "kbd-brightness-status",
-    "kbd-brightness-up",
-    "kbd-brightness-down",
-    "kbd-brightness-set",
-    "airplane-status",
-    "airplane-toggle",
-    "touchpad-status",
-    "touchpad-toggle",
-    "touchpad-enable",
-    "touchpad-disable",
-    "notify",
-    "notification-status",
-    "notification-panel-toggle",
-    "dnd-toggle",
-    "wallpaper-status",
-    "wallpaper-set",
-    "wallpaper-random",
-    "color-pick",
-    "screenshot",
-    "launcher",
-    "launcher-close",
-    "zoom-toggle",
-    "screen-lock",
-    "suspend",
-    "poweroff",
-    "reboot"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "capabilities",
-      "history",
-      "undo",
-      "volume-status",
-      "volume-up",
-      "volume-down",
-      "volume-set",
-      "volume-mute",
-      "mic-status",
-      "mic-mute",
-      "media-status",
-      "play-pause",
-      "media-next",
-      "media-previous",
-      "media-stop",
-      "brightness-status",
-      "brightness-up",
-      "brightness-down",
-      "brightness-set",
-      "kbd-brightness-status",
-      "kbd-brightness-up",
-      "kbd-brightness-down",
-      "kbd-brightness-set",
-      "airplane-status",
-      "airplane-toggle",
-      "touchpad-status",
-      "touchpad-toggle",
-      "touchpad-enable",
-      "touchpad-disable",
-      "notify",
-      "notification-status",
-      "notification-panel-toggle",
-      "dnd-toggle",
-      "wallpaper-status",
-      "wallpaper-set",
-      "wallpaper-random",
-      "color-pick",
-      "screenshot",
-      "launcher",
-      "launcher-close",
-      "zoom-toggle",
-      "screen-lock",
-      "suspend",
-      "poweroff",
-      "reboot"
-     ],
-     "description": "The action to perform."
+     "values": []
     },
     {
      "name": "step",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Volume step in percent (default 5) or brightness step (default 10)."
+     "values": []
     },
     {
      "name": "percent",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Absolute level for volume-set, brightness-set and kbd-brightness-set."
+     "values": []
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "notify: the notification body."
+     "values": []
     },
     {
      "name": "title",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "notify: the notification title."
+     "values": []
     },
     {
      "name": "icon",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "notify: icon name such as info, ok, warning or error."
+     "values": []
     },
     {
      "name": "timeout",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "notify: how long the notification stays, in ms (default 3000)."
+     "values": []
     },
     {
      "name": "path",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "wallpaper-set: image path; wallpaper-random: directory to pick from."
+     "values": []
     },
     {
      "name": "mode",
      "type": "string",
      "required": false,
      "values": [
-      "\"full\"",
-      "\"region\"",
-      "\"window\"",
-      "\"active\""
-     ],
-     "description": "screenshot: what to capture (default full)."
+      "full",
+      "region",
+      "window",
+      "active"
+     ]
     },
     {
      "name": "destination",
      "type": "string",
      "required": false,
      "values": [
-      "\"clipboard\"",
-      "\"file\"",
-      "\"both\""
-     ],
-     "description": "screenshot: where the image goes (default clipboard)."
+      "clipboard",
+      "file",
+      "both"
+     ]
     },
     {
      "name": "delay",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "screenshot: seconds to wait first (default 0)."
+     "values": []
     },
     {
      "name": "launcher",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun)."
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "launcher: text to type into the open launcher."
+     "values": []
     },
     {
      "name": "pick",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "launcher: confirm the filtered entry with Return."
+     "values": []
     },
     {
      "name": "close",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "launcher: close a running launcher instead of opening one."
+     "values": []
     },
     {
      "name": "grace",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "screen-lock: seconds before authentication is required."
+     "values": []
     },
     {
      "name": "sample",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "color-pick: average over a square of this size (default 1 pixel)."
+     "values": []
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "history: how many records to return (default 50, newest first)."
+     "values": []
     },
     {
      "name": "only",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "history: keep one action name, e.g. click, fill or press."
+     "values": []
     },
     {
      "name": "status",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "history: keep one outcome, e.g. ok, blocked or unverified."
+     "values": []
     },
     {
      "name": "seq",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "history: read one record by its seq."
+     "values": []
     },
     {
      "name": "sinceSeq",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "history: only records newer than this seq."
+     "values": []
     },
     {
      "name": "snapshot",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "history: include the pre-click text snapshots (default true)."
+     "values": []
     },
     {
      "name": "dry",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "undo: report what would be reverted without writing anything."
+     "values": []
     }
    ],
-   "returns": "the action's own status object; `history` → { count, total, entries[], undoable }; `undo` → { undone, seq, action, before, after, verified, undoable }",
-   "config": "safety.*, capture.*, viewer.*",
+   "module": "lib/tools/act.js",
    "errors": [
-    "BLOCKED",
-    "CAPTURE_FAILED",
-    "HYPRLAND_ACTION_FAILED",
-    "INPUT_UNAVAILABLE",
-    "INTERNAL",
-    "INVALID_ARGUMENT",
-    "WINDOW_NOT_FOUND"
+    "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_app",
-   "module": "lib/tools/app.js",
-   "actions": [
-    "status",
-    "enable",
-    "disable",
-    "env-for",
-    "relaunch",
-    "probe-webview"
-   ],
    "params": [
     {
      "name": "action",
@@ -1853,15 +1563,13 @@
       "env-for",
       "relaunch",
       "probe-webview"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Application name or a process-name substring, e.g. "
+     "values": []
     },
     {
      "name": "toolkit",
@@ -1875,47 +1583,34 @@
       "firefox",
       "gecko",
       "webkitgtk"
-     ],
-     "description": "env-for: the toolkit to explain."
+     ]
     },
     {
      "name": "args",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "relaunch: an explicit command line (default: the running one)."
+     "values": []
     },
     {
      "name": "host",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "probe-webview: the inspector host to test (default 127.0.0.1)."
+     "values": []
     },
     {
      "name": "port",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "probe-webview: the inspector port to test (default 9222)."
+     "values": []
     }
    ],
-   "returns": "{ apps:[{ name, pid, class, toolkit, a11y:{ content, bridged, needs }, browser, ocr }] } for `status`; `capabilities` → { a11y, browser, ocr, toolkit }",
-   "config": "a11y.*, browser.*",
+   "module": "lib/tools/app.js",
    "errors": [
-    "A11Y_UNAVAILABLE",
-    "BLOCKED",
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_bar",
-   "module": "lib/tools/bar.js",
-   "actions": [
-    "status",
-    "toggle",
-    "reload"
-   ],
    "params": [
     {
      "name": "action",
@@ -1925,173 +1620,100 @@
       "status",
       "toggle",
       "reload"
-     ],
-     "description": ""
+     ]
     }
    ],
-   "returns": "{ bars:[{ namespace, monitor, layers, modules:[{ name, text, description, rect }] }] }",
-   "config": null,
+   "module": "lib/tools/bar.js",
    "errors": [
-    "BLOCKED",
-    "HYPRLAND_ACTION_FAILED",
-    "INTERNAL",
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_browser",
-   "module": "lib/tools/browser.js",
-   "actions": [
-    "status",
-    "enable",
-    "attach",
-    "detach",
-    "tabs",
-    "select",
-    "tree",
-    "text",
-    "find",
-    "tables",
-    "click",
-    "fill",
-    "type",
-    "key",
-    "select-option",
-    "check",
-    "scroll",
-    "hover",
-    "wait",
-    "evaluate",
-    "open",
-    "reload",
-    "back",
-    "forward",
-    "prompt"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "status",
-      "enable",
-      "attach",
-      "detach",
-      "tabs",
-      "select",
-      "tree",
-      "text",
-      "find",
-      "tables",
-      "click",
-      "fill",
-      "type",
-      "key",
-      "select-option",
-      "check",
-      "scroll",
-      "hover",
-      "wait",
-      "evaluate",
-      "open",
-      "reload",
-      "back",
-      "forward",
-      "prompt"
-     ],
-     "description": ""
+     "values": []
     },
     {
      "name": "port",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Remote Agent port (default browser.port, 9222)."
+     "values": []
     },
     {
      "name": "profile",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Firefox profile directory (default: auto-detected)."
+     "values": []
     },
     {
      "name": "confirm",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Allow enable (restart Firefox) and a destructive click."
+     "values": []
     },
     {
      "name": "force",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "enable: restart even when the agent already answers (clears a session another client holds)."
+     "values": []
     },
     {
      "name": "url",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "open: the URL to navigate to. enable: the page to reopen."
+     "values": []
     },
     {
      "name": "tab",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Tab selector: an index, a title substring or a URL substring."
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Keep elements whose label/value contains this text."
+     "values": []
     },
     {
      "name": "role",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Keep elements with this role, e.g. button, textbox, link, checkbox."
+     "values": []
     },
     {
      "name": "index",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Which match to use when several are equally good (default 0)."
+     "values": []
     },
     {
      "name": "id",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Element id from hypr_browser find or hypr_read (el:<n>:<m>)."
+     "values": []
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "fill/type: the text to write. wait: the text to wait for."
+     "values": []
     },
     {
      "name": "value",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "select-option: the option value or label."
+     "values": []
     },
     {
      "name": "key",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "key: the key to press, e.g. Enter, Escape, Tab, Ctrl+S."
+     "values": []
     },
     {
      "name": "mode",
@@ -2103,79 +1725,65 @@
       "idle",
       "visible",
       "gone"
-     ],
-     "description": "wait: what to wait for."
+     ]
     },
     {
      "name": "deltaY",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "scroll: vertical pixels (positive scrolls down)."
+     "values": []
     },
     {
      "name": "deltaX",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "scroll: horizontal pixels."
+     "values": []
     },
     {
      "name": "maxLines",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum text lines to return (default 120)."
+     "values": []
     },
     {
      "name": "maxElements",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum elements to return (default 80)."
+     "values": []
     },
     {
      "name": "expression",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "evaluate: a JavaScript expression evaluated in the page (allowed unless browser.allowEval is false)."
+     "values": []
     },
     {
      "name": "accept",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "prompt: accept (default true) or dismiss the native dialog."
+     "values": []
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Deadline in milliseconds (default 8000)."
+     "values": []
     },
     {
      "name": "full",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Return the whole page instead of the filtered view."
+     "values": []
     }
    ],
-   "returns": "{ action, sessionId, tabs[], url, title, lines[], elements[], verified, mutationsBefore, mutationsAfter, value }",
-   "config": "browser.*, safety.*",
+   "module": "lib/tools/browser.js",
    "errors": [
     "BLOCKED",
-    "BROWSER_FAILED",
-    "INVALID_ARGUMENT",
-    "STALE_ELEMENT"
+    "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_capture",
-   "module": "lib/tools/capture.js",
-   "actions": [],
    "params": [
     {
      "name": "target",
@@ -2186,43 +1794,37 @@
       "window",
       "region",
       "all"
-     ],
-     "description": "Capture target (default monitor)."
+     ]
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Monitor name (target monitor)."
+     "values": []
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Window selector (target window)."
+     "values": []
     },
     {
      "name": "region",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": "Logical rectangle (target region)."
+     "values": []
     },
     {
      "name": "scale",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Output scale 0.05-1 (default 1); use "
+     "values": []
     },
     {
      "name": "native_scale",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Capture at the monitor native scale instead of 1:1 logical."
+     "values": []
     },
     {
      "name": "format",
@@ -2232,55 +1834,40 @@
       "jpeg",
       "png",
       "webp"
-     ],
-     "description": "Image format (default jpeg)."
+     ]
     },
     {
      "name": "quality",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Encoder quality 1-100 (default 80)."
+     "values": []
     },
     {
      "name": "attach",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Return the image to the model (default: when the routed model accepts images)."
+     "values": []
     },
     {
      "name": "save",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Keep a copy in the plugin cache (default true)."
+     "values": []
     },
     {
      "name": "path",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Also write the image to this absolute path."
+     "values": []
     }
    ],
-   "returns": "image block + { path, bytes, width, height, frame:{x,y,w,h}, scale, format }",
-   "config": "capture.*",
+   "module": "lib/tools/capture.js",
    "errors": [
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_clipboard",
-   "module": "lib/tools/clipboard.js",
-   "actions": [
-    "get",
-    "set",
-    "paste",
-    "history",
-    "decode",
-    "types"
-   ],
    "params": [
     {
      "name": "action",
@@ -2293,29 +1880,25 @@
       "history",
       "decode",
       "types"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Text for set/paste."
+     "values": []
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Window selector for paste (default focused window)."
+     "values": []
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum characters returned by get (default 4000)."
+     "values": []
     },
     {
      "name": "method",
@@ -2325,26 +1908,22 @@
       "auto",
       "keys",
       "clipboard"
-     ],
-     "description": "Typing method for paste (default auto)."
+     ]
     },
     {
      "name": "id",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "decode: cliphist entry id."
+     "values": []
     },
     {
      "name": "primary",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Read or write the PRIMARY selection instead of the clipboard."
+     "values": []
     }
    ],
-   "returns": "{ text } / { entries[] } / { types[] } / { decoded }",
-   "config": "—",
+   "module": "lib/tools/clipboard.js",
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INPUT_FAILED",
@@ -2353,70 +1932,42 @@
   },
   {
    "name": "hypr_config",
-   "module": "lib/tools/config.js",
-   "actions": [
-    "get",
-    "set",
-    "describe",
-    "rules",
-    "bind",
-    "unbind",
-    "binds",
-    "reload",
-    "errors"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "get",
-      "set",
-      "describe",
-      "rules",
-      "bind",
-      "unbind",
-      "binds",
-      "reload",
-      "errors"
-     ],
-     "description": ""
+     "values": []
     },
     {
      "name": "path",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Dotted config path, e.g. general.gaps_in or scrolling.column_width."
+     "values": []
     },
     {
      "name": "value",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "New value for "
+     "values": []
     },
     {
      "name": "values",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Nested config table for "
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Substring filter for "
+     "values": []
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum describe results (default 30)."
+     "values": []
     },
     {
      "name": "kind",
@@ -2427,54 +1978,46 @@
       "workspace",
       "layer",
       "monitor"
-     ],
-     "description": "Rule kind for "
+     ]
     },
     {
      "name": "rule",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": "Rule table: window {match={...}, ...effects}, workspace {workspace=..., ...}, layer, monitor."
+     "values": []
     },
     {
      "name": "keys",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Key combination for bind/unbind, e.g. "
+     "values": []
     },
     {
      "name": "dispatcher",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Dispatcher path below hl.dsp, e.g. "
+     "values": []
     },
     {
      "name": "dispatcher_args",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Dispatcher argument (table or string)."
+     "values": []
     },
     {
      "name": "bind_options",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "hl.bind options: {repeating, locked, release, non_consuming, auto_consuming, transparent, ignore_mods, long_press, mouse, description}."
+     "values": []
     },
     {
      "name": "full",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "reload: perform a full config reset."
+     "values": []
     }
    ],
-   "returns": "{ path, value } / { options[] } / { rules[] } / { binds[] } / { errors[] }",
-   "config": "dryRun",
+   "module": "lib/tools/config.js",
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT"
@@ -2482,11 +2025,6 @@
   },
   {
    "name": "hypr_events",
-   "module": "lib/tools/events.js",
-   "actions": [
-    "recent",
-    "wait"
-   ],
    "params": [
     {
      "name": "action",
@@ -2495,47 +2033,40 @@
      "values": [
       "recent",
       "wait"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Event name (optionally a prefix, e.g. "
+     "values": []
     },
     {
      "name": "match",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Field filters applied to the event payload."
+     "values": []
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "recent: maximum events (default 20)."
+     "values": []
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "wait: timeout in milliseconds (default 5000, max 120000)."
+     "values": []
     },
     {
      "name": "snapshot",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "wait: include a snapshot of the active window/workspace on match (default true)."
+     "values": []
     }
    ],
-   "returns": "{ events[] } for `recent`; { matched, event, elapsedMs } for `wait`",
-   "config": "events.*",
+   "module": "lib/tools/events.js",
    "errors": [
     "INTERNAL",
     "INVALID_ARGUMENT"
@@ -2543,11 +2074,6 @@
   },
   {
    "name": "hypr_exec",
-   "module": "lib/tools/exec.js",
-   "actions": [
-    "run",
-    "notify"
-   ],
    "params": [
     {
      "name": "action",
@@ -2556,82 +2082,70 @@
      "values": [
       "run",
       "notify"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "command",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Shell command for "
+     "values": []
     },
     {
      "name": "argv",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Direct argv for "
+     "values": []
     },
     {
      "name": "env",
      "type": "object",
      "required": false,
-     "values": null,
-     "description": "Environment for the launched program, e.g. {GTK_MODULES: "
+     "values": []
     },
     {
      "name": "rules",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": "Window rules applied to the launched window: {workspace, float, move, size, no_initial_focus, ...}."
+     "values": []
     },
     {
      "name": "wait",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Wait for the launched window."
+     "values": []
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Notification text."
+     "values": []
     },
     {
      "name": "durationMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Notification duration (default 3000)."
+     "values": []
     },
     {
      "name": "icon",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Notification icon (default info)."
+     "values": []
     },
     {
      "name": "color",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Notification color (0 for the icon default)."
+     "values": []
     },
     {
      "name": "font_size",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     }
    ],
-   "returns": "{ pid, window } / { sent }",
-   "config": "safety.allowExit, safety.allowPower",
+   "module": "lib/tools/exec.js",
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INTERNAL",
@@ -2640,72 +2154,49 @@
   },
   {
    "name": "hypr_help",
-   "module": "lib/tools/help.js",
-   "actions": [],
    "params": [
     {
      "name": "topic",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Reference section (default all)."
+     "values": []
     }
    ],
-   "returns": "{ topic, text } or { topics[] }",
-   "config": "—",
-   "errors": [
-    "INVALID_ARGUMENT"
-   ]
+   "module": "lib/tools/help.js",
+   "errors": []
   },
   {
    "name": "hypr_input",
-   "module": "lib/tools/input.js",
-   "actions": [
-    "pointer",
-    "key",
-    "text",
-    "scroll"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "pointer",
-      "key",
-      "text",
-      "scroll"
-     ],
-     "description": ""
+     "values": []
     },
     {
      "name": "kind",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Pointer gesture (action "
+     "values": []
     },
     {
      "name": "at",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "clearDrag",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "click: cancel a drag-and-drop stuck in the compositor first (it silently drops every button)."
+     "values": []
     },
     {
      "name": "button",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "click/down/up/drag: left, right, middle, side, extra, forward, back, task, or an evdev code such as 272."
+     "values": []
     },
     {
      "name": "axis",
@@ -2714,8 +2205,7 @@
      "values": [
       "vertical",
       "horizontal"
-     ],
-     "description": "scroll: which axis (default vertical)."
+     ]
     },
     {
      "name": "source",
@@ -2726,113 +2216,97 @@
       "finger",
       "continuous",
       "wheel_tilt"
-     ],
-     "description": "scroll: what produced it. wheel sends discrete notches (default); finger/continuous send one smooth vector then a stop, as a touchpad does."
+     ]
     },
     {
      "name": "steps",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "scroll: wheel notches (default 1, max 50); drag: interpolation steps."
+     "values": []
     },
     {
      "name": "intervalMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "scroll: gap between notches in ms (default 12). binds:scroll_event_delay drops a wheel bind when two scrolls are closer than 300 ms, so use 350+ to fire a wheel bind."
+     "values": []
     },
     {
      "name": "value",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "scroll: touchpad units for one continuous vector (default 15 per notch)."
+     "values": []
     },
     {
      "name": "stop",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "scroll: send the axis stop a touchpad reports (default true for finger/continuous)."
+     "values": []
     },
     {
      "name": "modifiers",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "click/down/up/drag: keyboard keys to hold during it, e.g. ["
+     "values": []
     },
     {
      "name": "durationMs",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "drag: how long the drag takes (default 500, 0 places instantly)."
+     "values": []
     },
     {
      "name": "from",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": "Drag start point."
+     "values": []
     },
     {
      "name": "to",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": "Drag end point."
+     "values": []
     },
     {
      "name": "button",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Mouse button: left, right, middle, side, extra, or a numeric event code."
+     "values": []
     },
     {
      "name": "count",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Click count (1-3)."
+     "values": []
     },
     {
      "name": "dx",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Horizontal scroll amount per notch."
+     "values": []
     },
     {
      "name": "dy",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Vertical scroll amount per notch (positive scrolls down)."
+     "values": []
     },
     {
      "name": "steps",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Scroll notches or drag interpolation steps."
+     "values": []
     },
     {
      "name": "durationMs",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Smooth movement/drag duration in milliseconds (0 = instant)."
+     "values": []
     },
     {
      "name": "keys",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Key combination such as "
+     "values": []
     },
     {
      "name": "mode",
@@ -2842,22 +2316,19 @@
       "tap",
       "down",
       "up"
-     ],
-     "description": "Key mode (default tap)."
+     ]
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Window selector used as the key target (default focused window)."
+     "values": []
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Text to type (action "
+     "values": []
     },
     {
      "name": "method",
@@ -2867,49 +2338,42 @@
       "auto",
       "keys",
       "clipboard"
-     ],
-     "description": "Typing method (default auto)."
+     ]
     },
     {
      "name": "target",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Element id from hypr_read (el:<n>:<m>), or a text/name/role selector such as "
+     "values": []
     },
     {
      "name": "confirm",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Allow an element whose label is destructive (删除/清空/退出/…). Without it such a click is refused and nothing happens."
+     "values": []
     },
     {
      "name": "expect",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "After the action, wait until this text appears on screen (up to timeoutMs) and report verified."
+     "values": []
     },
     {
      "name": "expectGone",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "After the action, wait until this text disappears and report verified."
+     "values": []
     },
     {
      "name": "verify",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Verify the action landed (default true for target clicks)."
+     "values": []
     }
    ],
-   "returns": "{ applied, cursor:{x,y}, focus, verified, hint }",
-   "config": "input.enabled, safety.*",
+   "module": "lib/tools/input.js",
    "errors": [
-    "BLOCKED",
+    "BROWSER_FAILED",
     "INPUT_FAILED",
     "INVALID_ARGUMENT",
     "WINDOW_NOT_FOUND"
@@ -2917,14 +2381,6 @@
   },
   {
    "name": "hypr_keys",
-   "module": "lib/tools/keys.js",
-   "actions": [
-    "configs",
-    "list",
-    "press",
-    "scripts",
-    "script"
-   ],
    "params": [
     {
      "name": "action",
@@ -2936,112 +2392,84 @@
       "press",
       "scripts",
       "script"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "config",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Restrict to one config path or file name, e.g. hyprland.lua."
+     "values": []
     },
     {
      "name": "combo",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "press: the combo to run, e.g. "
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "list: filter by combo or description substring."
+     "values": []
     },
     {
      "name": "script",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "script: the script file name, e.g. WallpaperSelect.sh."
+     "values": []
     },
     {
      "name": "args",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "script: space-separated arguments, e.g. "
+     "values": []
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "list/scripts: maximum rows (default 200)."
+     "values": []
     },
     {
      "name": "confirm",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "press: allow a destructive binding (one that closes, kills, locks or powers off)."
+     "values": []
     }
    ],
-   "returns": "{ configs[] } / { binds[] } / { scripts[] } / { ran, stdout, stderr }",
-   "config": "keys.config",
+   "module": "lib/tools/keys.js",
    "errors": [
     "BLOCKED",
-    "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT",
     "NOT_SUPPORTED"
    ]
   },
   {
    "name": "hypr_layout",
-   "module": "lib/tools/layout.js",
-   "actions": [
-    "state",
-    "set",
-    "message",
-    "scroll",
-    "help"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "state",
-      "set",
-      "message",
-      "scroll",
-      "help"
-     ],
-     "description": ""
+     "values": []
     },
     {
      "name": "layout",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "dwindle, master, scrolling, monocle, or lua:<name>."
+     "values": []
     },
     {
      "name": "workspace",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Workspace selector for "
+     "values": []
     },
     {
      "name": "message",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Layout message for "
+     "values": []
     },
     {
      "name": "direction",
@@ -3050,26 +2478,22 @@
      "values": [
       "left",
       "right"
-     ],
-     "description": "scroll: which way to move through the tape."
+     ]
     },
     {
      "name": "columns",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "scroll: how many columns to move (default 1)."
+     "values": []
     },
     {
      "name": "layout_opts_direction",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "For "
+     "values": []
     }
    ],
-   "returns": "{ workspaces:[{ name, layout }] } / { applied }",
-   "config": "—",
+   "module": "lib/tools/layout.js",
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT"
@@ -3077,12 +2501,6 @@
   },
   {
    "name": "hypr_lock",
-   "module": "lib/tools/lock.js",
-   "actions": [
-    "status",
-    "lock",
-    "clear"
-   ],
    "params": [
     {
      "name": "action",
@@ -3092,37 +2510,29 @@
       "status",
       "lock",
       "clear"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "grace",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "lock: seconds before authentication is required (hyprlock --grace)."
+     "values": []
     },
     {
      "name": "command",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "lock: explicit lock command (default "
+     "values": []
     }
    ],
-   "returns": "{ locked, clients[], layers }",
-   "config": "safety.allowUnlock",
+   "module": "lib/tools/lock.js",
    "errors": [
     "BLOCKED",
-    "HYPRLAND_ACTION_FAILED",
-    "INTERNAL",
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_look",
-   "module": "lib/tools/look.js",
-   "actions": [],
    "params": [
     {
      "name": "target",
@@ -3133,43 +2543,37 @@
       "window",
       "region",
       "all"
-     ],
-     "description": "Area to look at (default monitor)."
+     ]
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Monitor name for target monitor."
+     "values": []
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Window selector for target window."
+     "values": []
     },
     {
      "name": "region",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": "Logical rectangle for target region."
+     "values": []
     },
     {
      "name": "zoom",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Magnification 1-8 (capped so the image stays readable, default 1)."
+     "values": []
     },
     {
      "name": "grid",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Draw ruler ticks and coordinate labels (default true)."
+     "values": []
     },
     {
      "name": "gridStyle",
@@ -3178,78 +2582,67 @@
      "values": [
       "ticks",
       "lines"
-     ],
-     "description": "ticks (default) mark the edges without covering content; lines draw the full grid."
+     ]
     },
     {
      "name": "gridStep",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Grid spacing in logical pixels (default: about 1/8 of the area)."
+     "values": []
     },
     {
      "name": "markers",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Hollow rings at logical points, to see where a click will land."
+     "values": []
     },
     {
      "name": "rectangles",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Outlines at logical rectangles, e.g. a window or a target area."
+     "values": []
     },
     {
      "name": "measure",
      "type": "object",
      "required": false,
-     "values": null,
-     "description": "Draw a line between two logical points and report the distance."
+     "values": []
     },
     {
      "name": "probe",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Sample these logical points from the raw capture and return their colours, unaffected by grid, cursor or markers."
+     "values": []
     },
     {
      "name": "decorate",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Draw overlays at all (default true); false returns the raw capture for pixel-critical work."
+     "values": []
     },
     {
      "name": "maxEdge",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Longest image edge in pixels (default 1800, max 4096): a bigger value allows more magnification but the harness may downscale it."
+     "values": []
     },
     {
      "name": "cursor",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Draw a crosshair at the pointer (default true)."
+     "values": []
     },
     {
      "name": "tiles",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Split the area into tiles, each returned as its own image."
+     "values": []
     },
     {
      "name": "quality",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "JPEG quality 1-100 (default 85)."
+     "values": []
     },
     {
      "name": "format",
@@ -3258,99 +2651,67 @@
      "values": [
       "jpeg",
       "png"
-     ],
-     "description": "Image format (default jpeg)."
+     ]
     },
     {
      "name": "cursorImage",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Include the compositor cursor image in the capture (grim -c)."
+     "values": []
     },
     {
      "name": "clean",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Hide bars while capturing, then restore them, for an unobstructed view."
+     "values": []
     },
     {
      "name": "attach",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Return the image to the model (default: when the routed model accepts images)."
+     "values": []
     },
     {
      "name": "save",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Keep a copy in the plugin cache (default false)."
+     "values": []
     }
    ],
-   "returns": "image block + { frame:{x,y,w,h}, scale, zoom, grid, image:{width,height}, markers[], measure, probe[] }",
-   "config": "capture.*, perf.captureCacheMs",
+   "module": "lib/tools/look.js",
    "errors": [
-    "BLOCKED",
-    "CAPTURE_FAILED",
-    "HYPRLAND_ACTION_FAILED",
-    "INTERNAL",
-    "INVALID_ARGUMENT",
-    "WINDOW_NOT_FOUND"
+    "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_lua",
-   "module": "lib/tools/lua.js",
-   "actions": [],
    "params": [
     {
      "name": "code",
      "type": "string",
      "required": true,
-     "values": null,
-     "description": "Lua function body. Use "
+     "values": []
     }
    ],
-   "returns": "the `return` value of the code, or null",
-   "config": "timeouts.lua, dryRun",
+   "module": "lib/tools/lua.js",
    "errors": [
-    "DRY_RUN",
-    "INVALID_ARGUMENT"
+    "DRY_RUN"
    ]
   },
   {
    "name": "hypr_monitor",
-   "module": "lib/tools/monitor.js",
-   "actions": [
-    "state",
-    "focus",
-    "dpms",
-    "configure",
-    "fake_output"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "state",
-      "focus",
-      "dpms",
-      "configure",
-      "fake_output"
-     ],
-     "description": ""
+     "values": []
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Output name (eDP-1, DP-1) or "
+     "values": []
     },
     {
      "name": "dpms",
@@ -3360,78 +2721,67 @@
       "on",
       "off",
       "toggle"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "mode",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Mode: preferred, highres, highrr, maxwidth, WxH@Hz, or "
+     "values": []
     },
     {
      "name": "position",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Position: auto, auto-right, auto-left, auto-up, auto-down, or "
+     "values": []
     },
     {
      "name": "scale",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Scale factor or "
+     "values": []
     },
     {
      "name": "transform",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Transform 0-7."
+     "values": []
     },
     {
      "name": "mirror",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Output to mirror."
+     "values": []
     },
     {
      "name": "disabled",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "reserved_area",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Reserved area: integer or css gaps "
+     "values": []
     },
     {
      "name": "vrr",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "VRR mode -1..3."
+     "values": []
     },
     {
      "name": "bitdepth",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "cm",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Color management preset."
+     "values": []
     },
     {
      "name": "backend",
@@ -3441,33 +2791,28 @@
       "headless",
       "wayland",
       "auto"
-     ],
-     "description": "Backend for fake_output create."
+     ]
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Fake output name."
+     "values": []
     },
     {
      "name": "remove",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Remove a fake output instead of creating it."
+     "values": []
     },
     {
      "name": "screenshot",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     }
    ],
-   "returns": "{ monitors[] } / { applied, monitor }",
-   "config": "—",
+   "module": "lib/tools/monitor.js",
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT"
@@ -3475,104 +2820,82 @@
   },
   {
    "name": "hypr_overview",
-   "module": "lib/tools/overview.js",
-   "actions": [],
    "params": [
     {
      "name": "maxWindows",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Windows to include (default 6, max 12)."
+     "values": []
     },
     {
      "name": "columns",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Grid columns (default 2 or 3)."
+     "values": []
     },
     {
      "name": "quality",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "JPEG quality 1-100 (default 80)."
+     "values": []
     },
     {
      "name": "attach",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Return the image to the model (default: when the routed model accepts images)."
+     "values": []
     },
     {
      "name": "save",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Keep a copy in the plugin cache (default false)."
+     "values": []
     }
    ],
-   "returns": "image block + { cells:[{ class, title, window, frame }], columns, windows }",
-   "config": "capture.*",
-   "errors": [
-    "CAPTURE_FAILED",
-    "INVALID_ARGUMENT"
-   ]
+   "module": "lib/tools/overview.js",
+   "errors": []
   },
   {
    "name": "hypr_pixel",
-   "module": "lib/tools/pixel.js",
-   "actions": [],
    "params": [
     {
      "name": "x",
      "type": "number",
      "required": true,
-     "values": null,
-     "description": "Logical x."
+     "values": []
     },
     {
      "name": "y",
      "type": "number",
      "required": true,
-     "values": null,
-     "description": "Logical y."
+     "values": []
     },
     {
      "name": "w",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Rectangle width for an average sample (default 1)."
+     "values": []
     },
     {
      "name": "h",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Rectangle height for an average sample (default 1)."
+     "values": []
     },
     {
      "name": "points",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Sample up to 64 logical points in one capture; each gets its own colour."
+     "values": []
     }
    ],
-   "returns": "{ points:[{ x, y, hex, rgb, w, h }], samples }",
-   "config": "perf.captureCacheMs",
+   "module": "lib/tools/pixel.js",
    "errors": [
-    "CAPTURE_FAILED",
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_read",
-   "module": "lib/tools/read.js",
-   "actions": [],
    "params": [
     {
      "name": "target",
@@ -3581,140 +2904,107 @@
      "values": [
       "screen",
       "window"
-     ],
-     "description": "What to read (default screen)."
+     ]
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Window selector for target window (default: the active window)."
+     "values": []
     },
     {
      "name": "app",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Application name to read, e.g. firefox."
+     "values": []
     },
     {
      "name": "sources",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Which sources to use (default ["
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Keep only lines and elements containing this text (case-insensitive)."
+     "values": []
     },
     {
      "name": "roles",
      "type": "array",
      "required": false,
-     "values": null,
-     "description": "Keep only these roles, e.g. ["
+     "values": []
     },
     {
      "name": "tables",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Include tables (default true)."
+     "values": []
     },
     {
      "name": "maxLines",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum text lines to return (default 120)."
+     "values": []
     },
     {
      "name": "maxElements",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum elements to return (default 80, 0 skips them)."
+     "values": []
     },
     {
      "name": "depth",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum tree depth (default 18)."
+     "values": []
     },
     {
      "name": "maxNodes",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Maximum nodes to walk (default 4000)."
+     "values": []
     }
    ],
-   "returns": "{ target, app, window, generation, takenAt, lines[], elements[], tables[], modal, sources, truncated }",
-   "config": "a11y.*, browser.*",
-   "errors": [
-    "INVALID_ARGUMENT"
-   ]
+   "module": "lib/tools/read.js",
+   "errors": []
   },
   {
    "name": "hypr_state",
-   "module": "lib/tools/state.js",
-   "actions": [],
    "params": [
     {
      "name": "what",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "State sections to return. Defaults to ["
+     "values": []
     },
     {
      "name": "window",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Filter for the windows section."
+     "values": []
     },
     {
      "name": "limit",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Maximum number of windows to return (default 100, max 500)."
+     "values": []
     },
     {
      "name": "raw",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "Raw hyprctl read command, used with what:["
+     "values": []
     }
    ],
-   "returns": "{ <section>: … } plus `cached` / `generation`; `raw` returns the verbatim hyprctl reply",
-   "config": "perf.stateCacheMs",
+   "module": "lib/tools/state.js",
    "errors": [
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_wait",
-   "module": "lib/tools/wait.js",
-   "actions": [
-    "settle",
-    "window",
-    "gone",
-    "layer",
-    "layer-gone",
-    "a11y",
-    "text",
-    "modal",
-    "value"
-   ],
    "params": [
     {
      "name": "action",
@@ -3730,64 +3020,55 @@
       "text",
       "modal",
       "value"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "settle: monitor name (default focused monitor)."
+     "values": []
     },
     {
      "name": "region",
      "type": "",
      "required": false,
-     "values": null,
-     "description": "settle: logical rectangle to watch instead of the whole monitor."
+     "values": []
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "window/gone: window selector to wait for."
+     "values": []
     },
     {
      "name": "namespace",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "layer/layer-gone: layer namespace, e.g. rofi, wofi or fuzzel."
+     "values": []
     },
     {
      "name": "app",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "a11y: restrict to one application name."
+     "values": []
     },
     {
      "name": "role",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "a11y: role substring, e.g. button or document web."
+     "values": []
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "a11y: text or /regex/ matched against role, name and text."
+     "values": []
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "text/value: the literal text to wait for (or the value a field must read back)."
+     "values": []
     },
     {
      "name": "mode",
@@ -3798,157 +3079,88 @@
       "disappear",
       "gone",
       "state"
-     ],
-     "description": "a11y: what to wait for (default appear)."
+     ]
     },
     {
      "name": "target",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "value: element id from hypr_read."
+     "values": []
     },
     {
      "name": "value",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "value: the text the element must read back."
+     "values": []
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "Deadline in milliseconds (default 5000, max 60000)."
+     "values": []
     },
     {
      "name": "intervalMs",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "settle: sampling interval (default 120ms)."
+     "values": []
     },
     {
      "name": "stable",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "settle: consecutive identical frames required (default 2)."
+     "values": []
     }
    ],
-   "returns": "{ matched, elapsedMs, observed } / image block for `settle`",
-   "config": "perf.stateCacheMs",
+   "module": "lib/tools/wait.js",
    "errors": [
-    "CAPTURE_FAILED",
-    "HYPRLAND_NOT_FOUND",
-    "INPUT_UNAVAILABLE",
     "INVALID_ARGUMENT"
    ]
   },
   {
    "name": "hypr_window",
-   "module": "lib/tools/window.js",
-   "actions": [
-    "focus",
-    "close",
-    "kill",
-    "float",
-    "fullscreen",
-    "pin",
-    "pseudo",
-    "center",
-    "move",
-    "resize",
-    "swap",
-    "cycle_next",
-    "tag",
-    "clear_tags",
-    "group_toggle",
-    "group_next",
-    "group_prev",
-    "group_active",
-    "group_lock",
-    "group_move",
-    "zorder",
-    "set_prop",
-    "signal",
-    "deny_from_group"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "focus",
-      "close",
-      "kill",
-      "float",
-      "fullscreen",
-      "pin",
-      "pseudo",
-      "center",
-      "move",
-      "resize",
-      "swap",
-      "cycle_next",
-      "tag",
-      "clear_tags",
-      "group_toggle",
-      "group_next",
-      "group_prev",
-      "group_active",
-      "group_lock",
-      "group_move",
-      "zorder",
-      "set_prop",
-      "signal",
-      "deny_from_group"
-     ],
-     "description": "Operation to perform."
+     "values": []
     },
     {
      "name": "window",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "x",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Target x (move) or width (resize), in logical layout pixels."
+     "values": []
     },
     {
      "name": "y",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Target y (move) or height (resize), in logical layout pixels."
+     "values": []
     },
     {
      "name": "relative",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Treat x/y as a delta."
+     "values": []
     },
     {
      "name": "workspace",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Destination workspace selector (move)."
+     "values": []
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Destination monitor name (move)."
+     "values": []
     },
     {
      "name": "direction",
@@ -3959,22 +3171,19 @@
       "right",
       "up",
       "down"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "follow",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Follow the window when moving to another workspace/monitor (default true)."
+     "values": []
     },
     {
      "name": "group_aware",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "into_group",
@@ -3985,8 +3194,7 @@
       "right",
       "up",
       "down"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "into_or_create_group",
@@ -3997,8 +3205,7 @@
       "right",
       "up",
       "down"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "out_of_group",
@@ -4009,8 +3216,7 @@
       "right",
       "up",
       "down"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "verb",
@@ -4020,8 +3226,7 @@
       "toggle",
       "enable",
       "disable"
-     ],
-     "description": "Tri-state verb for float/fullscreen/pin/pseudo/group_lock."
+     ]
     },
     {
      "name": "fullscreen_mode",
@@ -4030,99 +3235,85 @@
      "values": [
       "fullscreen",
       "maximized"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "layout_aware",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Use the layout fullscreen handler (scrolling supports it)."
+     "values": []
     },
     {
      "name": "target",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Other window selector for swap."
+     "values": []
     },
     {
      "name": "next",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "prev",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "index",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "forward",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "all",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "prop",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "value",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "signal",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "tag",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     },
     {
      "name": "animate",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Ease coordinate moves/resizes (default true; floating windows only)."
+     "values": []
     },
     {
      "name": "durationMs",
      "type": "number",
      "required": false,
-     "values": null,
-     "description": "Easing duration in milliseconds (default 160)."
+     "values": []
     },
     {
      "name": "easing",
@@ -4131,21 +3322,17 @@
      "values": [
       "easeOutCubic",
       "linear"
-     ],
-     "description": ""
+     ]
     },
     {
      "name": "screenshot",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     }
    ],
-   "returns": "{ windows[] } / { address, title, class, workspace, floating, rect }",
-   "config": "safety.allowKill",
+   "module": "lib/tools/window.js",
    "errors": [
-    "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT",
     "NOT_SUPPORTED",
     "WINDOW_NOT_FOUND"
@@ -4153,86 +3340,57 @@
   },
   {
    "name": "hypr_workspace",
-   "module": "lib/tools/workspace.js",
-   "actions": [
-    "focus",
-    "create",
-    "rename",
-    "move",
-    "move_window",
-    "swap_monitors",
-    "toggle_special",
-    "change_id"
-   ],
    "params": [
     {
      "name": "action",
      "type": "string",
      "required": true,
-     "values": [
-      "focus",
-      "create",
-      "rename",
-      "move",
-      "move_window",
-      "swap_monitors",
-      "toggle_special",
-      "change_id"
-     ],
-     "description": ""
+     "values": []
     },
     {
      "name": "workspace",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Workspace name/id, or "
+     "values": []
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "New name (rename) or special-workspace name (toggle_special)."
+     "values": []
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Target monitor name."
+     "values": []
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": null,
-     "description": "Window selector for move_window (default activewindow)."
+     "values": []
     },
     {
      "name": "follow",
      "type": "boolean",
      "required": false,
-     "values": null,
-     "description": "Follow the window when moving it (default true)."
+     "values": []
     },
     {
      "name": "id",
      "type": "integer",
      "required": false,
-     "values": null,
-     "description": "New numeric id (change_id)."
+     "values": []
     },
     {
      "name": "screenshot",
-     "type": "object",
+     "type": "",
      "required": false,
-     "values": null,
-     "description": ""
+     "values": []
     }
    ],
-   "returns": "{ workspaces:[{ id, name, monitor }] } / { applied }",
-   "config": "—",
+   "module": "lib/tools/workspace.js",
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT"

@@ -2,6 +2,23 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.1.2
+
+修掉九个功能性缺陷：
+
+- `hypr_input { target }` 现在能作用于网页元素：来自 `hypr_read` 的 DOM id 会转交浏览器会话点击，不再永远返回 `STALE_ELEMENT`。
+- `hypr_browser` 的 `click`/`check`/`hover` 收到无障碍元素 id 时转交 `hypr_a11y`，两个工具的 id 可以互用。
+- `hypr_browser` 的 `detach` 先等 `session.end` 再关 socket；之前丢帧会让 Firefox 的会话槽位占住，下一个客户端拿到 `BROWSER_BUSY`。
+- `service.dispose()` 关闭常驻 AT-SPI 桥；之前每次重载插件留下一个 python 进程。
+- `hypr_look`/`hypr_capture` 的 `region` 自动选择 `target:"region"`；与其它 target 同时给出时报 `INVALID_ARGUMENT`，不再静默返回整屏。
+- `hypr_capture` 的 `scale` 先校验 0.05–1，越界报 `INVALID_ARGUMENT` 而不是等 grim 报编码错误。
+- `hypr_state` 的未知分区报 `INVALID_ARGUMENT` 并列出可用分区，不再静默返回空对象。
+- 窗口选择器接受 `hypr_state` 直接给出的裸地址（`0x55…`），与 `hypr_exec` 一致。
+- 窗口找不到时报告 `WINDOW_NOT_FOUND` 并去掉 Lua 的 `=[C]:-1:` 前缀，不再泄漏 chunk 位置。
+- `hypr_keys { action:"press" }` 的成功返回带 `ran: true`。
+
+文档：新增 `scripts/gen-docs.mjs`（派生 index.json / modules.md / symbols.md，`--check` 供 CI 用）与 `test/docs.test.mjs`（文档与源码不一致即失败）。
+
 ## 0.1.1
 
 - 修：`hypr_browser` 的一次失败握手不再占住 Firefox 的 BiDi 槽位（每次重试漏一个连接，越重试越占用）。

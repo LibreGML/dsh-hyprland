@@ -388,7 +388,7 @@
 ## `hypr_look`
 
 - **用途**：—
-- **返回**：image block + { frame:{x,y,w,h}, scale, zoom, grid, image:{width,height}, markers[], measure, probe[] }
+- **返回**：{ target, frame, zoom, zoomRequested, capped, scale, pixelRatio, grid, gridStyle, cursor, mapping, tiles, look:[{ frame, zoom, scale, width, height, steps, samples:[{ point, imagePixel, hex, rgb }] }] }
 - **相关配置**：capture.*, perf.captureCacheMs
 - **源码**：`lib/tools/look.js`
 
@@ -474,7 +474,7 @@
 ## `hypr_pixel`
 
 - **用途**：—
-- **返回**：{ points:[{ x, y, hex, rgb, w, h }], samples }
+- **返回**：{ x, y, w, h, hex, rgb, alpha, point } for one point; { count, distinct, samples:[{ point, imagePixel, hex, rgb }] } for points
 - **相关配置**：perf.captureCacheMs
 - **源码**：`lib/tools/pixel.js`
 
@@ -489,7 +489,7 @@
 ## `hypr_read`
 
 - **用途**：what does this toast sayclick that button
-- **返回**：{ target, app, window, generation, takenAt, lines[], elements[], tables[], modal, sources, truncated }
+- **返回**：{ target, app, window, generation, takenAt, lines[], elements[], tables[], modal, sources, truncated:{ text, elements } }
 - **相关配置**：a11y.*, browser.*
 - **源码**：`lib/tools/read.js`
 

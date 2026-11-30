@@ -14,7 +14,7 @@
 | 层 | 目录 | 职责 | 允许依赖 |
 | --- | --- | --- | --- |
 | `core` | `lib/core/` | 错误码、配置默认值、缓存、变更流、元素注册表、动作日志、剪贴板、设备状态 | 无（最底层） |
-| `hypr` | `lib/hypr/` | Hyprland 传输：S1 请求、S2 事件、实例发现、Lua 执行、状态读取、按键与文本注入、运行时 ledger 与崩溃恢复 | core |
+| `hypr` | `lib/hypr/` | Hyprland 传输：S1 请求、S2 事件、实例发现、Lua 执行、状态读取、按键与文本注入、失败归类、运行时 ledger 与恢复 | core |
 | `wayland` | `lib/wayland/` | virtual pointer 协议（指针注入） | core |
 | `a11y` | `lib/a11y/` | AT-SPI 常驻 python 桥、应用会话、动作调用 | core, hypr |
 | `browser` | `lib/browser/` | Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
@@ -58,7 +58,7 @@
 | `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |
 | `lib/core/device-note.js` | `noteDeviceState` `knownDeviceState` `knownDevices` | — |
 | `lib/core/errors.js` | `Code` `HyprlandError` `fail` `formatError` | — |
-| `lib/core/index.js` | 重新导出 | `./errors.js` `./config.js` `./state-cache.js` `./change-feed.js` `./registry.js` `./action-log.js` `./clipboard.js` `./device-note.js` |
+| `lib/core/index.js` | 副作用注册 | `./errors.js` `./config.js` `./state-cache.js` `./change-feed.js` `./registry.js` `./action-log.js` `./clipboard.js` `./device-note.js` |
 | `lib/core/registry.js` | `ElementRegistry` | — |
 | `lib/core/state-cache.js` | `StateCache` | — |
 
@@ -69,6 +69,7 @@
 | `lib/hypr/client.js` | `HyprClient` `abortedError` | `../core/errors.js` |
 | `lib/hypr/dispatch.js` | `dspCall` `runDispatch` `dispatch` `dispatchReport` | `./lua.js` |
 | `lib/hypr/encoder.js` | `ENCODER_LUA` | — |
+| `lib/hypr/errors.js` | `actionFailureCode` `cleanActionError` | `../core/errors.js` |
 | `lib/hypr/events.js` | `HyprEvents` | `../core/errors.js` |
 | `lib/hypr/instance.js` | `listInstances` `discoverInstance` `resolveWaylandSocket` `socketExists` | `../core/config.js` `../core/errors.js` |
 | `lib/hypr/ledger.js` | `record` `list` `restore` `forget` `pending` `recover` | — |
@@ -116,7 +117,7 @@
 | --- | --- | --- |
 | `lib/desktop/act.js` | `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` |
 | `lib/desktop/capture.js` | `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures` | `../core/errors.js` |
-| `lib/desktop/index.js` | 重新导出 | `./act.js` `./keys.js` `./shell.js` `./capture.js` `./look.js` `./overview.js` `./pixel.js` |
+| `lib/desktop/index.js` | 副作用注册 | `./act.js` `./keys.js` `./shell.js` `./capture.js` `./look.js` `./overview.js` `./pixel.js` |
 | `lib/desktop/keys.js` | `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript` | `../core/errors.js` `../hypr/lua.js` |
 | `lib/desktop/look.js` | `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
@@ -138,7 +139,7 @@
 | `lib/tools/events.js` | `createEventsTool` | `../core/errors.js` `./helpers.js` |
 | `lib/tools/exec.js` | `createExecTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/help.js` | `createHelpTool` | `./helpers.js` `../help.js` |
-| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` | `../core/errors.js` |
+| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget` | `../core/errors.js` |
 | `lib/tools/input.js` | `createInputTool` `actOnElement` `waitForText` | `../core/errors.js` `../hypr/text.js` `../a11y/actions.js` `../safety/risk.js` `./helpers.js` |
 | `lib/tools/keys.js` | `isDestructive` `createKeysTool` `mapHyprlang` | `../desktop/keys.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/layout.js` | `createLayoutTool` | `../hypr/lua.js` `../hypr/ledger.js` `../core/errors.js` `./helpers.js` `../help.js` |
@@ -165,4 +166,3 @@
 | `lib/service.js` | `HyprlandService` | `./desktop/capture.js` `./core/config.js` `./core/errors.js` `./hypr/client.js` `./hypr/events.js` `./hypr/instance.js` `./hypr/lua.js` `./hypr/state.js` `./core/action-log.js` `./browser/session.js` `./core/registry.js` `./core/state-cache.js` `./wayland/virtual-pointer.js` |
 | `lib/skill.js` | `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill` | — |
 | `lib/viewer.js` | `installViewer` | — |
-

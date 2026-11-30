@@ -158,15 +158,21 @@ test('probe() closes its socket and starts no session', async () => {
   assert.equal(sockets[0].sent.length, 0)
 })
 
-test('detach() closes the socket and forgets the session', async () => {
+test('detach() ends the session before it closes the socket', async () => {
   const socket = sessionSocket()
+  const seen = []
   socket.autoReply = (envelope, self) => {
+    seen.push(envelope.method)
     if (envelope.method === 'session.new') self.reply({ id: envelope.id, type: 'success', result: { sessionId: 's1', capabilities: {} } })
     if (envelope.method === 'session.end') self.reply({ id: envelope.id, type: 'success', result: {} })
   }
   const transport = new BidiTransport({ port: 9222, fetch: failingFetch, socketFactory: () => socket })
   await transport.attach()
-  transport.detach()
+  await transport.detach()
   assert.equal(transport.connected, false)
   assert.equal(socket.closed, true)
+  // Firefox frees its single session slot when it reads session.end. Closing the
+  // socket first dropped that frame, the slot stayed taken, and the next client
+  // got BROWSER_BUSY — the order is the whole contract here.
+  assert.deepEqual(seen, ['session.new', 'session.end'])
 })

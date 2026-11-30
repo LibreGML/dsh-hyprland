@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **331** 个导出，来自 **73** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **334** 个导出，来自 **74** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -13,6 +13,7 @@
 | `abortedError` | `lib/wayland/wire.js` |
 | `absolutize` | `lib/a11y.js` |
 | `act` | `lib/desktop/act.js` |
+| `actionFailureCode` | `lib/hypr/errors.js` |
 | `ActionLog` | `lib/core/action-log.js` |
 | `ACTIONS` | `lib/desktop/act.js` |
 | `activate` | `lib/a11y/actions.js` |
@@ -51,6 +52,7 @@
 | `clamp` | `lib/tools/helpers.js` |
 | `clampPercent` | `lib/desktop/act.js` |
 | `classify` | `lib/safety/risk.js` |
+| `cleanActionError` | `lib/hypr/errors.js` |
 | `cleanLuaError` | `lib/hypr/lua.js` |
 | `clearCrashedLock` | `lib/desktop/shell.js` |
 | `clearDrag` | `lib/hypr/text.js` |
@@ -250,6 +252,7 @@
 | `recoverState` | `lib/hypr/recover.js` |
 | `RECT` | `lib/tools/helpers.js` |
 | `rectangle` | `lib/tools/helpers.js` |
+| `regionImpliesTarget` | `lib/tools/helpers.js` |
 | `registerSkill` | `lib/skill.js` |
 | `relaunch` | `lib/a11y/session.js` |
 | `removeBind` | `lib/hypr/rules.js` |
@@ -370,6 +373,7 @@
 - `lib/hypr/client.js` → `HyprClient` `abortedError`
 - `lib/hypr/dispatch.js` → `dspCall` `runDispatch` `dispatch` `dispatchReport`
 - `lib/hypr/encoder.js` → `ENCODER_LUA`
+- `lib/hypr/errors.js` → `actionFailureCode` `cleanActionError`
 - `lib/hypr/events.js` → `HyprEvents`
 - `lib/hypr/instance.js` → `listInstances` `discoverInstance` `resolveWaylandSocket` `socketExists`
 - `lib/hypr/ledger.js` → `record` `list` `restore` `forget` `pending` `recover`
@@ -394,7 +398,7 @@
 - `lib/tools/events.js` → `createEventsTool`
 - `lib/tools/exec.js` → `createExecTool`
 - `lib/tools/help.js` → `createHelpTool`
-- `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter`
+- `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
 - `lib/tools/input.js` → `createInputTool` `actOnElement` `waitForText`
 - `lib/tools/keys.js` → `isDestructive` `createKeysTool` `mapHyprlang`
 - `lib/tools/layout.js` → `createLayoutTool`

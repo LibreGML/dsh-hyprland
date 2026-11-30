@@ -110,6 +110,12 @@ node -e "require('js-yaml').load(require('fs').readFileSync('data/plugins/<owner
 
 ## 7. 重新生成派生文档
 
+```bash
+node scripts/gen-docs.mjs        # 写 docs/index.json、docs/modules.md、docs/symbols.md
+node scripts/gen-docs.mjs --check # 只报告，不写；test/docs.test.mjs 用它
+```
+
+
 `modules.md`、`symbols.md`、`tools.md`、`index.json` 都由源码派生：改了导出、参数或错误码后重跑生成脚本，再核对 diff 只有预期变化。文档与代码对不上即为缺陷，不是「文档滞后」。
 
 ## 8. 不该做的事
