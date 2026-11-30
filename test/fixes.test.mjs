@@ -132,3 +132,35 @@ test('a probe never reads the cursor the image also draws', () => {
   const samples = look.indexOf('sampleImage(service, raw.data')
   assert.ok(samples > 0, 'the probe must read the cursor-free capture')
 })
+
+test('an unknown action is an argument error, not a TypeError', () => {
+  const input = readFileSync(new URL('../lib/tools/input.js', import.meta.url), 'utf8')
+  const browser = readFileSync(new URL('../lib/tools/browser.js', import.meta.url), 'utf8')
+  // Both dispatched unknown actions into the real work first and then reported
+  // a crash or a browser failure, blaming the environment for a bad argument.
+  assert.match(input, /if \(!ACTIONS\.includes\(action\)\)/)
+  assert.match(browser, /if \(!ACTIONS\.includes\(action\)\)/)
+  const inputIndex = input.indexOf('if (!ACTIONS.includes(action))')
+  const pointer = input.indexOf('const pointer = await service.pointer(')
+  assert.ok(inputIndex > 0 && pointer > inputIndex, 'the check must run before the pointer is connected')
+})
+
+test('an unknown config path is refused, not reported as applied', () => {
+  const rules = readFileSync(new URL('../lib/hypr/rules.js', import.meta.url), 'utf8')
+  const tool = readFileSync(new URL('../lib/tools/config.js', import.meta.url), 'utf8')
+  assert.match(rules, /readBack = hl\.get_config/)
+  assert.match(tool, /Hyprland has no config option named/)
+})
+
+test('reading an app reads that app\'s window', () => {
+  const read = readFileSync(new URL('../lib/read.js', import.meta.url), 'utf8')
+  assert.match(read, /'class:' \+ options\.app/)
+  assert.match(read, /No window has class/)
+})
+
+test('the install hint belongs only to a missing binary', () => {
+  const capture = readFileSync(new URL('../lib/desktop/capture.js', import.meta.url), 'utf8')
+  const body = capture.slice(capture.indexOf('if (!result.ok)'), capture.indexOf('let data = result.data'))
+  assert.match(body, /const missing = /)
+  assert.match(body, /\+ \(missing \?/)
+})

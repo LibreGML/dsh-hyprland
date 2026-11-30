@@ -162,7 +162,7 @@
 | `lib/a11y.js` | `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `onlyActive` | `./core/errors.js` `./a11y/client.js` `./a11y/session.js` |
 | `lib/help.js` | `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP` | — |
 | `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
-| `lib/read.js` | `readWindow` | `./a11y.js` `./browser/dom.js` `./safety/risk.js` |
+| `lib/read.js` | `readWindow` | `./a11y.js` `./core/errors.js` `./browser/dom.js` `./safety/risk.js` |
 | `lib/service.js` | `HyprlandService` | `./desktop/capture.js` `./core/config.js` `./core/errors.js` `./hypr/client.js` `./hypr/events.js` `./hypr/instance.js` `./hypr/lua.js` `./hypr/state.js` `./core/action-log.js` `./browser/session.js` `./core/registry.js` `./core/state-cache.js` `./wayland/virtual-pointer.js` |
 | `lib/skill.js` | `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill` | — |
 | `lib/viewer.js` | `installViewer` | — |

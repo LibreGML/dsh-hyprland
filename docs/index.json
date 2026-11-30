@@ -1,6 +1,6 @@
 {
  "package": "dsh-hyprland",
- "version": "0.2.0",
+ "version": "0.2.1",
  "license": "GPL-3.0-only",
  "layers": [
   "core",
@@ -723,6 +723,7 @@
    ],
    "imports": [
     "./a11y.js",
+    "./core/errors.js",
     "./browser/dom.js",
     "./safety/risk.js"
    ]

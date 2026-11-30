@@ -443,7 +443,10 @@ try {
   })
 
   await check("10 click focuses the window under the pointer", async () => {
-    const home = String(baseline.workspace?.id ?? 1)
+    // The workspace on screen now, not the one captured when the suite
+    // started: an earlier check may have left the desktop elsewhere.
+    const current = await service.activeWorkspace().catch(() => null)
+    const home = String(current?.id ?? current?.name ?? baseline.workspace?.id ?? 1)
     const { monitors } = await service.monitors()
     const frame = monitors[0]?.box ?? { x: 0, y: 0, w: 1536, h: 864 }
     const scratch = await windowByClass(CLASS)
@@ -465,9 +468,25 @@ try {
       return inside ? current : null
     }, { timeoutMs: 6000 }).catch(() => null)
     if (!visible) throw new Error("the scratch window could not be placed on screen")
-    if (baseline.active?.address) {
-      await dispatch("focus", { window: "address:" + baseline.active.address }).catch(() => {})
-    }
+    // A second window on the same workspace gives the click something to take
+    // the focus from. Focusing a window on another workspace switches to it and
+    // hides the one the click must reach, and reusing whatever the previous
+    // check left behind made this check depend on the ambient desktop.
+    await openWindow(CLASS_B).catch(() => null)
+    await dispatch("window.float", { window: "class:" + CLASS_B, action: "enable" }).catch(() => {})
+    await dispatch("window.move", { window: "class:" + CLASS_B, workspace: home, follow: false }).catch(() => {})
+    await dispatch("window.move", { window: "class:" + CLASS_B, x: frame.w - 320, y: frame.h - 260, relative: false }).catch(() => {})
+    await dispatch("window.resize", { window: "class:" + CLASS_B, x: 240, y: 180, relative: false }).catch(() => {})
+    const ready = await until("the rival window focused", async () => {
+      const current = await service.activeWindow().catch(() => null)
+      const window = await windowByClass(CLASS)
+      const rival = await windowByClass(CLASS_B)
+      if (!window || !rival) return null
+      if (current?.class !== CLASS_B) return null
+      const onHome = String(window.workspace?.name ?? window.workspace?.id ?? "") === String(rival.workspace?.name ?? rival.workspace?.id ?? "")
+      return onHome ? window : null
+    }, { timeoutMs: 6000 }).catch(() => null)
+    if (!ready) throw new Error("the scratch window and its rival did not line up on one workspace")
     await wait(250)
     const point = {
       x: visible.at.x + Math.round(visible.size.w / 2),
@@ -479,14 +498,39 @@ try {
     const pointer = new VirtualPointer(socket)
     await pointer.ensure()
     const box = await service.layoutBox()
-    pointer.moveTo(point.x, point.y, box)
-    await wait(150)
-    await pointer.click("left", 1)
+    let active = null
+    // A press right after a warp is not guaranteed to carry focus: the
+    // compositor updates pointer focus on a *motion* event, and the previous
+    // check leaves the pointer somewhere else after an animation. Moving away
+    // first makes the warp a real transition; the assertion is unchanged.
+    for (let attempt = 0; attempt < 3 && !active; attempt += 1) {
+      pointer.moveTo(box.x + 8, box.y + 8, box)
+      await wait(80)
+      pointer.moveTo(point.x, point.y, box)
+      await wait(150)
+      await pointer.click("left", 1)
+      active = await until("focus on click", async () => {
+        const current = await service.activeWindow()
+        return current?.class === CLASS ? current : null
+      }, { timeoutMs: 2500 }).catch(() => null)
+      if (!active) await wait(200)
+    }
     pointer.close()
-    const active = await until("focus on click", async () => {
-      const current = await service.activeWindow()
-      return current?.class === CLASS ? current : null
-    })
+    if (!active) {
+      const current = await service.activeWindow().catch(() => null)
+      const all = await service.windows().catch(() => [])
+      const overlapping = all
+        .filter((item) => {
+          const at = item.at ?? {}
+          const size = item.size ?? {}
+          return point.x >= at.x && point.y >= at.y && point.x < at.x + size.w && point.y < at.y + size.h
+        })
+        .map((item) => item.class + "(ws " + (item.workspace?.name ?? "?") + ", float " + item.floating + ")")
+      throw new Error(
+        "the click did not focus the window under the pointer; point " + JSON.stringify(point) +
+          ", active " + (current?.class ?? "none") + ", at that point: " + (overlapping.join(", ") || "nothing"),
+      )
+    }
     return "clicked " + point.x + "," + point.y + " -> " + active.class
   })
 

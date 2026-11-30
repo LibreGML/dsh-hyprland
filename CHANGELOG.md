@@ -2,6 +2,16 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.2.2
+
+健壮性审计中修掉的五个真实缺陷（每个都在真实会话中复现过）：
+
+- `hypr_input` 的未知 `action` 返回 `TypeError: Cannot read properties of undefined`，且在此之前已经连上了 virtual pointer。现在先校验 action，报 `INVALID_ARGUMENT` 并列出可用值。
+- `hypr_browser` 的未知 `action` 先尝试连接浏览器，再报 `BROWSER_FAILED`，把参数错误说成浏览器故障。现在先校验。
+- `hypr_config { action:"set" }` 写一个不存在的配置项时返回 `applied: true`（Hyprland 的 Lua 配置管理器接受写入，只是 `get_config` 读回 nil）。现在读回校验，不存在则报 `INVALID_ARGUMENT`。
+- `hypr_read { app:"kitty" }` 实际读的是**当前活动窗口**（firefox），却把结果标成 `app: "kitty"`。现在 `app` 会选中该应用的窗口，找不到时报 `INVALID_ARGUMENT` 并列出正在运行的 class。
+- grim 的失败信息无条件附带 “Install grim, or …”，即几何不落在任何输出上时也在让人安装 grim。现在只有二进制缺失时才给安装提示。
+
 ## 0.2.1
 
 修掉三个真实缺陷（都在真实会话中复现后定位）：
