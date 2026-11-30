@@ -1145,6 +1145,7 @@
    "imports": [
     "../hypr/lua.js",
     "../core/errors.js",
+    "../hypr/errors.js",
     "./helpers.js"
    ]
   },
@@ -3394,7 +3395,6 @@
    ],
    "module": "lib/tools/workspace.js",
    "errors": [
-    "HYPRLAND_ACTION_FAILED",
     "INVALID_ARGUMENT"
    ]
   }

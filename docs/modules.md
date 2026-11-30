@@ -153,7 +153,7 @@
 | `lib/tools/state.js` | `createStateTool` | `../core/errors.js` `./helpers.js` |
 | `lib/tools/wait.js` | `createWaitTool` | `../desktop/capture.js` `../hypr/instance.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/window.js` | `createWindowTool` | `../hypr/lua.js` `../hypr/errors.js` `../core/errors.js` `./helpers.js` |
-| `lib/tools/workspace.js` | `createWorkspaceTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/workspace.js` | `createWorkspaceTool` | `../hypr/lua.js` `../core/errors.js` `../hypr/errors.js` `./helpers.js` |
 
 ### `root`
 
