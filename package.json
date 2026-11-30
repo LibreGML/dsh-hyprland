@@ -1,6 +1,6 @@
 {
   "name": "dsh-hyprland",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Computer-use plugin for Hyprland inside DeepSeek Harness: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state. 25 tools, no keybinds.",
   "license": "GPL-3.0-only",
   "type": "module",
