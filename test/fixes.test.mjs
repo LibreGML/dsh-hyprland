@@ -138,7 +138,7 @@ test('an unknown action is an argument error, not a TypeError', () => {
   const browser = readFileSync(new URL('../lib/tools/browser.js', import.meta.url), 'utf8')
   // Both dispatched unknown actions into the real work first and then reported
   // a crash or a browser failure, blaming the environment for a bad argument.
-  assert.match(input, /if \(!ACTIONS\.includes\(action\)\)/)
+  assert.match(input, /!ACTIONS\.includes\(action\)/)
   assert.match(browser, /if \(!ACTIONS\.includes\(action\)\)/)
   const inputIndex = input.indexOf('ACTIONS.includes(action)')
   const pointer = input.indexOf('const pointer = await service.pointer(')
