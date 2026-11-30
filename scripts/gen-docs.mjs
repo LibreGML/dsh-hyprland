@@ -127,9 +127,10 @@ function codeUse(path) {
   return [...codes].sort()
 }
 
+// No version here: it lives in package.json, and copying it into a generated
+// file made every release look like documentation drift.
 const index = {
   package: 'dsh-hyprland',
-  version: JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version,
   license: 'GPL-3.0-only',
   layers: LAYERS,
   modules: modules(),
