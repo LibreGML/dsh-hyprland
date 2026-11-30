@@ -245,7 +245,12 @@ test('interfaces are read before they are filtered on', () => {
 
 test('a write that cannot be verified does not claim success', () => {
   const actions = readFileSync(new URL('../lib/a11y/actions.js', import.meta.url), 'utf8')
-  assert.match(actions, /ok: verified === true/)
+  // ok means "the text was written", verified means "and read back"; a read-back
+  // that shows other text is a failure, and a code is only reported when
+  // nothing was dispatched at all (ok:true with NOT_EDITABLE was the bug).
+  assert.match(actions, /const dispatched = result\.ok === true \|\| typed\.ok === true/)
+  assert.match(actions, /ok: verified === false \? false : dispatched/)
+  assert.match(actions, /code: dispatched \? undefined/)
 })
 
 test('a runtime bind is not replayed from an argument index', () => {
