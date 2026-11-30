@@ -293,3 +293,15 @@ test('a destructive user script is refused without confirmation', () => {
   assert.match(keys, /rfkill\\s\+\(block\|unblock\)/)
   assert.match(tool, /isDestructiveScript\(body\) && args\.confirm !== true/)
 })
+
+test('confirming a launcher entry reports what it observed, not that it ran', () => {
+  const act = readFileSync(new URL('../lib/desktop/act.js', import.meta.url), 'utf8')
+  // Return on a launcher runs the highlighted entry, which is unrelated when the
+  // filter matched nothing, and an entry whose program opens no window leaves the
+  // desktop unchanged. Both looked like confirmed:true before a new window was
+  // waited for.
+  assert.match(act, /value.accepted = key.ok === true && stillOpen === null/)
+  assert.match(act, /value.launched = appeared !== null/)
+  assert.match(act, /waitForNewWindow\(service, before/)
+  assert.doesNotMatch(act, /value.confirmed = key.ok === true/)
+})
