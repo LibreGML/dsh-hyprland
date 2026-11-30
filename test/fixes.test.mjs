@@ -91,3 +91,44 @@ test('an accessibility element is routed from the browser tool', () => {
   assert.match(source, /saved\.source === 'a11y'/)
   assert.match(source, /actOnElement/)
 })
+
+test('an unmatched window selector never reaches a dispatcher', () => {
+  const windowTool = readFileSync(new URL('../lib/tools/window.js', import.meta.url), 'utf8')
+  const workspaceTool = readFileSync(new URL('../lib/tools/workspace.js', import.meta.url), 'utf8')
+  const inputTool = readFileSync(new URL('../lib/tools/input.js', import.meta.url), 'utf8')
+  // Hyprland acts on the active window when a dispatcher's selector matches
+  // nothing, so every caller-supplied selector is resolved to an address first.
+  assert.match(windowTool, /await service\.windowSelector\(wanted/)
+  assert.match(workspaceTool, /await service\.windowSelector\(args\.window/)
+  assert.match(inputTool, /await service\.windowSelector\(args\.window/)
+})
+
+test('the selector resolver refuses an unknown window', () => {
+  const service = readFileSync(new URL('../lib/service.js', import.meta.url), 'utf8')
+  const body = service.slice(service.indexOf('async windowSelector('))
+  const end = body.indexOf('async findWindow(')
+  const resolver = body.slice(0, end < 0 ? 800 : end)
+  assert.match(resolver, /No window matched/)
+  assert.match(resolver, /fail\(Code\.WINDOW_NOT_FOUND/)
+  assert.match(resolver, /'address:' \+ window\.address/)
+})
+
+test('the pointer aims at the centre of the pixel it is given', () => {
+  const pointer = readFileSync(new URL('../lib/wayland/virtual-pointer.js', import.meta.url), 'utf8')
+  const body = pointer.slice(pointer.indexOf('moveTo(x, y, box, signal)'))
+  // Asking for x used to land on x-1 above ~200 because the 1/65535 quantisation
+  // floors back below the pixel; the half-pixel bias removes that.
+  assert.match(body.slice(0, 400), /Number\(x\) \+ 0\.5/)
+  assert.match(body.slice(0, 400), /Number\(y\) \+ 0\.5/)
+})
+
+test('a probe never reads the cursor the image also draws', () => {
+  const look = readFileSync(new URL('../lib/desktop/look.js', import.meta.url), 'utf8')
+  // Two captures: one without the cursor for the probe, one with it for the
+  // image. A single cursor-inclusive capture made the sampled colour depend on
+  // where the pointer happened to sit.
+  assert.match(look, /const raw = await shot\(false\)/)
+  assert.match(look, /options\.cursorImage === true \? await shot\(true\)/)
+  const samples = look.indexOf('sampleImage(service, raw.data')
+  assert.ok(samples > 0, 'the probe must read the cursor-free capture')
+})

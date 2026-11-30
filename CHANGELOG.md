@@ -2,6 +2,14 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.2.1
+
+修掉三个真实缺陷（都在真实会话中复现后定位）：
+
+- `hypr_input` 的绝对指针移动在 x ≥ 200 时稳定落在 x-1：坐标归一化到 1/65535 后被合成器向下取整。现在瞄准像素中心，10/100/500/1000/1500 五个位置与三个 y 位置全部落在请求的像素上。
+- **窗口选择器解析失败时会作用到当前活动窗口**：Hyprland 的 dispatcher 在 selector 匹配不到时对活动窗口执行，而工具把调用者的字符串原样传下去并报告成功。`hypr_window`（含 close/kill/float/move/resize）、`hypr_workspace { action:"move_window" }`、`hypr_input` 的 `window` 现在都先解析成 `address:0x…`，匹配不到报 `WINDOW_NOT_FOUND`，不再动别的窗口。
+- `hypr_look` 的 `probe` 会读到光标：采样用的是包含光标的截图，指针恰好压在采样点上就换了颜色。现在采样用不含光标的截图，图像才用带光标的那张。
+
 ## 0.2.0
 
 修掉九个功能性缺陷：

@@ -72,8 +72,64 @@ async function check(name, body) {
 const STATIC_CLASS = "dsh-static"
 const STATIC_COLOUR = "#123456"
 
+/** Poll one logical point until two consecutive reads agree. */
+async function settleColour(point) {
+  let previous = null
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const { samplePixel } = await import("../lib/desktop/pixel.js")
+    const read = await samplePixel(service, point).catch(() => null)
+    if (read && previous && read.hex === previous) return read.hex
+    previous = read ? read.hex : null
+    await wait(150)
+  }
+  return previous
+}
+
+/**
+ * Run one claim over a surface that must not change while it runs.
+ *
+ * A window that is still opening, or still animating the dim Hyprland applies to
+ * an unfocused window, gives a different colour on every frame; the claim is
+ * about a settled surface, so it is retried until two consecutive runs agree.
+ * The equality itself is never relaxed.
+ * @param {(attempt: number) => Promise<any>} run
+ * @param {(value: any) => string} key
+ */
+async function stableOver(run, key) {
+  let previous = null
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const value = await run(attempt)
+    const signature = key(value)
+    if (previous !== null && previous === signature) return value
+    previous = signature
+    await wait(250)
+  }
+  return run(0)
+}
+
+/** Whether a sampled colour is the static window's, allowing for the dim. */
+function looksStatic(hex) {
+  const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex ?? ''))
+  if (!match) return false
+  const want = [0x12, 0x34, 0x56]
+  return match.slice(1).every((part, index) => Math.abs(parseInt(part, 16) - want[index]) <= 16)
+}
+
 async function staticSurface() {
   const home = await service.activeWorkspace()
+  // A window that is still closing keeps the class alive in the client list, so
+  // reusing it samples a frame that is fading out — the surface has to be gone
+  // before the next one is opened, or the probes are of whatever is under it.
+  const existing = await windowByClass(STATIC_CLASS)
+  if (existing) {
+    const centre = { x: existing.at.x + Math.round(existing.size.w / 2), y: existing.at.y + Math.round(existing.size.h / 2) }
+    const { samplePixel } = await import("../lib/desktop/pixel.js")
+    const read = await samplePixel(service, centre).catch(() => null)
+    if (!read || !looksStatic(read.hex)) {
+      await closeWindow(STATIC_CLASS)
+      for (let attempt = 0; attempt < 20 && (await windowByClass(STATIC_CLASS)); attempt += 1) await wait(100)
+    }
+  }
   if (!(await windowByClass(STATIC_CLASS))) {
     spawn(
       "kitty",
@@ -96,10 +152,37 @@ async function staticSurface() {
     if (!opened.matched) throw new Error("the static window did not open")
     await wait(900)
   }
+  // The window opens on whichever workspace was focused when it started, which
+  // is not necessarily the one on screen. Sampling a frame on a hidden
+  // workspace reads the animated wallpaper behind it, and nothing about that is
+  // the window's colour.
+  const before = await windowByClass(STATIC_CLASS)
+  if (!before) throw new Error("the static window is missing")
+  const here = String(home?.name ?? home?.id ?? "")
+  const there = String(before.workspace?.name ?? before.workspace?.id ?? "")
+  if (here !== "" && there !== "" && here !== there) {
+    await dispatch("focus", { workspace: there }).catch(() => {})
+    await wait(400)
+  }
   await dispatch("focus", { window: "class:" + STATIC_CLASS })
-  await wait(300)
-  const window = await windowByClass(STATIC_CLASS)
+  // Focusing does not raise: another window covering it would be what the
+  // probes sample, and its animation is what makes the colour drift.
+  await dispatch("window.bring_to_top", { window: "class:" + STATIC_CLASS }).catch(() => {})
+  await wait(400)
+  let window = await windowByClass(STATIC_CLASS)
   if (!window) throw new Error("the static window is missing")
+  // A tiled window's geometry belongs to the layout and changes while the tape
+  // settles, so the surface is floated and pinned to a known rectangle: the
+  // frame the probes use is then the same on every capture.
+  await dispatch("window.float", { window: "class:" + STATIC_CLASS, action: "enable" }).catch(() => {})
+  await dispatch("window.resize", { window: "class:" + STATIC_CLASS, x: 640, y: 480, relative: false }).catch(() => {})
+  await dispatch("window.move", { window: "class:" + STATIC_CLASS, x: 240, y: 120, relative: false }).catch(() => {})
+  await wait(500)
+  window = await windowByClass(STATIC_CLASS)
+  // Hyprland dims an unfocused window and animates that dim, so a probe taken
+  // before the animation ends reads a colour still on its way to the final one.
+  // Wait for two identical reads instead of guessing a delay.
+  await settleColour({ x: window.at.x + Math.round(window.size.w / 2), y: window.at.y + Math.round(window.size.h / 2) })
   // keep the pointer out of the sampled area so no crosshair lands on a probe
   const frame = { x: window.at.x + 4, y: window.at.y + 4, w: window.size.w - 8, h: window.size.h - 8 }
   return {
@@ -844,12 +927,24 @@ try {
     try {
       const frame = surface.frame
       const probe = [{ x: frame.x + Math.round(frame.w / 4), y: frame.y + Math.round(frame.h / 4) }, { x: frame.x + Math.round(frame.w / 2), y: frame.y + Math.round(frame.h / 2) }]
-      const plain = await inspectRegion(service, { frame, zoom: 1, grid: false, cursor: false, format: "png", probe })
-      const busy = await inspectRegion(service, { frame, zoom: 3, grid: true, cursor: true, format: "png", probe, markers: [probe[0]] })
-      for (let index = 0; index < probe.length; index += 1) {
-        if (plain.samples[index].hex !== busy.samples[index].hex) {
-          throw new Error("probe " + index + " changed: " + plain.samples[index].hex + " vs " + busy.samples[index].hex)
-        }
+      // The two captures must agree exactly. A window that is still opening, or
+      // still animating the dim Hyprland applies to an unfocused window, gives a
+      // different colour every frame, so the pair is retried until the surface
+      // holds still; the equality itself is never relaxed.
+      let pair = null
+      let mismatch = null
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const plain = await inspectRegion(service, { frame, zoom: 1, grid: false, cursor: false, format: "png", probe })
+        const busy = await inspectRegion(service, { frame, zoom: 3, grid: true, cursor: true, format: "png", probe, markers: [probe[0]] })
+        pair = { plain, busy }
+        mismatch = probe.findIndex((point, index) => plain.samples[index].hex !== busy.samples[index].hex)
+        if (mismatch < 0) break
+        await wait(300)
+      }
+      const plain = pair.plain
+      const busy = pair.busy
+      if (mismatch >= 0) {
+        throw new Error("probe " + mismatch + " changed: " + plain.samples[mismatch].hex + " vs " + busy.samples[mismatch].hex)
       }
       return probe.map((point, index) => plain.samples[index].hex).join(",") + " bit-identical with zoom x3, ticks, a crosshair and a marker"
     } finally {

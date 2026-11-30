@@ -107,8 +107,11 @@ test('ensure binds the manager and creates a virtual pointer', async () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     const motion = fake.messages.find((message) => message.opcode === 1 && message.payload.length === 20)
     assert.ok(motion, 'motion_absolute was sent')
-    assert.equal(readU32(motion.payload, 4), Math.round((100 / 400) * 65535))
-    assert.equal(readU32(motion.payload, 8), Math.round((200 / 400) * 65535))
+    // The encoded value must decode back inside the pixel that was asked for:
+    // the compositor floors the round trip, so a bare x lands on x-1.
+    const decode = (raw, extent) => Math.floor((raw / 65535) * extent)
+    assert.equal(decode(readU32(motion.payload, 4), 400), 100)
+    assert.equal(decode(readU32(motion.payload, 8), 400), 200)
   } finally {
     pointer.close()
     await new Promise((resolve) => fake.server.close(resolve))

@@ -584,11 +584,23 @@ try {
     await wait(300)
     const after = await call('hypr_layout', { action: 'state' })
     need(after.default === 'scrolling', 'default layout is ' + after.default)
+    // colresize belongs to the scrolling layout; sending it after restoring a
+    // dwindle default is rejected by the compositor, which is what made this
+    // check depend on whichever layout happened to be active.
+    const scrollingMessage = await call('hypr_layout', { action: 'message', message: 'colresize +0.05' })
+    need(scrollingMessage.applied === 'message', 'scrolling message not applied: ' + show(scrollingMessage))
     await call('hypr_layout', { action: 'set', layout: defaultBefore })
     await wait(300)
-    const message = await call('hypr_layout', { action: 'message', message: 'colresize +0.05' })
-    need(message.applied === 'message', 'message not applied')
-    return 'default ' + defaultBefore + ' -> scrolling -> ' + defaultBefore + ', message applied'
+    const restored = await call('hypr_layout', { action: 'state' })
+    need(restored.default === defaultBefore, 'default layout is ' + restored.default + ' after restore')
+    // and a message that belongs to the restored layout
+    // A message that applies to whatever the workspace holds right now: dwindle
+    // rejects swapsplit/splitratio/togglesplit with fewer than two tiled nodes,
+    // so the check uses one that only needs the layout itself.
+    const layoutMessage = defaultBefore === 'master' ? 'orientationtop' : defaultBefore === 'scrolling' ? 'colresize +0.05' : 'preselect l'
+    const own = await call('hypr_layout', { action: 'message', message: layoutMessage })
+    need(own.applied === 'message', defaultBefore + ' message "' + layoutMessage + '" not applied: ' + show(own))
+    return 'default ' + defaultBefore + ' -> scrolling -> ' + defaultBefore + ', colresize and ' + layoutMessage + ' applied'
   })
 
   // ------------------------------------------------------------------ monitor
