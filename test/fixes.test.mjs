@@ -140,7 +140,7 @@ test('an unknown action is an argument error, not a TypeError', () => {
   // a crash or a browser failure, blaming the environment for a bad argument.
   assert.match(input, /if \(!ACTIONS\.includes\(action\)\)/)
   assert.match(browser, /if \(!ACTIONS\.includes\(action\)\)/)
-  const inputIndex = input.indexOf('if (!ACTIONS.includes(action))')
+  const inputIndex = input.indexOf('ACTIONS.includes(action)')
   const pointer = input.indexOf('const pointer = await service.pointer(')
   assert.ok(inputIndex > 0 && pointer > inputIndex, 'the check must run before the pointer is connected')
 })
@@ -210,4 +210,19 @@ test('the launcher mode reaches the helper', () => {
 test('the full flag decides whether a query filters', () => {
   const browser = readFileSync(new URL('../lib/tools/browser.js', import.meta.url), 'utf8')
   assert.match(browser, /wanted === '' \|\| args\.full === true/)
+})
+
+test('an element id implies the action', () => {
+  const input = readFileSync(new URL('../lib/tools/input.js', import.meta.url), 'utf8')
+  // hypr_input { target:"el:3:7" } is the documented call; demanding an
+  // explicit action rejected it with "action" must be a non-empty string.
+  assert.match(input, /actingOnElement && args\.action === undefined \? 'activate'/)
+  assert.match(input, /!actingOnElement && !ACTIONS\.includes\(action\)/)
+})
+
+test('a role filter is a substring, as documented', () => {
+  const bridge = readFileSync(new URL('../lib/a11y/bridge.py', import.meta.url), 'utf8')
+  assert.match(bridge, /wanted\.find\(role\.lower\(\)\) >= 0/)
+  const wait = readFileSync(new URL('../lib/tools/wait.js', import.meta.url), 'utf8')
+  assert.match(wait, /roles: typeof args\.role/)
 })

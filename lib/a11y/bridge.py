@@ -514,7 +514,10 @@ def op_text(args):
             text = str(entry.get("text") or entry.get("name") or "").strip()
             if not text:
                 continue
-            if wanted_roles and role.lower() not in wanted_roles:
+            # The parameter is documented as a role substring ("button",
+            # "push button", "document web"); an exact comparison made
+            # "push button" match nothing while the node role reads "button".
+            if wanted_roles and not any(role.lower().find(wanted) >= 0 or wanted.find(role.lower()) >= 0 for wanted in wanted_roles):
                 continue
             if node is None:
                 continue
@@ -902,7 +905,8 @@ def op_elements(args):
     depth = max(1, min(MAX_DEPTH, int(args.get("depth") or 18)))
     nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 4000)))
     title = str(args.get("title") or "") if args.get("active") else ""
-    wanted_roles = set(str(role).lower() for role in (args.get("roles") or INTERACTIVE_ROLES))
+    given_roles = [str(role).lower() for role in (args.get("roles") or [])]
+    wanted_roles = set(given_roles or INTERACTIVE_ROLES)
     limit = int(args.get("limit") or 300)
     found = []
     for app in apps:
@@ -917,7 +921,10 @@ def op_elements(args):
         walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
         for entry in entries:
             role = str(entry.get("role") or "").lower()
-            if role not in wanted_roles:
+            if given_roles:
+                if not any(role.find(wanted) >= 0 or wanted.find(role) >= 0 for wanted in given_roles):
+                    continue
+            elif role not in wanted_roles:
                 continue
             node = entry.pop("_node", None)
             if node is None:

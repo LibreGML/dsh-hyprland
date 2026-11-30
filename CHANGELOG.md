@@ -2,6 +2,15 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.2.4
+
+新增两个静态契约测试（`test/contract.test.mjs`），并把它们挖出的问题修掉：
+
+- **每个声明的参数都必须被读取**、**每个声明的 action 都必须有分支**。这两条把 0.2.2–0.2.3 的全部缺陷形态固化成回归条件。
+- `hypr_wait` 的 `role` 参数从未读取：按角色等待会和整屏文字匹配。已接入。
+- `hypr_a11y` 的 `roles` 按**精确相等**过滤，而文档写的是子串：`role:"push button"` 一条都匹配不到（节点真实角色是 `button`）。改成子串匹配，`hypr_wait { role }` 一并受益。
+- `hypr_input { target:"el:3:7" }` 是技能文档里的标准调用，但 `action` 被声明为必填，实测直接报 `"action" must be a non-empty string`。现在给了 element id 就默认 `activate`。
+
 ## 0.2.3
 
 对每个工具的每个 action 做覆盖调用，又挖出八个真实缺陷：
