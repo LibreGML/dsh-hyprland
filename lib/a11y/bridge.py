@@ -196,15 +196,26 @@ def serialize(node, Atspi, depth, absolute=True, withActions=False, withRect=Tru
     return entry
 
 
-def resolve_app(app):
-    """The desktop child index of one application, given an index or a name."""
+def resolve_app(app, pid=None):
+    """The desktop child index of one application.
+
+    Given an index or a name; a name alone can match several instances (two
+    windows of the same program are two desktop children), so a caller holding
+    a node from find passes that node's pid as well and the right instance is
+    chosen instead of the first name match.
+    """
     if isinstance(app, int):
         return app
     text = str(app).strip()
     if text.isdigit():
         return int(text)
     wanted = text.lower()
-    for entry in app_nodes(load_atspi()):
+    entries = app_nodes(load_atspi())
+    if pid is not None:
+        for entry in entries:
+            if str(entry.get("pid")) == str(pid):
+                return entry["index"]
+    for entry in entries:
         if wanted in entry["name"].lower():
             return entry["index"]
     raise LookupError("no application matches " + text)
@@ -218,8 +229,8 @@ class Locator:
     desktop index is meaningless to whoever reads the tool call.
     """
 
-    def __init__(self, app, path):
-        self.app = resolve_app(app)
+    def __init__(self, app, path, pid=None):
+        self.app = resolve_app(app, pid)
         self.path = [int(index) for index in path]
 
     def resolve(self, Atspi):
@@ -866,13 +877,16 @@ def op_find(args):
         walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes}, entries, pipe_walk)
         for entry in entries:
             node = entry.pop("_node", None)
-            if not matches(entry, args):
-                continue
+            # The filters read "interfaces" and "state", so those are filled
+            # before matching: with matching first, every interface filter saw
+            # an empty list and found nothing at all.
             if node is not None:
                 entry["rect"] = rect_of(node, Atspi, True)
                 entry["state"] = state_flags(node, Atspi)
-                if wants_interfaces:
+                if wants_interfaces or args.get("interface"):
                     entry["interfaces"] = interfaces_of(node, Atspi)
+            if not matches(entry, args):
+                continue
             entry["app"] = app["name"]
             entry["pid"] = app["pid"]
             result = dict(entry)
@@ -960,7 +974,7 @@ def op_elements(args):
 
 def op_inspect(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     entry = serialize(node, Atspi, 0, withActions=True)
     entry["path"] = [int(args["app"])] + [int(index) for index in (args.get("path") or [])]
     entry["interfaces"] = interfaces_of(node, Atspi)
@@ -1010,7 +1024,7 @@ def op_hover(args):
     Firefox shows a link target in a status panel only while the pointer
     rests on the link, and AT-SPI exposes no URI per link otherwise."""
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     root = safe(lambda: Atspi.get_desktop(0).get_child_at_index(int(args["app"])))
     seen = []
     app_node = root
@@ -1034,13 +1048,13 @@ def op_hover(args):
 
 def op_actions(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     return {"actions": action_names(node, Atspi), "role": describe_role(node)}
 
 
 def op_activate(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     wanted = str(args.get("actionName") or "").strip().lower()
     actions = action_names(node, Atspi)
     if not actions:
@@ -1064,7 +1078,7 @@ def op_activate(args):
 
 def op_set_text(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     text = str(args.get("text") or "")
     iface = safe(lambda: node.get_editable_text_iface())
     if iface is None:
@@ -1079,7 +1093,7 @@ def op_set_text(args):
 
 def op_type_text(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_editable_text_iface())
     text = str(args.get("text") or "")
     if iface is None:
@@ -1093,7 +1107,7 @@ def op_type_text(args):
 
 def op_value(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_value_iface())
     if iface is None:
         return {"ok": False, "code": "NO_VALUE", "error": "the node has no value interface"}
@@ -1113,7 +1127,7 @@ def op_value(args):
 
 def op_select(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_selection_iface())
     if iface is None:
         return {"ok": False, "code": "NO_SELECTION", "error": "the node has no selection interface"}
@@ -1131,7 +1145,7 @@ def op_select(args):
 
 def op_focus(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_component_iface())
     if iface is None:
         return {"ok": False, "code": "NO_COMPONENT", "error": "the node has no component interface"}
@@ -1156,7 +1170,7 @@ def _scroll_type(Atspi, *names):
 
 def op_scroll_to(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_component_iface())
     if iface is None:
         return {"ok": False, "code": "NO_COMPONENT", "error": "the node has no component interface"}
@@ -1176,7 +1190,7 @@ def op_scroll_to(args):
 
 def op_links(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     hypertext = safe(lambda: node.get_hypertext_iface())
     if hypertext is None:
         return {"ok": False, "code": "NO_HYPERTEXT", "error": "the node has no hypertext interface"}
@@ -1197,7 +1211,7 @@ def op_links(args):
 
 def op_table(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_table_iface())
     if iface is None:
         return {"ok": False, "code": "NO_TABLE", "error": "the node has no table interface"}
@@ -1223,7 +1237,7 @@ def op_table(args):
 
 def op_document(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     iface = safe(lambda: node.get_document_iface())
     if iface is None:
         return {"ok": False, "code": "NO_DOCUMENT", "error": "the node has no document interface"}
@@ -1249,7 +1263,7 @@ def attribute_map(value):
 
 def op_attributes(args):
     Atspi = load_atspi()
-    node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
+    node = Locator(args["app"], args.get("path") or [], args.get("pid")).resolve(Atspi)
     values = {}
     text = safe(lambda: node.get_text_iface())
     if text is not None:

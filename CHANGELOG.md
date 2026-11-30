@@ -2,6 +2,21 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.3.0
+
+新增两套真机验证脚本（`scripts/reversible-verify.mjs` 18 项、`scripts/roundtrip-verify.mjs` 11 项），每一项都用**独立的真相来源**（wpctl、brightnessctl、rfkill、swaync-client、awww、hyprctl、文件系统）核对“确实变了”和“确实还原了”，再把挖出的缺陷修掉：
+
+- `hypr_window` 调用 `actionFailureCode` 却没有 import：**任何被拒绝的窗口操作都抛 `ReferenceError`** 而不是映射后的错误码（0.2.1 引入的回归）。
+- `group_toggle`/`group_move` 丢弃 `into_group`/`into_or_create_group`/`out_of_group`：`hl.group.toggle` 只接受窗口，方向参数属于 `hl.window.move`，被静默丢掉后窗口进出的是“碰巧所在”的组。
+- `hypr_keys { action:"list" }` 只读配置文件：运行时 `hl.bind` 加的键在列表里**根本不存在**。现在把 `j/binds` 合并进来并标 `source:"runtime"`。
+- 组合键匹配按字符串比：`ALT + SUPER + F17` 与 `SUPER + ALT + F17` 视为不同。现在按修饰键集合归一化。
+- 运行时 bind **无法回放**（`j/binds` 只存一个参数索引，不是命令）：以前返回 `ok` 但什么都没跑，现在报 `NOT_SUPPORTED` 并解释原因。
+- `hypr_a11y { action:"find" }` 的 `interface` 过滤**永远匹配不到**：过滤在 `interfaces` 填充之前执行。
+- `hypr_a11y` 的节点操作（`set-text`/`type`/`value`/…）在没有选择器时会**对任意应用的首个节点动手**，且返回 `ok:true`；现在缺选择器报 `INVALID_ARGUMENT`。
+- `hypr_a11y set-text` 在节点不可编辑时返回 `ok:true` 同时带 `code:"NOT_EDITABLE"`（自相矛盾）；现在 `ok` 表示“已写入”、`verified` 表示“读回验证”，两者分开。
+- 多个同名应用实例无法区分（`find` 的 path 只对某一个实例有效）：选择器新增 `pid`。
+- `hypr_act { action:"screenshot", path }` 忽略给定路径，一律写进插件缓存；现在按给定路径写。
+
 ## 0.2.4
 
 新增两个静态契约测试（`test/contract.test.mjs`），并把它们挖出的问题修掉：

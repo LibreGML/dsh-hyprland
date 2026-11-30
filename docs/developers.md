@@ -111,6 +111,8 @@ node -e "require('js-yaml').load(require('fs').readFileSync('data/plugins/<owner
 ## 7. 重新生成派生文档
 
 ```bash
+node scripts/reversible-verify.mjs --yes   # 每个状态动作：改 -> 独立来源核对 -> 还原
+node scripts/roundtrip-verify.mjs --yes    # 窗口/工作区/监视器/绑定/剪贴板/进程/无障碍往返
 node scripts/gen-docs.mjs        # 写 docs/index.json、docs/modules.md、docs/symbols.md
 node scripts/gen-docs.mjs --check # 只报告，不写；test/docs.test.mjs 用它
 ```

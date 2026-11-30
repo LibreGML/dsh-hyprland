@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **334** 个导出，来自 **74** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **335** 个导出，来自 **74** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -60,6 +60,7 @@
 | `closeBridges` | `lib/a11y/client.js` |
 | `Code` | `lib/core/errors.js` |
 | `colorPick` | `lib/desktop/act.js` |
+| `comboKey` | `lib/desktop/keys.js` |
 | `COMPUTER_HELP` | `lib/help.js` |
 | `Config` | `lib/core/config.js` |
 | `configCandidates` | `lib/desktop/keys.js` |
@@ -364,7 +365,7 @@
 - `lib/core/state-cache.js` → `StateCache`
 - `lib/desktop/act.js` → `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act`
 - `lib/desktop/capture.js` → `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures`
-- `lib/desktop/keys.js` → `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript`
+- `lib/desktop/keys.js` → `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `comboKey` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript`
 - `lib/desktop/look.js` → `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint`
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`

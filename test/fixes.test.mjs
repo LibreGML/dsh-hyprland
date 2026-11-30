@@ -226,3 +226,55 @@ test('a role filter is a substring, as documented', () => {
   const wait = readFileSync(new URL('../lib/tools/wait.js', import.meta.url), 'utf8')
   assert.match(wait, /roles: typeof args\.role/)
 })
+
+test('a node action must name its target', () => {
+  const tool = readFileSync(new URL('../lib/tools/a11y.js', import.meta.url), 'utf8')
+  // Without a selector the bridge located the first node of any application:
+  // set-text on nothing reported ok while it wrote into whatever was first.
+  assert.match(tool, /NODE_ACTIONS\.includes\(action\)/)
+  assert.match(tool, /needs a target: pass app, path, query, role or interface/)
+})
+
+test('interfaces are read before they are filtered on', () => {
+  const bridge = readFileSync(new URL('../lib/a11y/bridge.py', import.meta.url), 'utf8')
+  const body = bridge.slice(bridge.indexOf('for entry in entries:'), bridge.indexOf('results.append(result)'))
+  const filled = body.indexOf('entry["interfaces"]')
+  const matched = body.indexOf('if not matches(entry, args)')
+  assert.ok(filled > 0 && matched > filled, 'the interface filter ran before interfaces were read')
+})
+
+test('a write that cannot be verified does not claim success', () => {
+  const actions = readFileSync(new URL('../lib/a11y/actions.js', import.meta.url), 'utf8')
+  assert.match(actions, /ok: verified === true/)
+})
+
+test('a runtime bind is not replayed from an argument index', () => {
+  const keys = readFileSync(new URL('../lib/desktop/keys.js', import.meta.url), 'utf8')
+  assert.match(keys, /replayable: false/)
+  assert.match(keys, /was added at runtime/)
+})
+
+test('a combination is compared as a set of modifiers', () => {
+  const keys = readFileSync(new URL('../lib/desktop/keys.js', import.meta.url), 'utf8')
+  const tool = readFileSync(new URL('../lib/tools/keys.js', import.meta.url), 'utf8')
+  assert.match(keys, /export function comboKey/)
+  assert.match(tool, /comboKey\(bind\.combo\) === wanted/)
+})
+
+test('group directions reach the dispatcher that honours them', () => {
+  const window = readFileSync(new URL('../lib/tools/window.js', import.meta.url), 'utf8')
+  // hl.group.toggle takes only a window; into_group/out_of_group belong to
+  // hl.window.move, so they were silently dropped.
+  assert.match(window, /args\.into_group !== undefined \|\| args\.into_or_create_group !== undefined \|\| args\.out_of_group !== undefined/)
+  assert.match(window, /'window\.move', buildMove\(args, selector\)/)
+})
+
+test('the window tool imports the failure mapper it calls', () => {
+  const window = readFileSync(new URL('../lib/tools/window.js', import.meta.url), 'utf8')
+  assert.match(window, /import \{ actionFailureCode, cleanActionError \} from '\.\.\/hypr\/errors\.js'/)
+})
+
+test('a screenshot honours the path it was given', () => {
+  const act = readFileSync(new URL('../lib/desktop/act.js', import.meta.url), 'utf8')
+  assert.match(act, /typeof options\.path === "string"/)
+})

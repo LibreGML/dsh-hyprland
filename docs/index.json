@@ -374,6 +374,7 @@
     "parseBinds",
     "configPath",
     "readKeybinds",
+    "comboKey",
     "isDestructive",
     "preamble",
     "runBind",
@@ -1129,6 +1130,7 @@
    ],
    "imports": [
     "../hypr/lua.js",
+    "../hypr/errors.js",
     "../core/errors.js",
     "./helpers.js"
    ]
