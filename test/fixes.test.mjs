@@ -283,3 +283,13 @@ test('a screenshot honours the path it was given', () => {
   const act = readFileSync(new URL('../lib/desktop/act.js', import.meta.url), 'utf8')
   assert.match(act, /typeof options\.path === "string"/)
 })
+
+test('a destructive user script is refused without confirmation', () => {
+  const keys = readFileSync(new URL('../lib/desktop/keys.js', import.meta.url), 'utf8')
+  const tool = readFileSync(new URL('../lib/tools/keys.js', import.meta.url), 'utf8')
+  // Probing AirplaneMode.sh "to see whether it works" took this machine
+  // offline: a user script is arbitrary code, so it is read before it runs.
+  assert.match(keys, /export function isDestructiveScript/)
+  assert.match(keys, /rfkill\\s\+\(block\|unblock\)/)
+  assert.match(tool, /isDestructiveScript\(body\) && args\.confirm !== true/)
+})

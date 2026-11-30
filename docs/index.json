@@ -375,6 +375,7 @@
     "configPath",
     "readKeybinds",
     "comboKey",
+    "isDestructiveScript",
     "isDestructive",
     "preamble",
     "runBind",
