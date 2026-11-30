@@ -1133,6 +1133,20 @@ def op_focus(args):
     return {"ok": bool(result), "focused": state_flags(node, Atspi).get("focused")}
 
 
+def _scroll_type(Atspi, *names):
+    """The first ScrollType member this atspi build defines.
+
+    The enum is not stable across builds: some expose TOP/BOTTOM/LEFT/RIGHT and
+    others only TOP_EDGE/BOTTOM_EDGE/LEFT_EDGE/RIGHT_EDGE. Naming one directly
+    raised AttributeError, so scroll-to failed with INTERNAL on this machine.
+    """
+    for name in names:
+        value = getattr(Atspi.ScrollType, name, None)
+        if value is not None:
+            return value
+    return getattr(Atspi.ScrollType, "ANYWHERE", 0)
+
+
 def op_scroll_to(args):
     Atspi = load_atspi()
     node = Locator(args["app"], args.get("path") or []).resolve(Atspi)
@@ -1140,15 +1154,15 @@ def op_scroll_to(args):
     if iface is None:
         return {"ok": False, "code": "NO_COMPONENT", "error": "the node has no component interface"}
     kinds = {
-        "top": Atspi.ScrollType.TOP_LEFT,
-        "bottom": Atspi.ScrollType.BOTTOM_RIGHT,
-        "left": Atspi.ScrollType.LEFT,
-        "right": Atspi.ScrollType.RIGHT,
-        "up": Atspi.ScrollType.UP,
-        "down": Atspi.ScrollType.DOWN,
-        "anywhere": Atspi.ScrollType.ANYWHERE,
+        "top": _scroll_type(Atspi, "TOP_EDGE", "TOP", "TOP_LEFT"),
+        "bottom": _scroll_type(Atspi, "BOTTOM_EDGE", "BOTTOM", "BOTTOM_RIGHT"),
+        "left": _scroll_type(Atspi, "LEFT_EDGE", "LEFT"),
+        "right": _scroll_type(Atspi, "RIGHT_EDGE", "RIGHT"),
+        "up": _scroll_type(Atspi, "TOP_EDGE", "UP", "TOP"),
+        "down": _scroll_type(Atspi, "BOTTOM_EDGE", "DOWN", "BOTTOM"),
+        "anywhere": _scroll_type(Atspi, "ANYWHERE", "TOP_LEFT"),
     }
-    kind = kinds.get(str(args.get("to") or "anywhere"), Atspi.ScrollType.ANYWHERE)
+    kind = kinds.get(str(args.get("to") or "anywhere"), _scroll_type(Atspi, "ANYWHERE", "TOP_LEFT"))
     result = safe(lambda: iface.scroll_to(kind))
     return {"ok": bool(result), "to": str(args.get("to") or "anywhere")}
 

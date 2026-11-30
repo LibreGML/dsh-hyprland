@@ -2,6 +2,19 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.2.3
+
+对每个工具的每个 action 做覆盖调用，又挖出八个真实缺陷：
+
+- `hypr_exec { action:"notify" }` **从来没成功过**：Lua 片段里是 `\\n`（转义过的反斜杠 + n），Hyprland 收到裸反斜杠报 `unexpected symbol near '\'`。现在是真的换行。
+- `hypr_a11y { action:"scroll-to" }` 在任何方向都失败：桥里写死 `Atspi.ScrollType.LEFT/TOP/…`，而这台机器的 atspi 只有 `LEFT_EDGE/BOTTOM_EDGE/…`。现在按名称存在性查找。
+- `hypr_wait { action:"a11y" }` **永远**报 `Unknown wait action`：这个值在 enum、描述和帮助里都有，但没有分支处理它；它的 `app` 参数也从未被读取。现在与 `text` 共用分支并支持 `mode:"gone"`。
+- `hypr_act { action:"launcher", launcher:"run" }` 静默按 `drun` 打开：helper 读的是 `options.mode`，工具却把参数叫 `launcher`，值被丢掉。
+- `hypr_browser` 的 `full` 参数从未读取：带 `query` 时永远被过滤。
+- `hypr_read { target:"window" }` 从未读取：结果永远标 `screen`。
+- `hypr_input` 的 `verify` 从未读取。
+- AT-SPI 桥在连续遍历 Firefox 的 `tables` 时偶发崩溃（libatspi 内部），只重启一次仍可能再次死在首秒内；现在有界重试 3 次并退避。
+
 ## 0.2.2
 
 健壮性审计中修掉的五个真实缺陷（每个都在真实会话中复现过）：

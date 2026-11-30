@@ -164,3 +164,50 @@ test('the install hint belongs only to a missing binary', () => {
   assert.match(body, /const missing = /)
   assert.match(body, /\+ \(missing \?/)
 })
+
+test('a documented action is never rejected as unknown', () => {
+  const wait = readFileSync(new URL('../lib/tools/wait.js', import.meta.url), 'utf8')
+  // "a11y" was in the enum and in the help text but no branch handled it, so
+  // the action always ended in "Unknown wait action".
+  assert.match(wait, /action === 'text' \|\| action === 'a11y'/)
+  assert.match(wait, /args\.app/)
+})
+
+test('no Lua chunk carries an escaped newline', () => {
+  // A literal backslash-n makes the chunk a syntax error ("unexpected symbol
+  // near '\'"), which is what silently broke hypr_exec notify.
+  const files = ['tools/exec.js', 'service.js', 'read.js']
+  for (const file of files) {
+    const source = readFileSync(new URL('../lib/' + file, import.meta.url), 'utf8')
+    for (const line of source.split('\n')) {
+      if (!/lua\(|luaValue|hl\./.test(line)) continue
+      assert.ok(!/\\[\\]n/.test(line), file + ' has an escaped newline: ' + line.trim().slice(0, 80))
+    }
+  }
+})
+
+test('the scroll target is looked up, not named', () => {
+  const bridge = readFileSync(new URL('../lib/a11y/bridge.py', import.meta.url), 'utf8')
+  // The ScrollType members differ between atspi builds; naming LEFT directly
+  // raised AttributeError and scroll-to failed with INTERNAL.
+  assert.match(bridge, /def _scroll_type\(Atspi, \*names\)/)
+  assert.match(bridge, /getattr\(Atspi\.ScrollType, name, None\)/)
+  assert.ok(!/Atspi\.ScrollType\.LEFT\b/.test(bridge))
+})
+
+test('a crashed bridge is retried with a backoff', () => {
+  const client = readFileSync(new URL('../lib/a11y/client.js', import.meta.url), 'utf8')
+  assert.match(client, /attempt < 3/)
+  assert.match(client, /120 \* \(attempt \+ 1\)/)
+})
+
+test('the launcher mode reaches the helper', () => {
+  const act = readFileSync(new URL('../lib/tools/act.js', import.meta.url), 'utf8')
+  // The helper reads `mode`; the tool documented the parameter as `launcher`.
+  assert.match(act, /mode: args\.launcher \?\? args\.mode/)
+})
+
+test('the full flag decides whether a query filters', () => {
+  const browser = readFileSync(new URL('../lib/tools/browser.js', import.meta.url), 'utf8')
+  assert.match(browser, /wanted === '' \|\| args\.full === true/)
+})
