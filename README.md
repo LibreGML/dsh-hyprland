@@ -2,6 +2,7 @@
 
 **A computer-use plugin for Hyprland, built for DeepSeek Harness.**
 
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Tools](https://img.shields.io/badge/TOOLS-25-informational?style=flat-square)](#capabilities)
 [![Tests](https://img.shields.io/badge/TESTS-155%20passing-success?style=flat-square)](#verification)
