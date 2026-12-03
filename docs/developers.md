@@ -86,6 +86,17 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 | `browser.allowEval` | **true** | 布尔 | `evaluate` 默认可用 |
 | `browser.timeoutMs` | 15000 | 1000–120000 | 会话操作超时（ms） |
 | `browser.settleMs` | 500 | 100–5000 | 点击后等待（ms） |
+| `record.enabled` | true | 布尔 | 录屏总开关，关掉报 `BLOCKED` |
+| `record.dir` | `''` | 路径 | 留空用 `$XDG_VIDEOS_DIR` 或 `~/Videos` |
+| `record.format` | `mp4` | mp4/mkv/webm | 容器格式，未知即 `INVALID_ARGUMENT` |
+| `record.framerate` | 60 | 1–240 | 帧率 |
+| `record.codec` | `auto` | 字符串 | `auto` 按格式选编码器 |
+| `record.audio` | false | 布尔 | 是否同时录音频 |
+| `record.audioDevice` | `''` | 字符串 | 留空用默认 sink 的 monitor |
+| `record.maxDurationMs` | 0 | 0–86400000 | 0 表示不限，到点自动停 |
+| `record.maxBytes` | 0 | 0–64G | 0 表示不限，超过报 `CAPTURE_TOO_LARGE` |
+| `record.stopTimeoutMs` | 10000 | 1000–60000 | SIGINT 后等待时长，超时升级 SIGTERM→SIGKILL |
+| `record.recordWarnMs` | 5000 | 1000–60000 | 轮询输出文件大小的间隔 |
 | `perf.stateCacheMs` | 150 | 0–5000 | 状态缓存窗口（ms） |
 | `perf.captureCacheMs` | 200 | 0–5000 | 截图缓存窗口（ms） |
 | `perf.rssWarnMb` | 120 | 32–4096 | 内存预警（MiB） |

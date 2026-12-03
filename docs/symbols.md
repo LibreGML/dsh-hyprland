@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **345** 个导出，来自 **75** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **366** 个导出，来自 **78** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -21,6 +21,8 @@
 | `applications` | `lib/a11y/session.js` |
 | `apply` | `lib/index.js` |
 | `attributes` | `lib/a11y/actions.js` |
+| `audioBackend` | `lib/desktop/audio.js` |
+| `audioStatus` | `lib/desktop/audio.js` |
 | `AXIS` | `lib/wayland/virtual-pointer.js` |
 | `AXIS_SOURCE` | `lib/wayland/virtual-pointer.js` |
 | `BAR_SIGNAL_RELOAD` | `lib/desktop/shell.js` |
@@ -42,6 +44,7 @@
 | `captureDir` | `lib/core/config.js` |
 | `captureEnv` | `lib/desktop/capture.js` |
 | `CAUTION_PATTERNS` | `lib/safety/risk.js` |
+| `changeAudioVolume` | `lib/desktop/audio.js` |
 | `changeBrightness` | `lib/desktop/act.js` |
 | `ChangeFeed` | `lib/core/change-feed.js` |
 | `changeVolume` | `lib/desktop/act.js` |
@@ -61,6 +64,7 @@
 | `clickTrayMenu` | `lib/desktop/tray.js` |
 | `clipboardTypes` | `lib/core/clipboard.js` |
 | `closeBridges` | `lib/a11y/client.js` |
+| `closeRecording` | `lib/desktop/record.js` |
 | `Code` | `lib/core/errors.js` |
 | `colorPick` | `lib/desktop/act.js` |
 | `comboKey` | `lib/desktop/keys.js` |
@@ -92,6 +96,7 @@
 | `createOverviewTool` | `lib/tools/overview.js` |
 | `createPixelTool` | `lib/tools/pixel.js` |
 | `createReadTool` | `lib/tools/read.js` |
+| `createRecordTool` | `lib/tools/record.js` |
 | `createStateTool` | `lib/tools/state.js` |
 | `createTrayTool` | `lib/tools/tray.js` |
 | `createWaitTool` | `lib/tools/wait.js` |
@@ -101,6 +106,7 @@
 | `decodeLz4Block` | `lib/browser/sessionstore.js` |
 | `decodeMozLz4` | `lib/browser/sessionstore.js` |
 | `DEFAULT_MAX_CAPTURE_BYTES` | `lib/core/config.js` |
+| `defaultRecordingDir` | `lib/desktop/record.js` |
 | `describe` | `lib/desktop/keys.js` |
 | `DESCRIBE_DECLARATION` | `lib/browser/dom.js` |
 | `DESCRIBE_SOURCE` | `lib/browser/dom.js` |
@@ -120,6 +126,7 @@
 | `EVENT_HELP` | `lib/help.js` |
 | `expandExpression` | `lib/desktop/keys.js` |
 | `fail` | `lib/core/errors.js` |
+| `fileSize` | `lib/desktop/record.js` |
 | `FILL_SOURCE` | `lib/browser/dom.js` |
 | `filterWindows` | `lib/hypr/state.js` |
 | `findLauncher` | `lib/desktop/act.js` |
@@ -166,6 +173,7 @@
 | `links` | `lib/a11y/actions.js` |
 | `linkTargets` | `lib/a11y.js` |
 | `list` | `lib/hypr/ledger.js` |
+| `listAudioDevices` | `lib/desktop/audio.js` |
 | `listInstances` | `lib/hypr/instance.js` |
 | `listScripts` | `lib/desktop/keys.js` |
 | `listTrayItems` | `lib/desktop/tray.js` |
@@ -207,11 +215,16 @@
 | `parseBrightness` | `lib/desktop/act.js` |
 | `parseHyprlangBinds` | `lib/desktop/keys.js` |
 | `parseKeyCombo` | `lib/hypr/text.js` |
+| `parsePactlDetail` | `lib/desktop/audio.js` |
+| `parsePactlShort` | `lib/desktop/audio.js` |
 | `parsePamixer` | `lib/desktop/act.js` |
 | `parsePixel` | `lib/desktop/pixel.js` |
 | `parseReply` | `lib/hypr/lua.js` |
 | `parseRfkill` | `lib/desktop/act.js` |
+| `parseWpctlInspect` | `lib/desktop/audio.js` |
+| `parseWpctlList` | `lib/desktop/audio.js` |
 | `parseWpctlVolume` | `lib/desktop/act.js` |
+| `parseWpctlVolumeLine` | `lib/desktop/audio.js` |
 | `pasteClipboard` | `lib/hypr/text.js` |
 | `pending` | `lib/hypr/ledger.js` |
 | `pickElements` | `lib/browser/dom.js` |
@@ -221,6 +234,7 @@
 | `pressKeys` | `lib/hypr/text.js` |
 | `probe` | `lib/browser/transport.js` |
 | `probeInspector` | `lib/a11y/webview.js` |
+| `probeRecording` | `lib/desktop/record.js` |
 | `profileTabs` | `lib/browser/sessionstore.js` |
 | `pruneCaptures` | `lib/desktop/capture.js` |
 | `radioStatus` | `lib/desktop/act.js` |
@@ -256,6 +270,9 @@
 | `readWorkspaceRules` | `lib/hypr/state.js` |
 | `readWorkspaces` | `lib/hypr/state.js` |
 | `record` | `lib/hypr/ledger.js` |
+| `recordingArgs` | `lib/desktop/record.js` |
+| `recordingPath` | `lib/desktop/record.js` |
+| `recordingStatus` | `lib/desktop/record.js` |
 | `recover` | `lib/hypr/ledger.js` |
 | `recoverState` | `lib/hypr/recover.js` |
 | `RECT` | `lib/tools/helpers.js` |
@@ -267,6 +284,7 @@
 | `renderValue` | `lib/tools/helpers.js` |
 | `REPLY_MARKER` | `lib/hypr/lua.js` |
 | `requireString` | `lib/tools/helpers.js` |
+| `resolveAudioDevice` | `lib/desktop/audio.js` |
 | `resolveAxis` | `lib/wayland/virtual-pointer.js` |
 | `resolveAxisSource` | `lib/wayland/virtual-pointer.js` |
 | `resolveButton` | `lib/wayland/virtual-pointer.js` |
@@ -290,6 +308,7 @@
 | `select` | `lib/a11y/actions.js` |
 | `SELECTOR_HELP` | `lib/help.js` |
 | `sessionFiles` | `lib/browser/sessionstore.js` |
+| `setDefaultAudioDevice` | `lib/desktop/audio.js` |
 | `setEnabled` | `lib/a11y/session.js` |
 | `setText` | `lib/a11y/actions.js` |
 | `setTouchpad` | `lib/desktop/act.js` |
@@ -308,8 +327,10 @@
 | `splitItem` | `lib/desktop/tray.js` |
 | `STACK` | `lib/core/app-stack.js` |
 | `stackOf` | `lib/core/app-stack.js` |
+| `startRecording` | `lib/desktop/record.js` |
 | `StateCache` | `lib/core/state-cache.js` |
 | `status` | `lib/browser/activate.js` |
+| `stopRecording` | `lib/desktop/record.js` |
 | `table` | `lib/a11y/actions.js` |
 | `tables` | `lib/a11y.js` |
 | `targetFrame` | `lib/desktop/look.js` |
@@ -375,11 +396,13 @@
 - `lib/core/registry.js` → `ElementRegistry`
 - `lib/core/state-cache.js` → `StateCache`
 - `lib/desktop/act.js` → `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act`
+- `lib/desktop/audio.js` → `parseWpctlList` `parseWpctlInspect` `parseWpctlVolumeLine` `parsePactlShort` `parsePactlDetail` `audioBackend` `listAudioDevices` `resolveAudioDevice` `setDefaultAudioDevice` `audioStatus` `changeAudioVolume`
 - `lib/desktop/capture.js` → `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures`
 - `lib/desktop/keys.js` → `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript`
 - `lib/desktop/look.js` → `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint`
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
+- `lib/desktop/record.js` → `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording`
 - `lib/desktop/shell.js` → `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession`
 - `lib/desktop/tray.js` → `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus`
 - `lib/help.js` → `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP`
@@ -422,6 +445,7 @@
 - `lib/tools/overview.js` → `createOverviewTool`
 - `lib/tools/pixel.js` → `createPixelTool`
 - `lib/tools/read.js` → `createReadTool`
+- `lib/tools/record.js` → `createRecordTool`
 - `lib/tools/state.js` → `createStateTool`
 - `lib/tools/tray.js` → `createTrayTool`
 - `lib/tools/wait.js` → `createWaitTool`

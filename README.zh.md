@@ -3,13 +3,13 @@
 **面向 DeepSeek Harness 的 Hyprland 电脑操作插件。**
 
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-26-informational?style=flat-square)](#功能)
+[![Tools](https://img.shields.io/badge/TOOLS-27-informational?style=flat-square)](#功能)
 [![Tests](https://img.shields.io/badge/TESTS-255%20passing-success?style=flat-square)](#验证)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 把屏幕读成**文字与元素**而不是像素，按**元素身份**点击而不是坐标，通过 WebDriver BiDi 直接驱动
-**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。26 个工具，不依赖任何快捷键，不改动你的桌面配置。
+**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。27 个工具，不依赖任何快捷键，不改动你的桌面配置。
 
 ---
 
@@ -43,6 +43,7 @@
 | --- | --- | --- |
 | `hypr_look` | — | 带刻度网格、光标、标记、矩形与测距的放大视图，并给出「图像像素 → 逻辑坐标」的换算 |
 | `hypr_capture` | — | 截图并返回精确的 `frame` 与 `scale`，可直接把图像像素换算成点击坐标 |
+| `hypr_record` | `start` `stop` `status` (3) | 经 wf-recorder 录屏：`start` 开始并**指定输出**（否则 wf-recorder 会在 stdin 上问录哪个显示器），`stop` 发 SIGINT 并用 ffprobe 读回文件，`status` 查正在录的那个 |
 | `hypr_pixel` | — | 一点或一个区域的合成后颜色，一次最多 64 点，含模糊与透明度 |
 | `hypr_overview` | — | 把每个可见窗口拼成一张总览图，每格烧上类名、标题与几何 |
 
@@ -63,7 +64,7 @@
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (48) | 每个动作都针对本机真实存在的后端实现（wpctl、pamixer、playerctl、brightnessctl、rfkill、swaync、awww），从不读取你的快捷键 |
+| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (51) | 每个动作都针对本机真实存在的后端实现（wpctl、pamixer、playerctl、brightnessctl、rfkill、swaync、awww），从不读取你的快捷键 |
 | `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | 读**你的** Hyprland 配置、绑定与脚本，并能执行某个绑定 |
 | `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | 经合成器启动应用（窗口规则生效）或推送通知 |
 | `hypr_bar` | `status` `toggle` `reload` (3) | 读状态栏层与模块文字；隐藏与重载通过信号完成 |
@@ -101,7 +102,7 @@
 dsh plugin --profile web add dsh-hyprland
 ```
 
-重启 `dsh web` 后，每个新会话都会出现这 26 个工具与 `hyprland-control` 技能。
+重启 `dsh web` 后，每个新会话都会出现这 27 个工具与 `hyprland-control` 技能。
 
 **环境要求**
 
@@ -240,7 +241,7 @@ lib/a11y/      常驻 AT-SPI 桥（python）、会话、动作
 lib/browser/   Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用
 lib/safety/    危险动作与批量选择分类
 lib/desktop/   领域能力：act、keys、shell、capture、look、overview、pixel
-lib/tools/     26 个工具定义
+lib/tools/     27 个工具定义
 lib/read.js    跨域读模型（DOM 优先、AT-SPI 兜底）
 lib/service.js 组合根 · lib/index.js 插件入口
 ```

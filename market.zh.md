@@ -12,6 +12,7 @@
 - `hypr_overview` — 把每个可见窗口缩略并烧上类名标题，拼成一张总览图
 - `hypr_pixel` — 读某点或某区域的合成后颜色，一次最多 64 点
 - `hypr_capture` — 截图并报告 `frame` 与 `scale`，像素坐标可直接换算成点击坐标
+- `hypr_record` — 经 wf-recorder 录屏：开始、停止，并用 ffprobe 读回文件
 
 **操作**
 - `hypr_input` — 虚拟指针点按拖拽滚动、键盘组合键、中文文本输入、把光标移到屏幕角落、把按键交给子映射；可按元素 id 点击并等待预期文本出现，返回 `verified`

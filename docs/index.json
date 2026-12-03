@@ -343,7 +343,30 @@
     "../core/errors.js",
     "../core/device-note.js",
     "../hypr/ledger.js",
-    "../hypr/lua.js"
+    "../hypr/lua.js",
+    "./audio.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/audio.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/audio",
+   "exports": [
+    "parseWpctlList",
+    "parseWpctlInspect",
+    "parseWpctlVolumeLine",
+    "parsePactlShort",
+    "parsePactlDetail",
+    "audioBackend",
+    "listAudioDevices",
+    "resolveAudioDevice",
+    "setDefaultAudioDevice",
+    "audioStatus",
+    "changeAudioVolume"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./act.js"
    ]
   },
   {
@@ -448,6 +471,26 @@
     "../core/errors.js",
     "./capture.js",
     "../hypr/instance.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/record.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/record",
+   "exports": [
+    "defaultRecordingDir",
+    "recordingPath",
+    "recordingArgs",
+    "startRecording",
+    "stopRecording",
+    "recordingStatus",
+    "probeRecording",
+    "fileSize",
+    "closeRecording"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./act.js"
    ]
   },
   {
@@ -732,6 +775,7 @@
     "./tools/events.js",
     "./tools/exec.js",
     "./tools/help.js",
+    "./tools/record.js",
     "./tools/input.js",
     "./tools/layout.js",
     "./tools/look.js",
@@ -786,6 +830,7 @@
    ],
    "imports": [
     "./desktop/capture.js",
+    "./desktop/record.js",
     "./core/config.js",
     "./core/errors.js",
     "./hypr/client.js",
@@ -1125,6 +1170,19 @@
    "imports": [
     "../read.js",
     "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/record.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/record",
+   "exports": [
+    "createRecordTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js",
+    "../desktop/record.js"
    ]
   },
   {
@@ -1531,6 +1589,9 @@
       "keyboard-layout-status",
       "keyboard-layout",
       "dismiss-notification",
+      "audio-sinks",
+      "audio-sources",
+      "audio-set-default",
       "notify",
       "notification-status",
       "notification-panel-toggle",
@@ -1669,7 +1730,17 @@
      "type": "string",
      "required": false,
      "values": [],
-     "description": "keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard)."
+     "description": "keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard). audio-set-default / volume-* / mic-*: the audio device id, name or description; omitted uses the default one."
+    },
+    {
+     "name": "kind",
+     "type": "string",
+     "required": false,
+     "values": [
+      "sink",
+      "source"
+     ],
+     "description": "audio-set-default: switch the output (sink, default) or the input (source)."
     },
     {
      "name": "layout",
@@ -3478,6 +3549,97 @@
    ],
    "module": "lib/tools/read.js",
    "errors": []
+  },
+  {
+   "name": "hypr_record",
+   "description": "Record the Hyprland screen through wf-recorder. A recording is a session, not an action: \"start\" opens one and returns its pid and path, \"stop\" sends SIGINT (wf-recorder finishes the file), waits for it and reads the result back with ffprobe (codec, size, duration, fps), and \"status\" reports the running one. Every recording names its output, because wf-recorder with two monitors asks on stdin which one to capture and otherwise waits on a number. wf-recorder is an external recorder: when it is missing, the call reports NOT_SUPPORTED and how to install it instead of pretending.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "start",
+      "stop",
+      "status"
+     ],
+     "description": "The recording operation."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: absolute output file; omitted uses record.dir plus a timestamp."
+    },
+    {
+     "name": "target",
+     "type": "string",
+     "required": false,
+     "values": [
+      "monitor",
+      "region"
+     ],
+     "description": "start: what to record (default monitor)."
+    },
+    {
+     "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: the monitor name, e.g. eDP-1; omitted uses the focused one."
+    },
+    {
+     "name": "region",
+     "type": "",
+     "required": false,
+     "values": [],
+     "description": "start: logical rectangle when target is region."
+    },
+    {
+     "name": "audio",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "start: also record audio (default record.audio)."
+    },
+    {
+     "name": "audioDevice",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: the audio source; omitted uses the default sink monitor."
+    },
+    {
+     "name": "format",
+     "type": "string",
+     "required": false,
+     "values": [
+      "mp4",
+      "mkv",
+      "webm"
+     ],
+     "description": "start: container (default record.format)."
+    },
+    {
+     "name": "framerate",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "start: frames per second (default record.framerate)."
+    },
+    {
+     "name": "codec",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: video codec (default record.codec); auto picks one for the format."
+    }
+   ],
+   "module": "lib/tools/record.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
   },
   {
    "name": "hypr_state",

@@ -4,14 +4,14 @@
 
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-26-informational?style=flat-square)](#capabilities)
+[![Tools](https://img.shields.io/badge/TOOLS-27-informational?style=flat-square)](#capabilities)
 [![Tests](https://img.shields.io/badge/TESTS-255%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
 coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
-before the pointer moves. 26 tools, no keybindings required, no side effects on your desktop config.
+before the pointer moves. 27 tools, no keybindings required, no side effects on your desktop config.
 
 ---
 
@@ -46,6 +46,7 @@ ordered by how soon that loop needs it.
 | --- | --- | --- |
 | `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
 | `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate; over `capture.maxBytes` fails with `CAPTURE_TOO_LARGE` |
+| `hypr_record` | `start` `stop` `status` (3) | Record the screen through wf-recorder: `start` opens a session and names its output (wf-recorder otherwise asks on stdin which monitor), `stop` sends SIGINT and reads the file back with ffprobe, `status` reports the running one |
 | `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
 | `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
 
@@ -66,7 +67,7 @@ ordered by how soon that loop needs it.
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (48) | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — your keybindings are never read |
+| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (51) | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — your keybindings are never read |
 | `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | Reads *your* Hyprland config, bindings and scripts, and can run one binding |
 | `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | Launch through the compositor (window rules apply) or push a notification |
 | `hypr_bar` | `status` `toggle` `reload` (3) | Reads bar layers and module labels; hiding and reloading is signal-driven |
@@ -102,13 +103,13 @@ ordered by how soon that loop needs it.
 
 > **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
 > the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
-> instead of registering 26 tools that can only fail.
+> instead of registering 27 tools that can only fail.
 
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```
 
-Restart `dsh web`. The 26 tools and the `hyprland-control` skill appear in every new session.
+Restart `dsh web`. The 27 tools and the `hyprland-control` skill appear in every new session.
 
 **Requirements**
 
@@ -250,7 +251,7 @@ lib/a11y/      resident AT-SPI bridge (python), typelib load, sessions, actions,
 lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
 lib/safety/    destructive-action and bulk-select classification
 lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel, tray
-lib/tools/     the 26 tool definitions
+lib/tools/     the 27 tool definitions
 lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
 lib/service.js composition root · lib/index.js plugin entry
 ```

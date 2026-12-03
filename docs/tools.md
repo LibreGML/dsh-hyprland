@@ -1,6 +1,6 @@
 # 工具参考
 
-> 26 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 27 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -9,7 +9,7 @@
 | 工具 | action 数 | 参数数 | 源码 |
 | --- | --- | --- | --- |
 | [`hypr_a11y`](#hypr_a11y) | 21 | 29 | `lib/tools/a11y.js` |
-| [`hypr_act`](#hypr_act) | 48 | 27 | `lib/tools/act.js` |
+| [`hypr_act`](#hypr_act) | 51 | 28 | `lib/tools/act.js` |
 | [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
@@ -29,6 +29,7 @@
 | [`hypr_overview`](#hypr_overview) | — | 5 | `lib/tools/overview.js` |
 | [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
 | [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
+| [`hypr_record`](#hypr_record) | 3 | 10 | `lib/tools/record.js` |
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
 | [`hypr_tray`](#hypr_tray) | 3 | 5 | `lib/tools/tray.js` |
 | [`hypr_wait`](#hypr_wait) | 9 | 15 | `lib/tools/wait.js` |
@@ -131,14 +132,14 @@
 ## `hypr_act`
 
 - **用途**：Perform a desktop action directly: volume, microphone, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power.
-- **action**：`capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot`
+- **action**：`capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot`
 - **返回**：the action's own status object; `history` → { count, total, entries[], undoable }; `undo` → { undone, seq, action, before, after, verified, undoable }
 - **相关配置**：safety.*, capture.*, viewer.*
 - **源码**：`lib/tools/act.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` …(48) | The action to perform. |
+| `action` | string | 是 | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` …(51) | The action to perform. |
 | `step` | number | — | — | Volume step in percent (default 5) or brightness step (default 10). |
 | `percent` | number | — | — | Absolute level for volume-set, brightness-set and kbd-brightness-set. |
 | `text` | string | — | — | notify: the notification body. |
@@ -154,7 +155,8 @@
 | `pick` | boolean | — | — | launcher: confirm the filtered entry with Return. Return only runs the highlighted entry, so the reply reports accepted (Return used and the launcher closed) and launched (a new window actually appeared); with neither, look at the desktop instead of trusting the filter. |
 | `close` | boolean | — | — | launcher: close a running launcher instead of opening one. |
 | `grace` | integer | — | — | screen-lock: seconds before authentication is required. |
-| `device` | string | — | — | keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard). |
+| `device` | string | — | — | keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard). audio-set-default / volume-* / mic-*: the audio device id, name or description; omitted uses the default one. |
+| `kind` | string | — | `sink` `source` | audio-set-default: switch the output (sink, default) or the input (source). |
 | `layout` | string | — | — | keyboard-layout: next, prev, or a layout index such as 0 or 1 (default next). |
 | `amount` | integer | — | — | dismiss-notification: how many of the newest to dismiss (omit for every one). |
 | `sample` | number | — | — | color-pick: average over a square of this size (default 1 pixel). |
@@ -557,6 +559,26 @@
 | `maxElements` | integer | — | — | Maximum elements to return (default 80, 0 skips them). |
 | `depth` | integer | — | — | Maximum tree depth (default 18). |
 | `maxNodes` | integer | — | — | Maximum nodes to walk (default 4000). |
+
+## `hypr_record`
+
+- **用途**：Record the Hyprland screen through wf-recorder.
+- **返回**：{ action, recording, pid, path, format, target, monitor, audio, startedAt } / { action, recording:false, path, bytes, durationMs, complete, video:{codec,width,height,fps}, audio:{codec,channels} } / { action, recording }
+- **相关配置**：record.*
+- **源码**：`lib/tools/record.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `start` `stop` `status` | The recording operation. |
+| `path` | string | — | — | start: absolute output file; omitted uses record.dir plus a timestamp. |
+| `target` | string | — | `monitor` `region` | start: what to record (default monitor). |
+| `monitor` | string | — | — | start: the monitor name, e.g. eDP-1; omitted uses the focused one. |
+| `region` | — | — | — | start: logical rectangle when target is region. |
+| `audio` | boolean | — | — | start: also record audio (default record.audio). |
+| `audioDevice` | string | — | — | start: the audio source; omitted uses the default sink monitor. |
+| `format` | string | — | `mp4` `mkv` `webm` | start: container (default record.format). |
+| `framerate` | integer | — | — | start: frames per second (default record.framerate). |
+| `codec` | string | — | — | start: video codec (default record.codec); auto picks one for the format. |
 
 ## `hypr_state`
 
