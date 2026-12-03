@@ -5,7 +5,7 @@
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Tools](https://img.shields.io/badge/TOOLS-27-informational?style=flat-square)](#capabilities)
-[![Tests](https://img.shields.io/badge/TESTS-255%20passing-success?style=flat-square)](#verification)
+[![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
@@ -74,7 +74,24 @@ ordered by how soon that loop needs it.
 | `hypr_lock` | `status` `lock` `clear` (3) | `clear` only clears a crashed lockscreen, never a live one |
 | `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
 
-### 8. Observe and wait
+### 8. Recording and audio devices
+
+| Tool | Actions | Returns |
+| --- | --- | --- |
+| `hypr_record` | `start` `stop` `status` (3) | Record the screen through **wf-recorder**: `start` opens a session and **must name its output**, `stop` sends SIGINT and **reads the file back with ffprobe** (codec / size / fps / duration / bytes), `status` reports the running one |
+| `hypr_act` | `audio-sinks` `audio-sources` `audio-set-default` `volume-*` `mic-*` | **List, switch and address any device**: wpctl first, pactl second; `mute` is a tri-state where `false` really unmutes |
+
+**Measured recording capability**
+
+- **Three containers**: `mp4` / `mkv` / `webm`; webm + VP9, mkv + H.264 and mp4 + H.264 all produced **playable** files (`ffmpeg -f null -` decoded with no error).
+- **Codec/container check**: `webm` + `libx264` is refused before starting with `INVALID_ARGUMENT` and the list of codecs it can hold.
+- **Stops itself**: `record.maxDurationMs` and `record.maxBytes` fire (measured 2.5 s → 2667 ms; 400 KiB → 524336 bytes), and `status` reports `autoStopped` + `stopReason` + `stopLimit`.
+- **Region capture**: `-g 'x,y WxH'` in logical coordinates (400×300 logical → 500×374 physical).
+- **Audio alongside**: `audio:true` records h264 + aac 2ch; `audioDevice` without `audio` is refused instead of silently recording no sound.
+- **No overwrite**: millisecond file names, so two starts in one second never collide.
+
+**Audio devices**: `audio-sinks` / `audio-sources` return **id / name / description / level / mute / default** for every device; the selector matches id → name → description → substring, and two matches **are an error with the candidates**, never a guess at the first.
+### 9. Observe and wait
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
@@ -82,14 +99,14 @@ ordered by how soon that loop needs it.
 | `hypr_events` | `recent` `wait` `send` (3) | Event stream with field filters; a timeout is an answer, not an error |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | Reports what this machine supports: accessibility content, browser bridge, OCR; `relaunch` with `a11y:true` adds the switch a CEF/Gecko stack needs |
 
-### 9. Layout and monitor
+### 10. Layout and monitor
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
 | `hypr_layout` | `state` `set` `message` `scroll` `help` (5) | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
 | `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` (5) | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
 
-### 10. Escape hatches
+### 11. Escape hatches
 
 | Tool | Actions | Notes |
 | --- | --- | --- |

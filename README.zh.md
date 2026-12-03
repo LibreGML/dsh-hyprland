@@ -4,7 +4,7 @@
 
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Tools](https://img.shields.io/badge/TOOLS-27-informational?style=flat-square)](#功能)
-[![Tests](https://img.shields.io/badge/TESTS-255%20passing-success?style=flat-square)](#验证)
+[![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#验证)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
@@ -71,7 +71,24 @@
 | `hypr_lock` | `status` `lock` `clear` (3) | `clear` 只清崩溃残留，绝不清活着的锁屏 |
 | `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | Wayland 剪贴板与 cliphist 历史；`paste` 会等客户端读完再恢复剪贴板 |
 
-### 8. 观察与等待
+### 8. 录屏与音频设备
+
+| 工具 | 动作 | 返回 |
+| --- | --- | --- |
+| `hypr_record` | `start` `stop` `status` (3) | 经 **wf-recorder** 录屏：`start` 开始并**必须指定输出**；`stop` 发 SIGINT 并用 **ffprobe 读回**（编码 / 分辨率 / 帧率 / 时长 / 字节）；`status` 查正在录的那个 |
+| `hypr_act` | `audio-sinks` `audio-sources` `audio-set-default` `volume-*` `mic-*` | **列出、切换、按设备调音量**：wpctl 优先、pactl 兜底；`mute` 是三态（`false` 明确取消静音） |
+
+**真机验证过的录制能力**
+
+- **三种容器**：`mp4` / `mkv` / `webm`，实测 webm + VP9、mkv + H.264、mp4 + H.264 全部产出**可播放**文件（`ffmpeg -f null -` 解码零错误）。
+- **编码器与容器匹配校验**：`webm` + `libx264` 在启动前报 `INVALID_ARGUMENT` 并列出可用编码器。
+- **自动停止**：`record.maxDurationMs` 到点停、`record.maxBytes` 超限停（实测 2.5 s → 2667 ms；400 KiB → 524336 bytes），`status` 报 `autoStopped` + `stopReason` + `stopLimit`。
+- **区域录制**：`-g 'x,y WxH'` 按逻辑坐标（400×300 逻辑 → 500×374 物理）。
+- **音频同录**：`audio:true` → h264 + aac 2ch；`audioDevice` 不配 `audio` 直接报错。
+- **不覆盖**：毫秒级文件名，同一秒两次录制互不覆盖。
+
+**音频设备**：`audio-sinks` / `audio-sources` 列出每个设备的 **id / name / 描述 / 音量 / 静音 / 是否默认**；选择器支持 id → name → 描述 → 子串，多命中**报错并列候选**，绝不猜第一个。
+### 9. 观察与等待
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
@@ -79,14 +96,14 @@
 | `hypr_events` | `recent` `wait` `send` (3) | 事件流与字段过滤；超时是正常答案，不是错误 |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | 报告本机支持情况：无障碍内容、浏览器桥、OCR；`relaunch` 加 `a11y:true` 会补上 CEF/Gecko 栈需要的开关 |
 
-### 9. 布局与显示器
+### 10. 布局与显示器
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
 | `hypr_layout` | `state` `set` `message` `scroll` `help` (5) | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
 | `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` (5) | 分辨率、位置、缩放、旋转、镜像、保留区、VRR、色彩管理 |
 
-### 10. 逃生通道
+### 11. 逃生通道
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
