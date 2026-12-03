@@ -123,7 +123,7 @@
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
-| `lib/desktop/tray.js` | `listTrayItems` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus` | `./act.js` `../core/errors.js` |
+| `lib/desktop/tray.js` | `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus` | `./act.js` `../core/errors.js` |
 
 ### `tools`
 

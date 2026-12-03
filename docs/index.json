@@ -465,7 +465,10 @@
    "layer": "desktop",
    "purpose": "dsh-hyprland/desktop/tray",
    "exports": [
+    "splitItem",
     "listTrayItems",
+    "unwrapVariant",
+    "flattenMenu",
     "readTrayMenu",
     "clickTrayMenu",
     "readAllTrayMenus"

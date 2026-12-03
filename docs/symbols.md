@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **342** 个导出，来自 **76** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **345** 个导出，来自 **76** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -126,6 +126,7 @@
 | `findProcesses` | `lib/a11y/session.js` |
 | `findProfile` | `lib/browser/sessionstore.js` |
 | `fixed` | `lib/wayland/wire.js` |
+| `flattenMenu` | `lib/desktop/tray.js` |
 | `focus` | `lib/a11y/actions.js` |
 | `forget` | `lib/hypr/ledger.js` |
 | `formatError` | `lib/core/errors.js` |
@@ -305,6 +306,7 @@
 | `snapshotPage` | `lib/core/action-log.js` |
 | `socketExists` | `lib/hypr/instance.js` |
 | `splitArguments` | `lib/desktop/keys.js` |
+| `splitItem` | `lib/desktop/tray.js` |
 | `StateCache` | `lib/core/state-cache.js` |
 | `status` | `lib/browser/activate.js` |
 | `table` | `lib/a11y/actions.js` |
@@ -326,6 +328,7 @@
 | `typeAscii` | `lib/hypr/text.js` |
 | `typeText` | `lib/a11y/actions.js` |
 | `typeText` | `lib/hypr/text.js` |
+| `unwrapVariant` | `lib/desktop/tray.js` |
 | `value` | `lib/a11y/actions.js` |
 | `VirtualPointer` | `lib/wayland/virtual-pointer.js` |
 | `volumeStatus` | `lib/desktop/act.js` |
@@ -377,7 +380,7 @@
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
 - `lib/desktop/shell.js` → `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession`
-- `lib/desktop/tray.js` → `listTrayItems` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus`
+- `lib/desktop/tray.js` → `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus`
 - `lib/help.js` → `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP`
 - `lib/hypr/client.js` → `HyprClient` `abortedError`
 - `lib/hypr/dispatch.js` → `dspCall` `runDispatch` `dispatch` `dispatchReport`
