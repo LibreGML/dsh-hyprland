@@ -2,6 +2,40 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 未发布
+
+把 `hypr_help` 承诺却没实现的 dispatcher 补齐，并让文档从源码派生：
+
+- `window.bring_to_top`、`window.toggle_swallow`、`group.lock_active`、`cursor.move_to_corner`、`event`、`global`、`force_renderer_reload`、`force_idle`、`release_input_capture`、`no_op`、`submap`、`pass` 在 `hypr_help` 里写着，却没有任何工具的 action 能调用：**AI 照着参考文档调用必然失败**。现在分别落在 `hypr_window`、`hypr_input`、`hypr_config`、`hypr_events`、`hypr_exec` 的 action 上。
+- `window.fullscreen_state` 在 0.57.2 上任何参数形态都返回 nil（实测 5 种），改成从窗口列表读状态。
+- `hypr_state` 的 `animations` / `workspacerules` 已实现却不在 `what` 枚举里，`decorations` / `globalshortcuts` 连读取函数都没有：现在四个都能读。
+- `getprop` 缺失（`set_prop` 有写无读）、`switchxkblayout` 缺失（键盘布局）、`dismissnotify` 缺失（关闭通知）：现在分别是 `hypr_window get_prop`、`hypr_act keyboard-layout`、`hypr_act dismiss-notification`。
+- `hl.dsp.global` 实测**不改变** `globalshortcuts`（等 0/500/2000 ms 都一样，换新名字也一样）：它是单向请求，应用通过 GlobalShortcuts portal 自己注册。返回值不再报 `registered`，改成 `requested` + `appeared:false` + `note`。
+- `window.drag` 实测 `hl.dispatch` 返回 null（它要延续已有的拖动），`hypr_help` 现在写明不能独立调用、改用 `hypr_input kind:"drag"`。
+- `hl.dsp` 的参数形态不对时**不报错而是返回 nil**：`bring_to_top` / `toggle_swallow` 无参，`cursor.move_to_corner` 要 table，`force_idle` 要数字。这些都是实测确认后才写进工具。
+- `hypr_input` 里 `button` / `steps` / `durationMs` 各声明两次，后一个覆盖前一个（参数 32 → 29）。
+- 清掉 8 个死导出：`mappedLibraries`、`configPath`、`runDispatch`、`dispatchReport`、`optionalNumber`、`wlArray`、`readString`、`assertConnection`。
+- 计数随源码增长：`hypr_state` 的 `what` 19 → 23，`hypr_window` 的 action 24 → 29，`hypr_act` 45 → 48，`hypr_exec` 2 → 6，`hypr_config` 9 → 11，`hypr_events` 2 → 3。
+- 文档全部改成从源码派生：工具数、套件数、action 行、参数表、用途行、错误码的「谁抛」、符号数、README 的 action 行、市场简介的功能列表。`npm run docs` 写，`npm run docs:check` 只报告漂移并以 1 退出。
+- 新增 8 个文档测试：一个工具、一个 action、一个参数、一个错误码或一套脚本变化而文档没跟上时直接失败。
+
+## 0.3.2
+
+两套新测试把应用栈与托盘挖到的问题修掉：
+
+- **应用栈判定**：一个应用的无障碍树并不是在每种 toolkit 上都同样可达——Qt Widgets 暴露控件，WebKitGTK 暴露 DOM，CEF 默认什么都不暴露。栈现在由**进程实际加载的库**判定（`/proc/<pid>/maps`，不启 `ldd` 子进程），toolkit 只做兜底确认；OBS 同时链接 `libQt6Widgets` 与内嵌 `libcef`，Qt Widgets 必须先于 CEF 判定，否则 OBS 被当成 Electron 页面报 0 节点。`hypr_state { what:['apps'] }` 每项带 `stack` `channel` `stackReason`，`hypr_a11y` 按通道路由，读不到时返回 `blocked` + note，**绝不返回空树**。
+- **托盘菜单**：托盘图标是状态通知项（status notifier），菜单由应用通过 DBus 拥有，工具栏合成点击只能点到达栏的托盘部件，应用自己的菜单（Clash Verge、Qt / GTK 托盘程序）永远弹不出来。新增 `hypr_tray`：`status` 列出每项与菜单路径，`menu` 读 dbusmenu 条目（id / 标签 / 深度 / 是否可用 / 是否勾选），`click` 按标签触发一项（id 每次读都会重建，所以跨调用按标签命名）。
+- 托盘 runner 改成可注入，34 个用例不再起子进程。
+
+## 0.3.1
+
+三个真机验证挖出的缺陷：
+
+- `hypr_workspace { action:'change_id' }` 按名字匹配工作区，而该 dispatcher 要的是 id：目标工作区存在时也报「找不到」。现在按 id 匹配。
+- `hypr_keys { action:'press' }` 能回放运行时 `hl.bind` 加的绑定，但 `j/binds` 只存一个参数索引、不是命令：以前返回 `ok` 但什么都没跑。现在报 `NOT_SUPPORTED` 并解释原因。
+- `hypr_keys` 执行用户脚本时，一个会关窗口、断网或锁屏的脚本被当成无害动作直接跑。现在破坏性脚本需要 `confirm: true`。
+- `hypr_act { action:'launcher', pick:true }` 返回 `ok` 而不看结果：Return 只运行高亮项，所以现在报 `accepted`（Return 已用、launcher 已关）与 `launched`（真的出现了新窗口），两者都没有时让人自己看屏幕，不要相信过滤结果。
+
 ## 0.3.0
 
 新增两套真机验证脚本（`scripts/reversible-verify.mjs` 18 项、`scripts/roundtrip-verify.mjs` 11 项），每一项都用**独立的真相来源**（wpctl、brightnessctl、rfkill、swaync-client、awww、hyprctl、文件系统）核对“确实变了”和“确实还原了”，再把挖出的缺陷修掉：

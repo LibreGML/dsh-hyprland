@@ -122,3 +122,20 @@ test('every README action row matches the source', () => {
     }
   }
 })
+
+test('the changelog documents every released version', () => {
+  const changelog = readFileSync(root + 'CHANGELOG.md', 'utf8')
+  const version = JSON.parse(readFileSync(root + 'package.json', 'utf8')).version
+  const releases = [...changelog.matchAll(/^## (\d+\.\d+\.\d+)$/gm)].map((match) => match[1])
+  // The changelog stopped at 0.3.0 while package.json said 0.3.2, so two
+  // releases were undocumented: the current version must have an entry.
+  assert.ok(releases.includes(version), 'CHANGELOG.md has no entry for ' + version)
+  // And the entries must be in descending order, so a release is never inserted
+  // between two others and left looking like it happened later.
+  const sorted = [...releases].sort((a, b) => {
+    const left = a.split('.').map(Number)
+    const right = b.split('.').map(Number)
+    return right[0] - left[0] || right[1] - left[1] || right[2] - left[2]
+  })
+  assert.deepEqual(releases, sorted, 'CHANGELOG.md is not in descending version order')
+})
