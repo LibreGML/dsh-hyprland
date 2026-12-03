@@ -133,18 +133,26 @@ node -e "require('js-yaml').load(require('fs').readFileSync('data/plugins/<owner
 ## 7. 重新生成派生文档
 
 ```bash
-node scripts/reversible-verify.mjs --yes   # 每个状态动作：改 -> 独立来源核对 -> 还原
-node scripts/roundtrip-verify.mjs --yes    # 窗口/工作区/监视器/绑定/剪贴板/进程/无障碍往返
-node scripts/gen-docs.mjs        # 写 docs/index.json、docs/modules.md、docs/symbols.md
-node scripts/gen-docs.mjs --check # 只报告，不写；test/docs.test.mjs 用它
+node scripts/gen-docs.mjs          # 写全部派生文档
+node scripts/gen-docs.mjs --check  # 只报告漂移，不写；退出码 1 表示有页面落后
 ```
 
+**派生的是这些**，改源码后重跑即可，不要手改：
 
-`modules.md`、`symbols.md`、`tools.md`、`index.json` 都由源码派生：改了导出、参数或错误码后重跑生成脚本，再核对 diff 只有预期变化。文档与代码对不上即为缺陷，不是「文档滞后」。
+| 文件 | 派生内容 |
+| --- | --- |
+| `docs/index.json` | 模块、工具、每个参数的名称/类型/必填/取值、每个工具用到的错误码 |
+| `docs/modules.md` | 分层表、每层职责与依赖、每模块的导出与依赖 |
+| `docs/symbols.md` | 每个导出符号 → 文件、每个文件 → 导出、入口点 |
+| `docs/tools.md` | 一览表（action 数 / 参数数 / 源码），正文小节手写 |
+| `README.md` / `README.zh.md` | 工具数、套件数、`TOOLS-` 徽章 |
+| `docs/llms.txt` | 工具数、`## The N tools` 标题 |
+| `docs/index.md` / `docs/errors.md` | 工具数、错误码数 |
+| `locale/en.json` / `locale/zh.json` | 市场简介里的工具数 |
+| `package.json` | `description` 里的工具数（市场列表读到的那一行） |
+
+**计数只有一个来源**：`index.tools.length`、`lib/core/errors.js` 的 `Code`、`SUITES`。页面里的数字由 `countDocs()` 与 `toolsDoc()` 写回，所以加一个工具、一个错误码或一套脚本时，**每份提到计数的文档都会跟着变**；漏掉的页面由 `--check` 点名，`test/docs.test.mjs` 让 CI 失败。
+
+`docs/tools.md` 的正文小节、`docs/developers.md`、`docs/marketplace.md`、`CHANGELOG.md` 是手写的：改参数语义时同步更新，但**数字不要手填**。
 
 ## 8. 不该做的事
-
-- 不新增日志文件、不存截图、不加 OCR 依赖：截图只进 `~/.cache/dsh-hyprland`，历史只在内存。
-- 不把 `safety.*` 的五个默认关改成默认开。
-- 不为迁就新结构改测试断言；重构只移动与归类，不改对外行为与参数语义。
-- 不写 `~/.config/hypr`：所有改动走运行时 API 并记入 ledger。

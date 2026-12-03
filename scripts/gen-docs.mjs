@@ -2,10 +2,17 @@
 /**
  * Regenerate the derived documentation from the source tree.
  *
- * docs/index.json, docs/modules.md and docs/symbols.md are produced here; a diff
- * in any of them is a source change that was not documented, and a hand edit to
- * them is lost on the next run. docs/tools.md and docs/developers.md are written
- * by hand and checked against the code by test/docs.test.mjs.
+ * docs/index.json, docs/modules.md, docs/symbols.md and the table in
+ * docs/tools.md are produced here, and so are the counts every hand-written page
+ * quotes (the READMEs, llms.txt, index.md, errors.md, the locale files and
+ * package.json). A diff in any of them is a source change that was not
+ * documented, and a hand edit to them is lost on the next run.
+ *
+ * Counts have one source: index.tools.length, the Code block in
+ * lib/core/errors.js, and SUITES. A page that quotes a count is rewritten from
+ * them, so adding a tool or a failure code cannot leave a page saying 25;
+ * docs/developers.md, docs/marketplace.md, CHANGELOG.md and the body of
+ * docs/tools.md stay hand-written and are checked by test/docs.test.mjs.
  *
  * Usage: node scripts/gen-docs.mjs [--check]
  */
@@ -25,7 +32,7 @@ const LAYER_TEXT = {
   browser: 'Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启',
   safety: '危险动作与批量选择分类',
   desktop: '领域能力：act / keys / shell / capture / look / overview / pixel',
-  tools: '26 个工具的 schema 与执行入口',
+  tools: '{tools} 个工具的 schema 与执行入口',
   root: '插件入口与跨域读模型',
 }
 const LAYER_DEPS = {
@@ -177,7 +184,10 @@ const index = {
 function layerTable() {
   return LAYERS.map((layer) => {
     const dir = layer === 'root' ? 'lib/' : 'lib/' + layer + '/'
-    return '| `' + layer + '` | `' + dir + '` | ' + LAYER_TEXT[layer] + ' | ' + LAYER_DEPS[layer] + ' |'
+    // A count written into a generated page is a copy of the source, not a fact
+    // of its own: deriving it means a new tool cannot leave this row behind.
+    const text = LAYER_TEXT[layer].replace('{tools}', String(index.tools.length))
+    return '| `' + layer + '` | `' + dir + '` | ' + text + ' | ' + LAYER_DEPS[layer] + ' |'
   }).join('\n')
 }
 
@@ -225,10 +235,96 @@ function symbolsDoc() {
   return { path: 'docs/symbols.md', text: md }
 }
 
+const SUITES = ['smoke', 'acceptance', 'live-verify', 'full-verify', 'browser-verify', 'reversible-verify', 'roundtrip-verify']
+
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+const NUMBER_WORDS_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+
+/** Every stable code declared in lib/core/errors.js. */
+function codes() {
+  const source = readFileSync(join(ROOT, 'lib/core/errors.js'), 'utf8')
+  const block = /const Code = Object\.freeze\(\{([\s\S]*?)\n\}\)/.exec(source)?.[1] ?? ''
+  return [...block.matchAll(/^\s+([A-Z][A-Z0-9_]+):/gm)].map((match) => match[1])
+}
+
+/** The counts every page quotes, derived from the source. */
+function counts() {
+  return { tools: index.tools.length, codes: codes().length, suites: SUITES.length }
+}
+
+/**
+ * Rewrite the counts a hand-written page quotes.
+ *
+ * The numbers in the READMEs, the locale files and package.json were typed by
+ * hand and drifted: every page still said 25 tools while 26 were registered.
+ * Deriving them here means a new tool, a new failure code or a new suite updates
+ * every page that mentions the count, and --check names the page that was missed.
+ */
+function syncedDoc(path, rules) {
+  let text = readFileSync(join(ROOT, path), 'utf8')
+  for (const [pattern, replacement] of rules) text = text.replace(pattern, replacement)
+  return { path, text }
+}
+
+/** The pages that quote a count, and the pattern each one uses. */
+function countDocs() {
+  const n = counts()
+  const toolsEn = n.tools + ' tools'
+  const toolsZh = n.tools + ' 个工具'
+  return [
+    syncedDoc('README.md', [
+      [/TOOLS-\d+-informational/, 'TOOLS-' + n.tools + '-informational'],
+      [/\b\d+ tools\b/g, toolsEn],
+      [/(\b)\d+ tool(?=\b)/g, '$1' + n.tools + ' tool'],
+      [/^(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten) suites/m, NUMBER_WORDS[n.suites] + ' suites'],
+    ]),
+    syncedDoc('README.zh.md', [
+      [/TOOLS-\d+-informational/, 'TOOLS-' + n.tools + '-informational'],
+      [/^lib\/tools\/\s+\d+ 个工具/m, 'lib/tools/     ' + toolsZh],
+      [/\d+ 个工具/g, toolsZh],
+      [/^(?:一|二|三|四|五|六|七|八|九|十)套脚本/m, NUMBER_WORDS_ZH[n.suites] + '套脚本'],
+    ]),
+    syncedDoc('docs/llms.txt', [
+      [/\*\*\d+ tools\*\*/, '**' + toolsEn + '**'],
+      [/^## The \d+ tools/m, '## The ' + toolsEn],
+    ]),
+    syncedDoc('docs/index.md', [
+      [/\d+ 个错误码/, n.codes + ' 个错误码'],
+      [/\d+ 个工具/g, toolsZh],
+    ]),
+    syncedDoc('docs/errors.md', [[/共 \*\*\d+\*\* 个码/, '共 **' + n.codes + '** 个码']]),
+    syncedDoc('locale/en.json', [[/\b\d+ tools, no keybinds/, toolsEn + ', no keybinds']]),
+    syncedDoc('locale/zh.json', [[/\d+ 个工具，不依赖快捷键/, toolsZh + '，不依赖快捷键']]),
+    syncedDoc('package.json', [[/\b\d+ tools, no keybinds/, toolsEn + ', no keybinds']]),
+  ]
+}
+
+/** docs/tools.md: the header count and the per-tool table, both derived. */
+function toolsDoc() {
+  const n = counts()
+  let text = readFileSync(join(ROOT, 'docs/tools.md'), 'utf8')
+  text = text.replace(/\b\d+ 个工具(?=，每个工具)/, n.tools + ' 个工具')
+  const rows = [...index.tools]
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .map((tool) => {
+      const action = tool.params.find((param) => param.name === 'action')
+      const count = action && action.values.length > 0 ? String(action.values.length) : '—'
+      return '| [`' + tool.name + '`](#' + tool.name + ') | ' + count + ' | ' + tool.params.length + ' | `' + tool.module + '` |'
+    })
+    .join('\n')
+  text = text.replace(
+    /(## 一览\n\n\| 工具 \| action 数 \| 参数数 \| 源码 \|\n\| --- \| --- \| --- \| --- \|\n)([\s\S]*?)(\n\n## )/,
+    (match, head, body, tail) => head + rows + tail,
+  )
+  return { path: 'docs/tools.md', text }
+}
+
 const outputs = [
   { path: 'docs/index.json', text: JSON.stringify(index, null, 1) + '\n' },
   modulesDoc(),
   symbolsDoc(),
+  toolsDoc(),
+  ...countDocs(),
 ]
 
 let drift = 0
