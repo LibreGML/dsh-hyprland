@@ -5,7 +5,7 @@
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Tools](https://img.shields.io/badge/TOOLS-26-informational?style=flat-square)](#capabilities)
-[![Tests](https://img.shields.io/badge/TESTS-155%20passing-success?style=flat-square)](#verification)
+[![Tests](https://img.shields.io/badge/TESTS-255%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
@@ -17,37 +17,52 @@ before the pointer moves. 26 tools, no keybindings required, no side effects on 
 
 ## Capabilities
 
-### Read the screen
+The core is one loop: **read the screen, act on what you read, verify it landed**. Everything else is
+ordered by how soon that loop needs it.
+
+### 1. Read the screen
 
 | Tool | Actions | Returns |
 | --- | --- | --- |
 | `hypr_read` | — | Visible text in reading order, actionable elements (id / role / label / state / rect) and tables (headers + rows) in **one call**; the DOM is preferred, AT-SPI is the fallback |
-| `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
-| `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
-| `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
-| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate |
 
-### Act on it
+### 2. Act on what you read
 
 | Tool | Actions | Guarantees |
 | --- | --- | --- |
 | `hypr_input` | `pointer` `key` `text` `scroll` | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified` |
-| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `open` `reload` `back` `forward` (25) | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and reads the value back |
-| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
 
-### Arrange the desktop
+### 3. Know what exists
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
 | `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | Reads are cached against event generations, not a timer |
-| `hypr_tray` | actions: `status` `menu` `click` — status-notifier items a bar hosts, their dbusmenu entries, and triggering one by label |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` (24) | Coordinate moves are eased and only apply to floating windows |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | Special (scratchpad) workspaces use `special:name` |
-| `hypr_layout` | `state` `set` `message` `scroll` `help` | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
-| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
 
-### System actions, without keybindings
+### 4. When there is no tree: pixels
+
+| Tool | Actions | Returns |
+| --- | --- | --- |
+| `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
+| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate |
+| `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
+| `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
+
+### 5. The page inside Firefox
+
+| Tool | Actions | Guarantees |
+| --- | --- | --- |
+| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `open` `reload` `back` `forward` (25) | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and reads the value back |
+
+### 6. Other toolkits' trees
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all |
+| `hypr_tray` | `status` `menu` `click` | Status-notifier items a bar hosts, their dbusmenu entries, and triggering one by label |
+
+### 7. System actions, without keybindings
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
@@ -56,14 +71,27 @@ before the pointer moves. 26 tools, no keybindings required, no side effects on 
 | `hypr_exec` | `run` `notify` | Launch through the compositor (window rules apply) or push a notification |
 | `hypr_bar` | `status` `toggle` `reload` | Reads bar layers and module labels; hiding and reloading is signal-driven |
 | `hypr_lock` | `status` `lock` `clear` | `clear` only clears a crashed lockscreen, never a live one |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
 
-### Observe and wait
+### 8. Observe and wait
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_events` | `recent` `wait` | Event stream with field filters; a timeout is an answer, not an error |
 | `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` | Waits on pixels, windows, layers, text, dialogs and field values |
+| `hypr_events` | `recent` `wait` | Event stream with field filters; a timeout is an answer, not an error |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | Reports what this machine supports: accessibility content, browser bridge, OCR; `relaunch` with `a11y:true` adds the switch a CEF/Gecko stack needs |
+
+### 9. Layout and monitor
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_layout` | `state` `set` `message` `scroll` `help` | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
+| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
+
+### 10. Escape hatches
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
 | `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` | 400+ options, window / workspace / layer / monitor rules, runtime binds — all undoable |
 | `hypr_lua` | — | Runs a Lua function body inside Hyprland's own persistent state |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | Built-in reference, no guessing at dispatchers |
@@ -157,7 +185,7 @@ Five suites, all green. Nothing in them is mocked: they run against the live com
 
 | Suite | Covers |
 | --- | --- |
-| `node --test test/` | **155** unit tests: config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings |
+| `node --test test/` | **255** unit tests: config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings |
 | `scripts/smoke.mjs` | 14 read-only connectivity checks |
 | `scripts/acceptance.mjs` | **49** scenarios on real GTK / Qt windows, including safety refusals |
 | `scripts/live-verify.mjs` | **41** strict scenarios, each re-read from the compositor |

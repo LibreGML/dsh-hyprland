@@ -3,8 +3,8 @@
 **面向 DeepSeek Harness 的 Hyprland 电脑操作插件。**
 
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-25-informational?style=flat-square)](#功能)
-[![Tests](https://img.shields.io/badge/TESTS-155%20passing-success?style=flat-square)](#验证)
+[![Tools](https://img.shields.io/badge/TOOLS-26-informational?style=flat-square)](#功能)
+[![Tests](https://img.shields.io/badge/TESTS-255%20passing-success?style=flat-square)](#验证)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
@@ -15,37 +15,51 @@
 
 ## 功能
 
-### 看懂屏幕
+核心是一个循环：**读屏幕、对读到的东西动手、校验它落地**。其余按这个循环需要它的先后排列。
+
+### 1. 看懂屏幕
 
 | 工具 | 动作 | 返回 |
 | --- | --- | --- |
 | `hypr_read` | — | **一次调用**读出屏幕文字（阅读顺序）、可操作元素（id / 角色 / 名称 / 状态 / 矩形）与表格（表头 + 数据行）；优先走 DOM，退回 AT-SPI |
-| `hypr_look` | — | 带刻度网格、光标、标记、矩形与测距的放大视图，并给出「图像像素 → 逻辑坐标」的换算 |
-| `hypr_overview` | — | 把每个可见窗口拼成一张总览图，每格烧上类名、标题与几何 |
-| `hypr_pixel` | — | 一点或一个区域的合成后颜色，一次最多 64 点，含模糊与透明度 |
-| `hypr_capture` | — | 截图并返回精确的 `frame` 与 `scale`，可直接把图像像素换算成点击坐标 |
 
-### 动手操作
+### 2. 对读到的东西动手
 
 | 工具 | 动作 | 保证 |
 | --- | --- | --- |
 | `hypr_input` | `pointer` `key` `text` `scroll` | 真实虚拟指针与键盘组合；`target` 按元素 id 点击，`expect` 等结果出现并回报 `verified` |
-| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `open` `reload` `back` `forward` (25) | Firefox 页面走 WebDriver BiDi：点击是真指针并用 DOM 变更校验，`fill` 用原生 setter 并读回 |
-| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | GTK / Qt / Firefox 无障碍树：角色、名称、文本、精确矩形，以及页面内容是否可读 |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | Wayland 剪贴板与 cliphist 历史；`paste` 会等客户端读完再恢复剪贴板 |
 
-### 排布桌面
+### 3. 知道有什么存在
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
 | `hypr_state` | `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | 读取按事件代数缓存，不靠定时器 |
-| `hypr_tray` | action：`status` `menu` `click` — 工具栏托管的托盘图标、它们的 dbusmenu 菜单项，以及按标签触发一项 |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` (24) | 坐标移动带缓动，且只对浮动窗口生效 |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | 特殊工作区使用 `special:名字` |
-| `hypr_layout` | `state` `set` `message` `scroll` `help` | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
-| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | 分辨率、位置、缩放、旋转、镜像、保留区、VRR、色彩管理 |
 
-### 系统动作，不用快捷键
+### 4. 没有树的时候：像素
+
+| 工具 | 动作 | 返回 |
+| --- | --- | --- |
+| `hypr_look` | — | 带刻度网格、光标、标记、矩形与测距的放大视图，并给出「图像像素 → 逻辑坐标」的换算 |
+| `hypr_capture` | — | 截图并返回精确的 `frame` 与 `scale`，可直接把图像像素换算成点击坐标 |
+| `hypr_pixel` | — | 一点或一个区域的合成后颜色，一次最多 64 点，含模糊与透明度 |
+| `hypr_overview` | — | 把每个可见窗口拼成一张总览图，每格烧上类名、标题与几何 |
+
+### 5. Firefox 里的页面
+
+| 工具 | 动作 | 保证 |
+| --- | --- | --- |
+| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `open` `reload` `back` `forward` (25) | Firefox 页面走 WebDriver BiDi：点击是真指针并用 DOM 变更校验，`fill` 用原生 setter 并读回 |
+
+### 6. 其他 toolkit 的树
+
+| 工具 | 动作 | 说明 |
+| --- | --- | --- |
+| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | GTK / Qt / Firefox 无障碍树：角色、名称、文本、精确矩形，以及页面内容是否可读 |
+| `hypr_tray` | `status` `menu` `click` | 工具栏托管的托盘图标、它们的 dbusmenu 菜单项，以及按标签触发一项 |
+
+### 7. 系统动作，不用快捷键
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
@@ -54,22 +68,33 @@
 | `hypr_exec` | `run` `notify` | 经合成器启动应用（窗口规则生效）或推送通知 |
 | `hypr_bar` | `status` `toggle` `reload` | 读状态栏层与模块文字；隐藏与重载通过信号完成 |
 | `hypr_lock` | `status` `lock` `clear` | `clear` 只清崩溃残留，绝不清活着的锁屏 |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | Wayland 剪贴板与 cliphist 历史；`paste` 会等客户端读完再恢复剪贴板 |
 
-### 观察与等待
+### 8. 观察与等待
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_events` | `recent` `wait` | 事件流与字段过滤；超时是正常答案，不是错误 |
 | `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` | 等画面稳定、窗口、层、文本、对话框与字段值 |
-| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | 报告本机支持情况：无障碍内容、浏览器桥、OCR |
+| `hypr_events` | `recent` `wait` | 事件流与字段过滤；超时是正常答案，不是错误 |
+| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | 报告本机支持情况：无障碍内容、浏览器桥、OCR；`relaunch` 加 `a11y:true` 会补上 CEF/Gecko 栈需要的开关 |
+
+### 9. 布局与显示器
+
+| 工具 | 动作 | 说明 |
+| --- | --- | --- |
+| `hypr_layout` | `state` `set` `message` `scroll` `help` | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
+| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | 分辨率、位置、缩放、旋转、镜像、保留区、VRR、色彩管理 |
+
+### 10. 逃生通道
+
+| 工具 | 动作 | 说明 |
+| --- | --- | --- |
 | `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` | 400+ 选项、窗口 / 工作区 / 层 / 显示器规则、运行时绑定，全部可撤销 |
 | `hypr_lua` | — | 在 Hyprland 自己的常驻 Lua 状态里执行函数体 |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | 内置参考文档，不用猜 dispatcher |
 
 ---
 
-> **仅限 Hyprland。** 包声明 `dsh.bundle.platforms: ["linux"]`，非 Linux 主机会直接拒绝；
-> 在非 Hyprland 的 Linux 桌面上插件拒绝加载并给出明确提示，不会注册 26 个必然失败的工具。
 ## 安装
 
 ```bash
@@ -151,7 +176,7 @@ hyprland:
 
 | 套件 | 覆盖 |
 | --- | --- |
-| `node --test test/` | **155** 个单元测试：配置默认值、状态缓存、变更流、元素注册表、动作日志、BiDi 传输、mozLz4、DOM 选择器、按键表、Wayland 编码 |
+| `node --test test/` | **255** 个单元测试：配置默认值、状态缓存、变更流、元素注册表、动作日志、BiDi 传输、mozLz4、DOM 选择器、按键表、Wayland 编码 |
 | `scripts/smoke.mjs` | 14 项只读连通性检查 |
 | `scripts/acceptance.mjs` | **49** 个真实 GTK / Qt 窗口场景，含安全拦截 |
 | `scripts/live-verify.mjs` | **41** 个严格场景，每一步都回合成器复核 |
