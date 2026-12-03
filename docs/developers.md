@@ -102,12 +102,12 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 
 ## 4. 加一个工具的清单
 
-1. **能力函数**：在 `lib/desktop/`（或对应层）写纯函数，只用 `Code` 报错，不读配置。
-2. **工具定义**：`lib/tools/<名>.js`，导出 `create<Name>Tool(toolkit)`；参数用 `toolParameters`，输出用 `OUTPUT_SCHEMA` + `renderValue`，执行体包在 `guard(async () => …)` 里。
-3. **注册**：在 `lib/index.js` 的 `tools` 数组里加一行；工具数由 `test/registration.test.mjs` 断言，必须同步改。
-4. **配置**：若需要开关，只在 `lib/core/config.js` 加键，并在 README 的配置段与 `docs/developers.md` 的默认值表各加一行。
+1. **能力函数**：在 `lib/desktop/`（或对应层）写纯函数，失败只用 `Code` 报错。它可以读已规范化的 `service.config`（超时、`dryRun`、`safety.*` 开关），但不自己解析原始配置——那是 `lib/core/config.js` 的 `normalizeConfig` 的唯一职责。
+2. **工具定义**：`lib/tools/<名>.js`，导出 `create<Name>Tool(toolkit)`；参数用 `toolParameters`，输出用 `OUTPUT_SCHEMA` + `renderValue`，执行体包在 `guard(async () => …)` 里。唯一例外是 `createHelpTool()`：它只读内置参考文本，不访问桌面，所以不需要 `toolkit`（调用处仍传了参数，多传的参数会被忽略）。
+3. **注册**：在 `lib/index.js` 的 `tools` 数组里加一行。工具数不用手改：`npm run docs` 会从源码重算，`test/registration.test.mjs` 与 11 个文档测试会指出漏改的那一页。
+4. **配置**：若需要开关，只在 `lib/core/config.js` 的 `normalizeConfig` 加键。README 的 YAML 配置段和 `docs/developers.md` 的默认值表各加一行（README 是 YAML 块，developers 是表格）；`npm run docs` 会把 26 个工具引用的计数一起重算。
 5. **错误**：只新增 `Code`，并在 `docs/errors.md` 补一行「含义 / 谁抛 / 怎么办」。
-6. **文档**：跑一遍下面的重新生成命令，让 `tools.md`、`modules.md`、`symbols.md`、`index.json` 跟上。
+6. **文档**：跑 `npm run docs`，让它从源码重写 `tools.md`、`modules.md`、`symbols.md`、`index.json` 以及每份文档里引用的计数；`npm run docs:check` 只报告漂移并以 1 退出。
 7. **测试**：单元测试放 `test/<名>.test.mjs`；需要真实会话的放进 `scripts/acceptance.mjs` 或 `scripts/live-verify.mjs`。
 
 ## 5. 测试与验证

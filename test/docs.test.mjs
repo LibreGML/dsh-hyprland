@@ -6,7 +6,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname
@@ -178,4 +178,32 @@ test('every page lists all the tools', () => {
       assert.ok(text.includes(tool.name), file + ' does not name ' + tool.name)
     }
   }
+})
+
+test('the add-a-tool checklist names real files', () => {
+  // The checklist said "run the command below" where the next section had none,
+  // and told a reader to hand-edit a count the generator now derives: a step a
+  // reader follows has to name something that exists.
+  const dev = readFileSync(root + 'docs/developers.md', 'utf8')
+  const start = dev.indexOf('## 4. 加一个工具的清单')
+  assert.ok(start > 0, 'the add-a-tool checklist is gone')
+  const section = dev.slice(start, dev.indexOf('## 5. 测试与验证'))
+
+  // Every scripts/ path it names exists.
+  for (const match of section.matchAll(/scripts\/[a-z-]+\.mjs/g)) {
+    assert.ok(existsSync(root + match[0]), 'the checklist names a missing file: ' + match[0])
+  }
+  // The commands it quotes exist in package.json.
+  const scripts = JSON.parse(readFileSync(root + 'package.json', 'utf8')).scripts
+  for (const match of section.matchAll(/npm run ([a-z:]+)/g)) {
+    assert.ok(scripts[match[1]], 'the checklist quotes a missing script: npm run ' + match[1])
+  }
+  // The shortcut is named by a script, so the text greps for it.
+  for (const match of section.matchAll(/\`(test\/[a-z-]+\.test\.mjs)\`/g)) {
+    assert.ok(existsSync(root + match[1]), 'the checklist names a missing test: ' + match[1])
+  }
+  // The folder every tool definition lives in.
+  assert.ok(section.includes('lib/tools/'), 'the checklist does not name lib/tools/')
+  assert.ok(section.includes('lib/index.js'), 'the checklist does not name lib/index.js')
+  assert.ok(section.includes('lib/core/config.js'), 'the checklist does not name lib/core/config.js')
 })
