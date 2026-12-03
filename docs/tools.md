@@ -35,6 +35,50 @@
 | [`hypr_window`](#hypr_window) | 24 | 30 | `lib/tools/window.js` |
 | [`hypr_workspace`](#hypr_workspace) | 8 | 8 | `lib/tools/workspace.js` |
 
+## 想做 → 用哪个工具
+
+先看这一张表，再跳到对应小节。「先读后点」是硬规则：要操作的控件先用 `hypr_read` 取 id。
+
+| 想做 | 工具 | action | 关键参数 |
+| --- | --- | --- | --- |
+| 看屏幕上有什么文字、按钮、表格 | [`hypr_read`](#hypr_read) | — | `query` `roles` |
+| 点一个按钮、输入框、列表项 | [`hypr_input`](#hypr_input) | `pointer` | `target:'el:N:M'` `expect` |
+| 往输入框写文字 | [`hypr_input`](#hypr_input) | `text` | `text` `target` |
+| 按快捷键 | [`hypr_input`](#hypr_input) | `key` | `keys:'CTRL+S'` |
+| 查窗口、工作区、显示器、焦点 | [`hypr_state`](#hypr_state) | — | `what:['windows']` |
+| 查某应用的栈与通道 | [`hypr_state`](#hypr_state) | — | `what:['apps']` |
+| 切窗口 / 关窗口 / 浮动 / 全屏 | [`hypr_window`](#hypr_window) | `focus` `close` `float` `fullscreen` | `window` `verb` |
+| 切工作区 / 新建 / 重命名 | [`hypr_workspace`](#hypr_workspace) | `focus` `create` `rename` | `workspace` |
+| 截图（屏幕上有什么） | [`hypr_capture`](#hypr_capture) | — | `target` `scale` |
+| 取颜色（控件是否变绿） | [`hypr_pixel`](#hypr_pixel) | — | `points` |
+| 放大看（坐标从哪来） | [`hypr_look`](#hypr_look) | — | `target` `zoom` `probe` |
+| 一次看所有窗口 | [`hypr_overview`](#hypr_overview) | — | `maxWindows` |
+| 读应用的无障碍树 | [`hypr_a11y`](#hypr_a11y) | `tree` | `app` `depth` |
+| 在应用里找一个控件 | [`hypr_a11y`](#hypr_a11y) | `find` | `app` `role` `query` |
+| 读网页里的 DOM | [`hypr_browser`](#hypr_browser) | `text` `find` | `index` `id` |
+| 点网页里的元素 | [`hypr_browser`](#hypr_browser) | `click` `fill` | `id` |
+| 读剪贴板 / 历史 | [`hypr_clipboard`](#hypr_clipboard) | `get` `history` | — |
+| 调音量 / 媒体 / 亮度 / 壁纸 | [`hypr_act`](#hypr_act) | `volume-up` `play-pause` … | — |
+| 让应用带无障碍环境重启 | [`hypr_app`](#hypr_app) | `relaunch` | `name` `a11y:true` |
+| 查用户配置的快捷键与脚本 | [`hypr_keys`](#hypr_keys) | `list` `scripts` | `config` |
+| 启动应用 / 发通知 | [`hypr_exec`](#hypr_exec) | `run` `notify` | `command` `argv` |
+| 读 bar 模块 / 开关 bar | [`hypr_bar`](#hypr_bar) | `status` `toggle` | — |
+| **读托盘菜单 / 点菜单项** | [`hypr_tray`](#hypr_tray) | `status` `menu` `click` | `item` `label` |
+| 等状态变化（不睡） | [`hypr_wait`](#hypr_wait) | `text` `window` `settle` | `text` `timeoutMs` |
+| 锁屏 / 查锁屏状态 | [`hypr_lock`](#hypr_lock) | `lock` `status` | `grace` |
+| 监听合成器事件 | [`hypr_events`](#hypr_events) | `recent` `wait` | `name` `timeoutMs` |
+| 配置窗口规则 / 键位 | [`hypr_config`](#hypr_config) | `set` `rules` `bind` | `path` `value` |
+| 跑任意 Lua | [`hypr_lua`](#hypr_lua) | — | `code` |
+| 查参考文档 | [`hypr_help`](#hypr_help) | — | `topic` |
+
+### 三条最常犯的错
+
+| 症状 | 原因 | 正解 |
+| --- | --- | --- |
+| 点完没反应 | 用了猜的坐标，或合成点击落在 bar 上 | 先用 `hypr_read` 拿元素 id，`hypr_input { kind:'click', target:'el:N:M' }` |
+| 应用的树是空的 | 栈判错了：Tauri 页面或 CEF 未开 a11y | `hypr_state { what:['apps'] }` 看 `channel`；页面用 `hypr_capture` |
+| 读到旧数据 | 拿旧 id 重试 | 重新 `hypr_read`，别重试同一个 id |
+
 ## 通用约定
 
 - **参数缺失即默认**：没有默认值的参数都是可选的；表格里 `必填` 一列写「是」的必须给。

@@ -2,6 +2,21 @@
 
 > 先看这一页，再按需跳到具体文件。机器可读入口是 [index.json](./index.json)，助手入口是 [llms.txt](./llms.txt)。
 
+## 问题 → 文件（最快的一条路）
+
+| 我手上是 | 去这里 | 一句话 |
+| --- | --- | --- |
+| 一个工具名 | [tools.md](./tools.md) 的「一览」表 | 用途、action、每个参数、返回 |
+| 一个参数名 | [tools.md](./tools.md) 的「想做 → 用哪个工具」 | 哪个工具用它、类型、默认 |
+| 一个错误码 | [errors.md](./errors.md) | 含义、谁抛、怎么办 |
+| 一个症状（点不动、树为空、旧数据） | [tools.md](./tools.md)「三条最常犯的错」 | 原因与正解 |
+| 一个符号名 | [symbols.md](./symbols.md) | 在哪个文件 |
+| 一个文件路径 | [modules.md](./modules.md) | 该模块的导出 |
+| 一个应用名（Qt/GTK/Tauri/Electron） | [llms.txt](./llms.txt)「Which channel reads which application」 | 栈、通道、怎么读 |
+| 一个配置键 | [developers.md](./developers.md) 的配置默认值全表 | 默认值、关掉后的表现 |
+| 要加一个工具 | [developers.md](./developers.md) 的清单 | 改哪几个文件 |
+| 要给机器读 | [index.json](./index.json) | 模块、工具、参数、返回 |
+
 ## 按身份选入口
 
 | 你是 | 从这开始 | 然后 |
@@ -17,14 +32,14 @@
 
 | 文件 | 内容 | 生成方式 |
 | --- | --- | --- |
-| [tools.md](./tools.md) | 25 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js` |
+| [tools.md](./tools.md) | 26 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js` |
 | [modules.md](./modules.md) | 分层、每模块的导出与依赖、「症状 → 文件」、按层分组的模块表 | 由源码的 import/export 派生 |
 | [symbols.md](./symbols.md) | 每个导出符号 → 文件；每个文件 → 导出；入口点表 | 由源码的 export 派生 |
-| [errors.md](./errors.md) | 25 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
+| [errors.md](./errors.md) | 24 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
 | [developers.md](./developers.md) | 分层不变量、可执行的检查命令、配置默认值全表、加工具的清单、发版流程 | 手工维护，与源码同步 |
 | [index.json](./index.json) | 上面四项的机器可读版本：模块、工具、参数、返回 | 由源码派生 |
 | [index.md](./index.md) | 这一页：按身份选入口、文件清单、写作约定 | 手工维护 |
-| [llms.txt](./llms.txt) | 助手入口：是什么、去哪找、25 个工具一览、配置、规则 | 手工维护 |
+| [llms.txt](./llms.txt) | 助手入口：是什么、去哪找、26 个工具一览、配置、规则 | 手工维护 |
 
 ## 约定
 

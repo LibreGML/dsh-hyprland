@@ -25,6 +25,27 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 3. 失败一律 `fail(Code.X, '原因') `，不抛裸 `Error`；`Code` 只能新增、不能改语义。
 4. 副作用（socket、进程、文件）集中在少数模块：`lib/hypr/client.js`、`lib/hypr/events.js`、`lib/a11y/client.js`、`lib/browser/transport.js`、`lib/desktop/capture.js`、`lib/desktop/act.js` 的 `run`。
 
+## 2.5 栈判定（`lib/core/app-stack.js`）
+
+一个应用的无障碍树并不是在每种 toolkit 上都同样可达：Qt Widgets 暴露控件，WebKitGTK 暴露 DOM，CEF **默认什么都不暴露**。猜栈是空树的根源，所以栈由**进程实际加载的库**判定（`/proc/<pid>/maps`，不启 `ldd` 子进程），toolkit 只做兜底确认。
+
+| 事实 | 判定的栈 | 通道 | 能读树 |
+| --- | --- | --- | --- |
+| `libQt[56]Widgets.so`（**先于内嵌 CEF**） | `qt-widgets` | `atspi` | ✅ |
+| `libcef.so` | `electron` | `cef-atspi` | ⚠️ 需 `a11y:true` |
+| `libwebkit2gtk-` | `tauri` | `gtk-chrome+pixels` | ❌ 只有 GTK chrome |
+| `libgtk-4.so` | `gtk4` | `atspi` | ✅ |
+| `libgtk-3.so` | `gtk3` | `atspi` | ✅ |
+| toolkit 是 `Qt`（库判不出） | `qt-widgets` | `atspi` | ✅ |
+| 都不匹配 | `unknown` | `pixels` | ❌ 明确说读不到 |
+
+**顺序有讲究**：OBS 同时链接 `libQt6Widgets.so` 内嵌 `libcef.so`，Qt Widgets 必须**先于** CEF 判定，否则 OBS 被当成 Electron 页面报 0 节点。
+
+- 数组是 `SIGNATURES`（JS）和 `_STACK_SIGNATURES`（python），两者顺序一致。
+- 加一类栈：两个数组同时加一条，并在 `CHANNEL` 里加通道；`channelReadsTree` 与 `channelHint` 决定"能不能读"与"读不到怎么办"。
+- `hypr_state { what:['apps'] }` 每项带 `stack` `channel` `stackReason`；`hypr_a11y` 按 `channel` 路由，读不到时返回 `blocked` + `note`，**绝不返回空树**。
+- 本机实测：OBS 306 节点、WPS 可读、Clash Verge 返回 blocked、微信主窗口不链接 atk/atspi（永远 unknown）。
+
 ## 3. 配置默认值（`lib/core/config.js`）
 
 | 键 | 默认 | 取值 | 说明 |

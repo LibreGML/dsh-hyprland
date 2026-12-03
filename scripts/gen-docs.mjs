@@ -25,7 +25,7 @@ const LAYER_TEXT = {
   browser: 'Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启',
   safety: '危险动作与批量选择分类',
   desktop: '领域能力：act / keys / shell / capture / look / overview / pixel',
-  tools: '25 个工具的 schema 与执行入口',
+  tools: '26 个工具的 schema 与执行入口',
   root: '插件入口与跨域读模型',
 }
 const LAYER_DEPS = {

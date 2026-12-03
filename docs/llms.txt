@@ -1,75 +1,169 @@
 # dsh-hyprland
 
-> Hyprland computer-use plugin for DeepSeek Harness. 25 tools, no keybinds, Linux only.
-> This file is the entry point for an assistant: it says where every answer lives.
+> Hyprland computer-use plugin for DeepSeek Harness. **26 tools**, no keybinds, Linux only.
+> This is the entry point for an assistant: every answer starts here, then one file.
+
+## 30-second orientation
+
+| You want | Read | Then |
+| --- | --- | --- |
+| to install it | [../README.md](../README.md) | this file |
+| every parameter of a tool | [docs/tools.md](docs/tools.md) | [docs/errors.md](docs/errors.md) |
+| which file holds a symptom | [docs/modules.md](docs/modules.md) | [docs/symbols.md](docs/symbols.md) |
+| what a failure code means | [docs/errors.md](docs/errors.md) | [docs/tools.md](docs/tools.md) |
+| a function signature | [docs/symbols.md](docs/symbols.md) | the file's `@module` comment |
+| machine-readable data | [docs/index.json](docs/index.json) | — |
+| how to release | [docs/marketplace.md](docs/marketplace.md) | [docs/developers.md](docs/developers.md) |
 
 ## What it is
 
-`dsh-hyprland` lets a DSH agent read and drive a Hyprland desktop: read the screen as text and
-elements, click by element id, drive the page inside Firefox over WebDriver BiDi, arrange windows and
-workspaces, sample pixels, wait on state. It talks to Hyprland over its own IPC and to Wayland over the
-virtual-pointer protocol; only `grim` and the clipboard helpers are spawned.
+`dsh-hyprland` lets a DSH agent read and drive a Hyprland desktop. It talks to
+Hyprland over its own IPC (the S1 socket for reads and Lua execution, the resident
+Lua state for every mutation) and to Wayland over the virtual-pointer protocol.
+Only `grim`, `slurp` and the clipboard helpers (\`wl-copy\`/\`wl-paste\`) are spawned.
 
-## Where to look
+It refuses to load where Hyprland is not the compositor, and the bundle declares
+`dsh.bundle.platforms: ["linux"]`.
 
-| Question | File |
-| --- | --- |
-| Which tools exist, with every parameter, default and return shape | [docs/tools.md](docs/tools.md) |
-| Which module does what, and where a symptom lives | [docs/modules.md](docs/modules.md) |
-| Which symbol is in which file | [docs/symbols.md](docs/symbols.md) |
-| What a failure code means and what to do about it | [docs/errors.md](docs/errors.md) |
-| Layering rules, config defaults, how to add a tool | [docs/developers.md](docs/developers.md) |
-| Everything above as JSON, for a program | [docs/index.json](docs/index.json) |
-| This file, to hand to an assistant | [docs/llms.txt](docs/llms.txt) |
-| The map: which file answers which question | [docs/index.md](docs/index.md) |
-| How the listing, versioning and the release work | [docs/marketplace.md](docs/marketplace.md) |
-| Skim the feature surface | [README.md](README.md) / [README.zh.md](README.zh.md) |
+## The 26 tools
 
-## The 25 tools
+Grouped by what they answer. Every tool name is a link into [docs/tools.md](docs/tools.md).
 
-| Tool | Actions | One line |
+### Read: what is there
+
+| Tool | Actions | Answers |
 | --- | --- | --- |
-| `hypr_read` | — | visible text, elements with ids, tables: DOM first, AT-SPI fallback |
-| `hypr_look` | — | magnified view with a labelled grid, and the pixel→logical mapping |
-| `hypr_overview` | — | every window as one labelled contact sheet |
-| `hypr_pixel` | — | composited colour at points or over a rectangle |
-| `hypr_capture` | — | a screenshot plus the exact frame and scale |
-| `hypr_input` | 4 | pointer, keyboard, text, scroll; click by element id and verify |
-| `hypr_browser` | 25 | read and drive a Firefox page over WebDriver BiDi |
-| `hypr_a11y` | 21 | GTK / Qt / Firefox accessibility trees |
-| `hypr_clipboard` | 6 | clipboard and cliphist history |
-| `hypr_state` | sections | monitors, workspaces, windows, focus, devices, binds |
-| `hypr_window` | 24 | focus, close, float, fullscreen, move, resize, groups |
-| `hypr_workspace` | 8 | switch, create, rename, move, special |
-| `hypr_layout` | 5 | read or set the layout, send a layout message |
-| `hypr_monitor` | 5 | configure, DPMS, fake outputs |
-| `hypr_act` | 45 | volume, media, brightness, notifications, wallpaper, history, undo |
-| `hypr_keys` | 5 | the owner's config, binds and scripts |
-| `hypr_exec` | 2 | launch through the compositor, or notify |
-| `hypr_bar` | 3 | bar layers and module labels |
-| `hypr_lock` | 3 | lock state, lock, clear a crashed lock |
-| `hypr_events` | 2 | recent events, or wait for one |
-| `hypr_wait` | 9 | settle, window, layer, text, dialog, field value |
-| `hypr_app` | 6 | application status and capabilities |
-| `hypr_config` | 9 | runtime options, rules, binds |
-| `hypr_lua` | — | run code in Hyprland's persistent Lua state |
-| `hypr_help` | topics | built-in reference |
+| [`hypr_read`](docs/tools.md#hypr_read) | — | what the screen says, every clickable element with an id, tables |
+| [`hypr_state`](docs/tools.md#hypr_state) | sections | monitors, workspaces, windows, focus, devices, binds, layers |
+| [`hypr_a11y`](docs/tools.md#hypr_a11y) | 21 | one application's accessibility tree, tables, or why it is unreadable |
+| [`hypr_look`](docs/tools.md#hypr_look) | — | what is drawn, magnified, with a labelled grid and the pixel→logical mapping |
+| [`hypr_overview`](docs/tools.md#hypr_overview) | — | every window at once as one labelled contact sheet |
+| [`hypr_pixel`](docs/tools.md#hypr_pixel) | — | the exact composited colour at points or over a rectangle |
+| [`hypr_capture`](docs/tools.md#hypr_capture) | — | a screenshot plus the exact frame and scale it was taken at |
+| [`hypr_events`](docs/tools.md#hypr_events) | 2 | recent compositor events, or wait for one |
+
+### Act: change the desktop
+
+| Tool | Actions | Changes |
+| --- | --- | --- |
+| [`hypr_input`](docs/tools.md#hypr_input) | 4 | pointer, keyboard, text, scroll; click by element id and verify |
+| [`hypr_window`](docs/tools.md#hypr_window) | 24 | focus, close, float, fullscreen, move, resize, swap, groups |
+| [`hypr_workspace`](docs/tools.md#hypr_workspace) | 8 | switch, create, rename, move, special, swap monitors |
+| [`hypr_layout`](docs/tools.md#hypr_layout) | 5 | read or set the layout, send a layout message |
+| [`hypr_monitor`](docs/tools.md#hypr_monitor) | 5 | configure, DPMS, fake outputs |
+| [`hypr_act`](docs/tools.md#hypr_act) | 45 | volume, media, brightness, notifications, wallpaper, screenshot, launcher, zoom |
+| [`hypr_exec`](docs/tools.md#hypr_exec) | 2 | launch through the compositor, or notify |
+| [`hypr_keys`](docs/tools.md#hypr_keys) | 5 | the owner's config, binds and scripts; replay a bind |
+| [`hypr_lock`](docs/tools.md#hypr_lock) | 3 | lock state, lock, clear a crashed lock |
+
+### Shell: bars, tray, clipboard
+
+| Tool | Actions | Answers |
+| --- | --- | --- |
+| [`hypr_bar`](docs/tools.md#hypr_bar) | 3 | bar layers, module labels, toggle, reload |
+| [`hypr_tray`](docs/tools.md#hypr_tray) | 3 | tray items a bar hosts, their dbusmenu tree, trigger one entry by label |
+| [`hypr_clipboard`](docs/tools.md#hypr_clipboard) | 6 | clipboard text, MIME types, cliphist history |
+
+### Browser and page
+
+| Tool | Actions | Answers |
+| --- | --- | --- |
+| [`hypr_browser`](docs/tools.md#hypr_browser) | 25 | read and drive a Firefox page over WebDriver BiDi |
+| [`hypr_app`](docs/tools.md#hypr_app) | 6 | application status, bridge environment, relaunch with a11y |
+
+### Escape hatch
+
+| Tool | Actions | Answers |
+| --- | --- | --- |
+| [`hypr_config`](docs/tools.md#hypr_config) | 9 | runtime options, rules, binds |
+| [`hypr_lua`](docs/tools.md#hypr_lua) | — | run code in Hyprland's persistent Lua state |
+| [`hypr_wait`](docs/tools.md#hypr_wait) | 9 | settle, window, layer, text, dialog, field value |
+| [`hypr_help`](docs/tools.md#hypr_help) | topics | built-in reference for anything above |
+
+## The read-first loop
+
+1. **`hypr_read`** (optionally `query:'删除'` or `roles:['push button']`) — the lines are
+   what the screen says, the elements are what can be clicked, `destructive:true` marks a
+   control that removes data.
+2. **Act on the id, never a coordinate**: `hypr_input { target:'el:3:7', expect:'保存成功！' }`.
+   The plugin re-checks that the id still names the same control, performs the
+   accessibility action, waits for the expected text and reports `verified`. A dead id
+   returns `STALE_ELEMENT` with candidates instead of clicking where the button was.
+3. **A destructive label** (删除 / 清空 / 退出 / 卸载 / 覆盖 / remove / delete / reset) and a
+   select-all on a multi-row list is **refused without `confirm: true` and nothing is clicked**.
+   Never add `confirm` to make a step pass; ask the user first.
+4. **Wait on state, do not sleep**: `hypr_wait { action:'text', text:'保存成功！' }`
+   (`mode:'disappear'` for a spinner), `action:'modal'` for a dialog,
+   `action:'value'` for a field that must read back what was typed.
+
+## Which channel reads which application
+
+A tree is not equally reachable on every toolkit: a Qt Widgets program exposes its
+widgets, a WebKitGTK page exposes its DOM, and a CEF page exposes **nothing** until
+Chromium's accessibility mode is on. **Guessing the stack is how an empty tree happens.**
+
+`hypr_state { what:['apps'] }` reports `stack`, `channel` and `stackReason` for every
+application. `hypr_a11y` routes through that channel and returns `blocked` with a note when
+a page cannot be read, instead of an empty tree.
+
+| Stack | How it is recognised | Channel | Read the tree | Pages |
+| --- | --- | --- | --- | --- |
+| `qt-widgets` | `libQt[56]Widgets.so` (decides **before** an embedded CEF) | `atspi` | ✅ `hypr_a11y` | — |
+| `qml` | `QAccessibleQuickItem`, toolkit `Qt` | `atspi` | ✅ `hypr_a11y` | — |
+| `gtk3` | `libgtk-3.so` | `atspi` | ✅ `hypr_a11y` | `document web` |
+| `gtk4` | `libgtk-4.so` | `atspi` | ✅ `hypr_a11y` | `document web` |
+| `tauri` | `libwebkit2gtk-` | `gtk-chrome+pixels` | ❌ only the GTK chrome | pixels |
+| `electron` | `libcef.so` (after Qt Widgets) | `cef-atspi` | ⚠️ needs `a11y:true` | pixels until on |
+| `unknown` | nothing decided it | `pixels` | ❌ never promised | pixels |
+
+**Measured on this machine**: OBS (Qt 6.12.1, embeds CEF) reads **306 nodes**;
+WPS Office (Qt 5.12.12, `Kso`-repacked) is readable; Clash Verge (WebKitGTK)
+returns `blocked` with a note; thunar (GTK3) is readable. **WeChat's main window
+links no atk/atspi at all**, so it is `unknown` → read it by pixels.
+
+Two escapes for a page that is not a tree:
+
+- `hypr_app { action:'relaunch', name:'...', a11y:true }` restarts an Electron/CEF
+  application with `--force-renderer-accessibility`.
+- `hypr_capture` plus `hypr_pixel` reads and confirms any application by pixels when
+  no tree exists; `hypr_look` gives the magnified grid the coordinates come from.
 
 ## Configuration
 
-Defaults live in `lib/core/config.js`. `browser.allowEval` is **on**; the five gates
-`safety.allowExit`, `safety.allowKill`, `safety.allowUnlock`, `safety.allowPower` and
-`safety.allowBulkSelect` are **off**. `safety.confirmDestructive` and `safety.requireVerified`
-do not exist: destructive controls always need `confirm: true`, and browser writes always verify.
+Defaults live in `lib/core/config.js`.
+
+| Key | Default | Why |
+| --- | --- | --- |
+| `browser.allowEval` | **on** | reading a page is what the tool is for |
+| `safety.allowExit` `allowKill` `allowUnlock` `allowPower` `allowBulkSelect` | **off** | each one closes, kills or clears something |
+| `a11y.enabled` `a11y.allowWrite` `a11y.allowRelaunch` `a11y.autoEnable` | **on** | the accessibility channel is the tool itself; a relaunch is how a Gecko program is switched on |
+| `a11y.timeoutMs` | **8000** | one D-Bus round trip per property; 500–60000 |
+
+`safety.confirmDestructive` and `safety.requireVerified` do not exist: destructive
+controls always need `confirm: true`, and browser writes always verify.
+
+## Failure codes an assistant will meet
+
+| Code | Means | Do |
+| --- | --- | --- |
+| `HYPRLAND_NOT_FOUND` | no Hyprland instance socket | start Hyprland, or set the `instance` option |
+| `WINDOW_NOT_FOUND` | the window died or the selector matched nothing | read state again |
+| `STALE_ELEMENT` | the element id moved or the control went away | `hypr_read` again, do not guess |
+| `INPUT_UNAVAILABLE` | no virtual-pointer protocol, or input disabled | readers and keyboard tools still work |
+| `A11Y_UNAVAILABLE` | no AT-SPI, or accessibility is off | `hypr_look` and `hypr_pixel` still work |
+| `CAPTURE_FAILED` | grim missing, window hidden or off-screen, or the lockscreen owns the output | move the window into view first |
+| `BLOCKED` | a safety gate refused it | ask the user; never flip the gate to pass |
+| `NOT_SUPPORTED` | this build cannot do it | read the note; it names the working path |
 
 ## Rules an assistant should keep
 
-1. Read before clicking: `hypr_read` first, then act on the returned element id.
-2. Never add `confirm: true` to make a step pass; ask the user first.
-3. A stale id is answered with `STALE_ELEMENT` and candidates — read again, do not guess.
-4. Wait on state (`hypr_wait`) instead of sleeping.
-5. The plugin refuses to load where Hyprland is not the compositor, and the bundle declares
-   `dsh.bundle.platforms: ["linux"]`.
+1. **Read before clicking**: `hypr_read` first, then act on the returned element id.
+2. **Never add `confirm: true` to make a step pass**; ask the user first.
+3. **A stale id is answered, not guessed**: read again.
+4. **Wait on state** (`hypr_wait`) instead of sleeping.
+5. **Never guess an application's stack**: read `hypr_state { what:['apps'] }`.
+6. **A locked session** receives injected input on the lock surface only;
+   `hypr_state` reports `locked: true`, so unlock before automating.
 
 ## Install
 

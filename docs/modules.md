@@ -20,7 +20,7 @@
 | `browser` | `lib/browser/` | Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
 | `safety` | `lib/safety/` | 危险动作与批量选择分类 | core |
 | `desktop` | `lib/desktop/` | 领域能力：act / keys / shell / capture / look / overview / pixel | core, hypr, a11y, browser, safety |
-| `tools` | `lib/tools/` | 25 个工具的 schema 与执行入口 | core, desktop, browser, safety |
+| `tools` | `lib/tools/` | 26 个工具的 schema 与执行入口 | core, desktop, browser, safety |
 | `root` | `lib/` | 插件入口与跨域读模型 | 本层之下全部 |
 
 依赖方向单向：`core → hypr / wayland / a11y / browser / safety → desktop → tools → root`。

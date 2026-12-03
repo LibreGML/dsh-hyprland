@@ -1,6 +1,6 @@
 # 错误码
 
-> 所有失败都抛 `HyprlandError`，`error.code` 是下表的取值。共 **25** 个码。
+> 所有失败都抛 `HyprlandError`，`error.code` 是下表的取值。共 **24** 个码。
 > 机器可读：[index.json](./index.json)；工具与参数：[tools.md](./tools.md)。
 
 ## 一览
