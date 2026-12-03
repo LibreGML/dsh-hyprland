@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-Drive a Hyprland desktop from DeepSeek Harness: read what the screen says and which control is which, click by element identity, inject real pointer and keyboard input, arrange windows and workspaces, sample pixels, drive Firefox pages, and refuse a destructive control before it is clicked.
+Drive a Hyprland desktop from DeepSeek Harness: read what the screen says and which control is which, click by element identity, inject real pointer and keyboard input, record the screen, list and switch audio devices, drive Firefox pages (DOM elements, key presses and native dialogs), arrange windows and workspaces, sample pixels, and refuse a destructive control before it is clicked.
 
 Author: 葛墨林 · Blog https://libregml.github.io · Configuration reference https://github.com/LibreGML/ArchConfig
 
@@ -12,11 +12,11 @@ Author: 葛墨林 · Blog https://libregml.github.io · Configuration reference 
 - `hypr_overview` — every visible window as one labelled contact sheet
 - `hypr_pixel` — the composited colour at points or over a rectangle, up to 64 points in one capture
 - `hypr_capture` — a screenshot with the exact `frame` and `scale` that maps a pixel to a click
-- `hypr_record` — record the screen through wf-recorder: start, stop and read the file back
+- `hypr_record` — record the screen through wf-recorder: `mp4`/`mkv`/`webm`, a monitor or a region, audio alongside; `record.maxDurationMs`/`maxBytes` stop it and say which limit fired; ffprobe reads the codec, size, fps and duration back
 
 **Acting**
 - `hypr_input` — pointer move/click/drag/scroll, key combinations, Chinese text, a cursor parked in a screen corner and a key handed to a submap; click by element id, wait for the expected text and report `verified`
-- `hypr_browser` — read and drive a Firefox page over WebDriver BiDi: text / find / tables / click / fill / type / key / select-option / check / scroll / hover / wait / prompt / evaluate; `enable` restarts Firefox with the debugging port and reopens the page
+- `hypr_browser` — read and drive a Firefox page over WebDriver BiDi: **tree returns real DOM elements**, text / find / tables, click / fill / type / key (by code point) / select-option / check / scroll / hover / wait / **prompt (native dialogs)** / evaluate; `enable` restarts Firefox with the debugging port and reopens the page
 - `hypr_a11y` — read and operate GTK / Qt / Firefox accessibility trees: apps / tree / find / text / tables / ensure / activate / set-text / type / value / select / focus / scroll-to / links / document / attributes
 - `hypr_clipboard` — read and write the Wayland clipboard and cliphist history, decode one entry
 
@@ -29,7 +29,7 @@ Author: 葛墨林 · Blog https://libregml.github.io · Configuration reference 
 - `hypr_monitor` — read, focus, DPMS, configure a monitor, create a fake output
 
 **System actions (no keybind needed)**
-- `hypr_act` — volume, microphone, media, brightness, keyboard backlight, airplane mode, touchpad, **keyboard layout**, notifications, **dismissing them**, do-not-disturb, wallpaper, colour pick, screenshot, launcher, zoom, lock / suspend / power
+- `hypr_act` — volume and microphone **on any device** (`audio-sinks`/`audio-sources`/`audio-set-default`, mute as a tri-state `volume-mute`/`volume-unmute`/`volume-toggle`), media, brightness, keyboard backlight, airplane mode, touchpad, keyboard layout, notifications, dismissing them, do-not-disturb, wallpaper, colour pick, screenshot, launcher, zoom, lock / suspend / power
 - `hypr_act { action: "history" }` — a semantic log of UI actions: window, control label, role, outcome, URL / row count / selection, plus a text snapshot taken before a destructive click
 - `hypr_act { action: "undo" }` — puts back the newest value this plugin itself wrote (text, checkbox state, select option); anything the server already acted on is reported as not undoable
 

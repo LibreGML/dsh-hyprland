@@ -22,8 +22,8 @@ name: LibreGML/dsh-hyprland
 category: tools
 icon: https://raw.githubusercontent.com/LibreGML/dsh-hyprland/master/assets/icon-180.png
 description:
-  en: 'Control a Hyprland desktop from DeepSeek Harness: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state, with a guard that refuses destructive controls. Linux only.'
-  zh: '在 DeepSeek Harness 里控制 Hyprland 桌面：读屏幕文字与元素 id、按身份点击、经 WebDriver BiDi 驱动 Firefox 页面、排布窗口与工作区、等待状态，并在破坏性控件前拦截。仅限 Linux。'
+  en: 'Control a Hyprland desktop from DeepSeek Harness: read screen text and element ids, click by identity, record the screen and switch audio devices, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state, with a guard that refuses destructive controls. Linux only.'
+  zh: '在 DeepSeek Harness 里控制 Hyprland 桌面：读屏幕文字与元素 id、按身份点击、录制屏幕与切换音频设备、经 WebDriver BiDi 驱动 Firefox 页面、排布窗口与工作区、等待状态，并在破坏性控件前拦截。仅限 Linux。'
 ```
 
 字段规则：
@@ -82,7 +82,7 @@ npm 发布需要 2FA。用带 bypass 的 Granular Access Token 时，写进一�
 
 | 改动 | 需要目录 PR |
 | --- | --- |
-| 代码、工具、配置 | 不需要，推 `master` 即生效 |
+| 代码、工具、配置 | 不需要，推 `master` 即生效（市场客户端每天重建一次，最多等一天） |
 | `description` / `category` / `icon` / `name` | 需要 |
 | 仓库改名 / 迁移 | 需要，`url` 与文件名一起改 |
 

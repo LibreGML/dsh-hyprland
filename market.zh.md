@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-让 DeepSeek Harness 像操作本机一样控制 Hyprland 桌面的插件：读屏幕文字与控件、按元素身份点击、注入真实键鼠、排布窗口与工作区、采样像素、连接 Firefox 页面，并在危险动作前拦下来。
+让 DeepSeek Harness 像操作本机一样控制 Hyprland 桌面的插件：读屏幕文字与控件、按元素身份点击、注入真实键鼠、录制屏幕、列出并切换音频设备、驱动 Firefox 页面（DOM 元素、按键与原生对话框）、排布窗口与工作区、采样像素，并在危险动作前拦下来。
 
 作者：葛墨林 · 博客 https://libregml.github.io · 配置参考 https://github.com/LibreGML/ArchConfig
 
@@ -12,11 +12,11 @@
 - `hypr_overview` — 把每个可见窗口缩略并烧上类名标题，拼成一张总览图
 - `hypr_pixel` — 读某点或某区域的合成后颜色，一次最多 64 点
 - `hypr_capture` — 截图并报告 `frame` 与 `scale`，像素坐标可直接换算成点击坐标
-- `hypr_record` — 经 wf-recorder 录屏：开始、停止，并用 ffprobe 读回文件
+- `hypr_record` — 经 wf-recorder 录屏：`mp4`/`mkv`/`webm` 三种容器、显示器或区域、可同录音频；`record.maxDurationMs`/`maxBytes` 到点自动停并说明原因；停止后用 ffprobe 读回编码/分辨率/帧率/时长
 
 **操作**
 - `hypr_input` — 虚拟指针点按拖拽滚动、键盘组合键、中文文本输入、把光标移到屏幕角落、把按键交给子映射；可按元素 id 点击并等待预期文本出现，返回 `verified`
-- `hypr_browser` — 通过 WebDriver BiDi 读写 Firefox 页面：text / find / tables / click / fill / type / key / select-option / check / scroll / hover / wait / prompt / evaluate；`enable` 可带调试端口重启 Firefox 并恢复页面
+- `hypr_browser` — 通过 WebDriver BiDi 读写 Firefox 页面：**tree 返回真实 DOM 元素**、text / find / tables、click / fill / type / key（用码点）/ select-option / check / scroll / hover / wait / **prompt（原生对话框）** / evaluate；`enable` 可带调试端口重启 Firefox 并恢复页面
 - `hypr_a11y` — 读取并操作 GTK / Qt / Firefox 无障碍树：apps / tree / find / text / tables / ensure / activate / set-text / type / value / select / focus / scroll-to / links / document / attributes
 - `hypr_clipboard` — 读写 Wayland 剪贴板与 cliphist 历史，可解码单条记录
 
@@ -29,7 +29,7 @@
 - `hypr_monitor` — 读取、聚焦、DPMS、配置显示器、创建虚拟输出
 
 **系统动作（无需快捷键）**
-- `hypr_act` — 音量、麦克风、媒体、亮度、键盘亮度、飞行模式、触摸板、**键盘布局**、通知、**关闭通知**、勿扰、壁纸、取色、截图、启动器、缩放、锁屏/挂起/关机
+- `hypr_act` — 音量与麦克风（**可按设备**：`audio-sinks`/`audio-sources`/`audio-set-default`，静音三态 `volume-mute`/`volume-unmute`/`volume-toggle`）、媒体、亮度、键盘亮度、飞行模式、触摸板、键盘布局、通知、关通知、勿扰、壁纸、取色、截图、启动器、缩放、锁屏/挂起/关机
 - `hypr_act { action: "history" }` — 语义化动作日志：窗口、控件文字、角色、结果、URL/行数/勾选数；破坏性点击前带文字快照
 - `hypr_act { action: "undo" }` — 回退本插件写进页面的旧值（文本、勾选、下拉），服务端已生效的操作如实报不可撤销
 
