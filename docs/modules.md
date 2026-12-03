@@ -53,6 +53,7 @@
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
 | `lib/core/action-log.js` | `ActionLog` `snapshotPage` `snapshotContext` | — |
+| `lib/core/app-stack.js` | `STACK` `CHANNEL` `mappedLibraries` `stackOf` `channelReadsTree` `channelHint` | — |
 | `lib/core/change-feed.js` | `ChangeFeed` | — |
 | `lib/core/clipboard.js` | `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` | — |
 | `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |

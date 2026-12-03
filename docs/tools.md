@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | [`hypr_a11y`](#hypr_a11y) | 21 | 28 | `lib/tools/a11y.js` |
 | [`hypr_act`](#hypr_act) | 45 | 24 | `lib/tools/act.js` |
-| [`hypr_app`](#hypr_app) | 6 | 6 | `lib/tools/app.js` |
+| [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
 | [`hypr_capture`](#hypr_capture) | — | 11 | `lib/tools/capture.js` |

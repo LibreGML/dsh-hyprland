@@ -84,7 +84,9 @@ function toolParams(file) {
   let depth = 0
   let current = null
   for (const line of block.split('\n')) {
-    const head = /^ {6}([A-Za-z_]+):\s*(.*)$/.exec(line)
+    // A parameter name may carry a digit (a11y, qt5ct): without 0-9 the entry is
+    // skipped and the generated docs silently omit a parameter that exists.
+    const head = /^ {6}([A-Za-z0-9_]+):\s*(.*)$/.exec(line)
     if (depth === 0 && head) {
       if (current) params.push(current)
       current = { name: head[1], head: head[2], body: head[2] }

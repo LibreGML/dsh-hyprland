@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **345** 个导出，来自 **76** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **351** 个导出，来自 **77** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -46,6 +46,9 @@
 | `changeBrightness` | `lib/desktop/act.js` |
 | `ChangeFeed` | `lib/core/change-feed.js` |
 | `changeVolume` | `lib/desktop/act.js` |
+| `CHANNEL` | `lib/core/app-stack.js` |
+| `channelHint` | `lib/core/app-stack.js` |
+| `channelReadsTree` | `lib/core/app-stack.js` |
 | `characterPayload` | `lib/hypr/text.js` |
 | `choose` | `lib/a11y/actions.js` |
 | `chooseElement` | `lib/browser/dom.js` |
@@ -177,6 +180,7 @@
 | `luaQuote` | `lib/hypr/lua.js` |
 | `luaValue` | `lib/hypr/lua.js` |
 | `mapHyprlang` | `lib/tools/keys.js` |
+| `mappedLibraries` | `lib/core/app-stack.js` |
 | `mapPoint` | `lib/desktop/look.js` |
 | `matchesAny` | `lib/safety/risk.js` |
 | `matchesQuery` | `lib/browser/dom.js` |
@@ -307,6 +311,8 @@
 | `socketExists` | `lib/hypr/instance.js` |
 | `splitArguments` | `lib/desktop/keys.js` |
 | `splitItem` | `lib/desktop/tray.js` |
+| `STACK` | `lib/core/app-stack.js` |
+| `stackOf` | `lib/core/app-stack.js` |
 | `StateCache` | `lib/core/state-cache.js` |
 | `status` | `lib/browser/activate.js` |
 | `table` | `lib/a11y/actions.js` |
@@ -366,6 +372,7 @@
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`
 - `lib/browser/transport.js` → `deserialize` `BidiTransport` `probe`
 - `lib/core/action-log.js` → `ActionLog` `snapshotPage` `snapshotContext`
+- `lib/core/app-stack.js` → `STACK` `CHANNEL` `mappedLibraries` `stackOf` `channelReadsTree` `channelHint`
 - `lib/core/change-feed.js` → `ChangeFeed`
 - `lib/core/clipboard.js` → `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry`
 - `lib/core/config.js` → `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir`

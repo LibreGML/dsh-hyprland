@@ -190,6 +190,20 @@
    "imports": []
   },
   {
+   "path": "lib/core/app-stack.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/app-stack",
+   "exports": [
+    "STACK",
+    "CHANNEL",
+    "mappedLibraries",
+    "stackOf",
+    "channelReadsTree",
+    "channelHint"
+   ],
+   "imports": []
+  },
+  {
    "path": "lib/core/change-feed.js",
    "layer": "core",
    "purpose": "dsh-hyprland/core/change-feed",
@@ -1625,6 +1639,12 @@
     {
      "name": "args",
      "type": "array",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "a11y",
+     "type": "",
      "required": false,
      "values": []
     },
@@ -3441,6 +3461,12 @@
     },
     {
      "name": "monitor",
+     "type": "string",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "monitor2",
      "type": "string",
      "required": false,
      "values": []

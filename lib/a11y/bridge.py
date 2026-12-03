@@ -370,6 +370,77 @@ def active_document(atspi_app, title):
     return None
 
 
+# One library signature per stack, as it appears in /proc/<pid>/maps.
+# Order matters: a Qt Widgets program can embed a CEF browser source (OBS does),
+# so the Qt Widgets link decides before the embedded CEF one, or the main window
+# is reported as an Electron page that exposes no tree.
+_STACK_SIGNATURES = [
+    ('qt-widgets', 'atspi', re.compile(r'libQt[56]Widgets\.so')),
+    ('electron', 'cef-atspi', re.compile(r'libcef\.so')),
+    ('tauri', 'gtk-chrome+pixels', re.compile(r'libwebkit2gtk-')),
+    ('gtk4', 'atspi', re.compile(r'libgtk-4\.so')),
+    ('gtk3', 'atspi', re.compile(r'libgtk-3\.so')),
+]
+
+
+def _mapped_libraries(pid):
+    """The shared libraries a process loaded, or [] when it is gone."""
+    try:
+        text = open('/proc/%d/maps' % int(pid), encoding='utf-8', errors='replace').read()
+    except Exception:
+        return []
+    names = set()
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) >= 6 and parts[5].startswith('/'):
+            names.add(parts[5])
+    return sorted(names)
+
+
+def stack_of(toolkit, version, libraries):
+    """Derive the stack and the channel that can drive it.
+
+    The loaded libraries decide first; the accessibility bus toolkit only
+    confirms a case they could not settle. An unresolved stack stays unknown
+    with a reason, because a guessed channel reads like an empty tree.
+    """
+    for stack, channel, pattern in _STACK_SIGNATURES:
+        for library in libraries or []:
+            if pattern.search(library):
+                return {'stack': stack, 'channel': channel, 'reason': 'loaded ' + library.rsplit('/', 1)[-1]}
+    toolkit = str(toolkit or '')
+    version = str(version or '')
+    try:
+        major = int(version.split('.')[0])
+    except Exception:
+        major = 0
+    if toolkit.lower().startswith('qt'):
+        return {'stack': 'qt-widgets', 'channel': 'atspi', 'reason': 'toolkit ' + toolkit + ' ' + version}
+    if toolkit.lower().startswith('gtk'):
+        if major == 4:
+            return {'stack': 'gtk4', 'channel': 'atspi', 'reason': 'toolkit ' + toolkit + ' ' + version}
+        if major == 3:
+            return {'stack': 'gtk3', 'channel': 'atspi', 'reason': 'toolkit ' + toolkit + ' ' + version}
+    return {
+        'stack': 'unknown',
+        'channel': 'pixels',
+        'reason': 'No library decided the stack'
+        + (' and the toolkit "%s %s" is not one this plugin knows' % (toolkit, version) if toolkit else ' and the bus reports no toolkit')
+        + '; read it by pixels instead of claiming a channel.',
+    }
+
+
+def channel_hint(stack, channel):
+    """The hint for a stack whose page cannot be read as a tree."""
+    if channel == 'gtk-chrome+pixels':
+        return 'Only the GTK chrome of this ' + stack + ' window is exposed: the page itself has no accessibility tree, so read it with hypr_capture and act with hypr_input, or sample hypr_pixel.'
+    if channel == 'cef-atspi':
+        return 'This ' + stack + ' window exposes no tree until Chromium accessibility is on: restart it with hypr_app action:"relaunch" and a11y:true, then read again.'
+    if channel == 'pixels':
+        return 'The stack of this window could not be identified from what it loaded, so no tree is promised: read it with hypr_capture and act with hypr_input.'
+    return None
+
+
 def app_nodes(Atspi):
     desktop = Atspi.get_desktop(0)
     if desktop is None:
@@ -381,14 +452,27 @@ def app_nodes(Atspi):
         if node is None:
             continue
         name = safe(lambda node=node: node.get_name(), "") or ""
+        pid = safe(lambda node=node: node.get_process_id(), 0)
+        toolkit = safe(lambda node=node: node.get_toolkit_name(), None)
+        version = safe(lambda node=node: node.get_toolkit_version(), None)
+        # The stack decides which channel can drive the app, and a guessed stack
+        # reads like an empty tree: the libraries the process loaded settle it.
+        libraries = _mapped_libraries(pid)
+        derived = stack_of(toolkit, version, libraries)
         apps.append({
             "index": index,
             "name": name,
-            "pid": safe(lambda node=node: node.get_process_id(), 0),
+            "pid": pid,
             "children": safe(lambda node=node: node.get_child_count(), 0),
-            "toolkit": safe(lambda node=node: node.get_toolkit_name(), None),
-            "toolkitVersion": safe(lambda node=node: node.get_toolkit_version(), None),
+            "toolkit": toolkit,
+            "toolkitVersion": version,
             "atspiVersion": safe(lambda node=node: node.get_version(), None),
+            "stack": derived["stack"],
+            "channel": derived["channel"],
+            "stackReason": derived["reason"],
+            # The loaded libraries are reported too, so the JavaScript side can
+            # derive the same stack from the same facts instead of a guess.
+            "libraries": libraries,
         })
     return apps
 
@@ -756,7 +840,19 @@ def op_tree(args):
     nodes = max(20, min(MAX_NODES, int(args.get("maxNodes") or 600)))
     title = str(args.get("title") or "") if args.get("active") else ""
     all_entries = []
+    blocked = []
     for app in apps:
+        # A stack whose page exposes no tree says so here, instead of answering
+        # an empty tree that reads like "the app has no controls".
+        if app.get("channel") not in (None, "atspi", "cef-atspi"):
+            blocked.append({
+                "app": app["name"],
+                "pid": app["pid"],
+                "stack": app.get("stack"),
+                "channel": app.get("channel"),
+                "note": channel_hint(app.get("stack"), app.get("channel")),
+            })
+            continue
         atspi_app = safe(lambda app=app: Atspi.get_desktop(0).get_child_at_index(app["index"]))
         if atspi_app is None:
             continue
@@ -771,7 +867,12 @@ def op_tree(args):
             entry["pid"] = app["pid"]
             entry.pop("_node", None)
         all_entries.extend(entries)
-    return {"nodes": len(all_entries), "entries": all_entries}
+    value = {"nodes": len(all_entries), "entries": all_entries}
+    if blocked:
+        value["blocked"] = blocked
+        if not all_entries:
+            value["note"] = blocked[0]["note"]
+    return value
 
 
 def matches(entry, args):
