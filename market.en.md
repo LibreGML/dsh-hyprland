@@ -14,31 +14,31 @@ Author: 葛墨林 · Blog https://libregml.github.io · Configuration reference 
 - `hypr_capture` — a screenshot with the exact `frame` and `scale` that maps a pixel to a click
 
 **Acting**
-- `hypr_input` — pointer move/click/drag/scroll, key combinations and Chinese text; click by element id, wait for the expected text and report `verified`
+- `hypr_input` — pointer move/click/drag/scroll, key combinations, Chinese text, a cursor parked in a screen corner and a key handed to a submap; click by element id, wait for the expected text and report `verified`
 - `hypr_browser` — read and drive a Firefox page over WebDriver BiDi: text / find / tables / click / fill / type / key / select-option / check / scroll / hover / wait / prompt / evaluate; `enable` restarts Firefox with the debugging port and reopens the page
 - `hypr_a11y` — read and operate GTK / Qt / Firefox accessibility trees: apps / tree / find / text / tables / ensure / activate / set-text / type / value / select / focus / scroll-to / links / document / attributes
 - `hypr_clipboard` — read and write the Wayland clipboard and cliphist history, decode one entry
 
 **Desktop**
-- `hypr_state` — monitors, workspaces, windows, focus, devices, binds, layers, submap, cursor; reads cached against event generations
-- `hypr_window` — focus, close, float, fullscreen, pin, pseudo-tile, centre, move, resize, swap, group, z-order, properties, signals
+- `hypr_state` — monitors, workspaces, windows, focus, devices, binds, layers, submap, cursor, animation configuration, workspace rules, window decorations, global shortcuts; reads cached against event generations
+- `hypr_window` — focus, close, float, fullscreen (and read its state), bring to top, swallow, pin, pseudo-tile, centre, move, resize, swap, group (including group lock), z-order, properties (read and write), signals
 - `hypr_workspace` — focus, create, rename, move windows, swap monitor workspaces, special workspaces
 - `hypr_layout` — read or set the layout, send a layout message, scroll a scrolling tape
 - `hypr_monitor` — read, focus, DPMS, configure a monitor, create a fake output
 
 **System actions (no keybind needed)**
-- `hypr_act` — volume, microphone, media, brightness, keyboard backlight, airplane mode, touchpad, notifications, do-not-disturb, wallpaper, colour pick, screenshot, launcher, zoom, lock / suspend / power
+- `hypr_act` — volume, microphone, media, brightness, keyboard backlight, airplane mode, touchpad, **keyboard layout**, notifications, **dismissing them**, do-not-disturb, wallpaper, colour pick, screenshot, launcher, zoom, lock / suspend / power
 - `hypr_act { action: "history" }` — a semantic log of UI actions: window, control label, role, outcome, URL / row count / selection, plus a text snapshot taken before a destructive click
 - `hypr_act { action: "undo" }` — puts back the newest value this plugin itself wrote (text, checkbox state, select option); anything the server already acted on is reported as not undoable
 
 **Discovery and debugging**
 - `hypr_keys` — read the owner's Hyprland config, binds and user scripts, and run one bind
-- `hypr_config` — read and change runtime options, window/workspace/layer rules and binds; every change is undoable and nothing is written to the config
-- `hypr_events` — read recent events or wait for one
+- `hypr_config` — read and change runtime options, window/workspace/layer rules, binds, global shortcuts and submaps; every change is undoable and nothing is written to the config
+- `hypr_events` — read recent events, wait for one, or **send one** to the applications listening
 - `hypr_wait` — wait for a window, layer, text, dialog, field value or a settled screen
 - `hypr_app` — application status, environment, relaunch, and the accessibility / browser / OCR capability report
 - `hypr_bar` — read bar layers and module labels, hide, show or reload
-- `hypr_exec` — launch an application through the compositor, or send a notification
+- `hypr_exec` — launch an application through the compositor, send a notification, force a renderer reload, force idle, or release an input capture a client holds
 - `hypr_lock` — session lock state, lock, clear a crashed lock
 - `hypr_lua` — evaluate code in Hyprland's persistent Lua state
 - `hypr_help` — coordinates, dispatchers, rules, events, selectors and layouts reference

@@ -18,7 +18,7 @@ test('the derived docs match the source', () => {
 })
 
 test('every tool named in the docs exists', () => {
-  for (const file of ['index.md', 'llms.txt', 'tools.md', 'modules.md', 'symbols.md', 'errors.md', 'developers.md', 'marketplace.md']) {
+  for (const file of ['index.md', 'llms.txt', 'tools.md', 'modules.md', 'symbols.md', 'errors.md', 'developers.md', 'marketplace.md', '../market.en.md', '../market.zh.md']) {
     const text = readFileSync(root + 'docs/' + file, 'utf8')
     for (const match of text.matchAll(/\bhypr_[a-z0-9]+\b/g)) {
       assert.ok(tools.has(match[0]), file + ' names unknown tool ' + match[0])
@@ -96,5 +96,29 @@ test('every error row names the files that throw it', () => {
     const row = new RegExp('\\| `' + code + '` \\|[^\\n]*?…\\((\\d+)\\)').exec(text)
     if (!row) continue
     assert.equal(Number(row[1]), files.size, code + ' lists ' + row[1] + ' files, ' + files.size + ' throw it')
+  }
+})
+
+test('every README action row matches the source', () => {
+  // The rows said twenty-four actions while twenty-nine existed, and the state
+  // row listed nineteen sections while twenty-three existed: both are derived
+  // now, so a tool that grows has to grow in the README too.
+  for (const file of ['README.md', 'README.zh.md']) {
+    const text = readFileSync(root + file, 'utf8')
+    for (const tool of index.tools) {
+      const action = tool.params.find((param) => param.name === 'action')
+      if (!action || action.values.length === 0) continue
+      const row = new RegExp('\\| `' + tool.name + '` \\| ([^|]*) \\|').exec(text)
+      if (!row) continue
+      const cell = row[1].trim()
+      const count = /\((\d+)\)$/.exec(cell)
+      assert.ok(count, file + ' row for ' + tool.name + ' lost its count: ' + cell.slice(-40))
+      assert.equal(Number(count[1]), action.values.length, file + ' says ' + count[1] + ' actions for ' + tool.name)
+    }
+    const state = /\| `hypr_state` \| sections: ([^|]*) \|/.exec(text)
+    if (state) {
+      const want = index.tools.find((tool) => tool.name === 'hypr_state').params.find((param) => param.name === 'what')
+      assert.equal(state[1].trim().split('` `').length, want.values.length, file + ' state row lists the wrong number of sections')
+    }
   }
 })

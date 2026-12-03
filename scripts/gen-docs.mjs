@@ -266,7 +266,11 @@ function symbolsDoc() {
   const rows = []
   for (const module of index.modules) for (const name of module.exports) rows.push({ name, path: module.path })
   rows.sort((a, b) => a.name.localeCompare(b.name))
-  let md = '# 符号索引\n\n> 每个导出符号一行：`符号` → `文件`。共 **' + rows.length + '** 个导出，来自 **' + index.modules.length + '** 个模块。\n'
+  // Only a module that exports something can contribute a row: two modules
+  // register side effects and export nothing, so counting every module said
+  // "from 77 modules" while 75 provided the symbols.
+  const exporting = index.modules.filter((module) => module.exports.length > 0).length
+  let md = '# 符号索引\n\n> 每个导出符号一行：`符号` → `文件`。共 **' + rows.length + '** 个导出，来自 **' + exporting + '** 个模块。\n'
   md += '> 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。\n\n## 按符号名\n\n| 符号 | 文件 |\n| --- | --- |\n'
   for (const row of rows) md += '| `' + row.name + '` | `' + row.path + '` |\n'
   md += '\n## 按文件\n\n'
@@ -320,7 +324,7 @@ function countDocs() {
   const n = counts()
   const toolsEn = n.tools + ' tools'
   const toolsZh = n.tools + ' 个工具'
-  return [
+  const docs = [
     syncedDoc('README.md', [
       [/TOOLS-\d+-informational/, 'TOOLS-' + n.tools + '-informational'],
       [/\b\d+ tools\b/g, toolsEn],
@@ -345,6 +349,12 @@ function countDocs() {
     syncedDoc('locale/zh.json', [[/\d+ 个工具，不依赖快捷键/, toolsZh + '，不依赖快捷键']]),
     syncedDoc('package.json', [[/\b\d+ tools, no keybinds/, toolsEn + ', no keybinds']]),
   ]
+  // The action rows are rewritten inside the same entry: two entries for one
+  // file both start from the copy on disk, so the later one undid the earlier
+  // one and left "(29)1970" where the count used to be.
+  return docs.map((doc) =>
+    doc.path === 'README.md' || doc.path === 'README.zh.md' ? { ...doc, text: readmeTables(doc.text) } : doc,
+  )
 }
 
 /**
@@ -467,6 +477,35 @@ function errorsDoc() {
   // earlier one's rows and the count went back to the stale number.
   text = text.replace(/共 \*\*\d+\*\* 个码/, '共 **' + counts().codes + '** 个码')
   return { path: 'docs/errors.md', text }
+}
+
+/**
+ * README tables: the action list and the state sections of each row.
+ *
+ * They were written by hand and stayed at twenty-four actions while
+ * twenty-nine existed, so a tool the README called small was the largest one.
+ * Every row is rewritten from the index, and a row whose action list is not
+ * shown with a count gets one, so the two READMEs stay identical.
+ */
+function readmeTables(text) {
+  for (const tool of index.tools) {
+    const action = tool.params.find((param) => param.name === 'action')
+    if (!action || action.values.length === 0) continue
+    const list = action.values.map((value) => '`' + value + '`').join(' ') + ' (' + action.values.length + ')'
+    const pattern = new RegExp('(\\| `' + tool.name + '` \\| )(?:`[^|]*?`(?: `[^|]*?`)*(?: \\(\\d+\\))?)( \\|)')
+    // Two capture groups, so the third callback argument is the match offset:
+    // using it as the tail spliced "1970" into the row.
+    text = text.replace(pattern, (match, head, tail) => head + list + tail)
+  }
+  // hypr_state reports sections, not actions: its row says "sections:".
+  const state = index.tools.find((tool) => tool.name === 'hypr_state')
+  const what = state?.params.find((param) => param.name === 'what')
+  if (what && what.values.length > 0) {
+    const list = what.values.map((value) => '`' + value + '`').join(' ')
+    const pattern = /(\| `hypr_state` \| sections: )([^|]*)( \|)/
+    text = text.replace(pattern, (match, head, cell, tail) => head + list + tail)
+  }
+  return text
 }
 
 const outputs = [

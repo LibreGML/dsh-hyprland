@@ -14,31 +14,31 @@
 - `hypr_capture` — 截图并报告 `frame` 与 `scale`，像素坐标可直接换算成点击坐标
 
 **操作**
-- `hypr_input` — 虚拟指针点按拖拽滚动、键盘组合键、中文文本输入；可按元素 id 点击并等待预期文本出现，返回 `verified`
+- `hypr_input` — 虚拟指针点按拖拽滚动、键盘组合键、中文文本输入、把光标移到屏幕角落、把按键交给子映射；可按元素 id 点击并等待预期文本出现，返回 `verified`
 - `hypr_browser` — 通过 WebDriver BiDi 读写 Firefox 页面：text / find / tables / click / fill / type / key / select-option / check / scroll / hover / wait / prompt / evaluate；`enable` 可带调试端口重启 Firefox 并恢复页面
 - `hypr_a11y` — 读取并操作 GTK / Qt / Firefox 无障碍树：apps / tree / find / text / tables / ensure / activate / set-text / type / value / select / focus / scroll-to / links / document / attributes
 - `hypr_clipboard` — 读写 Wayland 剪贴板与 cliphist 历史，可解码单条记录
 
 **桌面**
-- `hypr_state` — 监视器、工作区、窗口、焦点、设备、绑定、层、子地图、光标；读结果按事件代数缓存
-- `hypr_window` — 聚焦、关闭、浮动、全屏、固定、居中、移动、缩放、交换、成组、层级、属性、信号
+- `hypr_state` — 监视器、工作区、窗口、焦点、设备、绑定、层、子地图、光标、动画配置、工作区规则、窗口装饰、全局快捷键；读结果按事件代数缓存
+- `hypr_window` — 聚焦、关闭、浮动、全屏（并能读出全屏状态）、提到最上层、吞并、固定、居中、移动、缩放、交换、成组（含组锁定）、层级、属性（读写）、信号
 - `hypr_workspace` — 切换、创建、重命名、移窗、交换监视器工作区、特殊工作区
 - `hypr_layout` — 读取每个工作区布局，设置默认布局，发送布局消息，沿滚动布局移动
 - `hypr_monitor` — 读取、聚焦、DPMS、配置显示器、创建虚拟输出
 
 **系统动作（无需快捷键）**
-- `hypr_act` — 音量、麦克风、媒体、亮度、键盘亮度、飞行模式、触摸板、通知、勿扰、壁纸、取色、截图、启动器、缩放、锁屏/挂起/关机
+- `hypr_act` — 音量、麦克风、媒体、亮度、键盘亮度、飞行模式、触摸板、**键盘布局**、通知、**关闭通知**、勿扰、壁纸、取色、截图、启动器、缩放、锁屏/挂起/关机
 - `hypr_act { action: "history" }` — 语义化动作日志：窗口、控件文字、角色、结果、URL/行数/勾选数；破坏性点击前带文字快照
 - `hypr_act { action: "undo" }` — 回退本插件写进页面的旧值（文本、勾选、下拉），服务端已生效的操作如实报不可撤销
 
 **发现与调试**
 - `hypr_keys` — 读主人的 Hyprland 配置、绑定列表与用户脚本，并执行某个绑定
-- `hypr_config` — 读写运行时选项、窗口/工作区/层规则、按键绑定；改动可撤销且不写配置文件
-- `hypr_events` — 读最近事件或等待某个事件
+- `hypr_config` — 读写运行时选项、窗口/工作区/层规则、按键绑定、全局快捷键、子地图；改动可撤销且不写配置文件
+- `hypr_events` — 读最近事件、等待某个事件，或**发送一个事件**给监听的应用
 - `hypr_wait` — 等待窗口、层、文本、对话框、字段值或画面稳定
 - `hypr_app` — 应用状态、环境变量、重启，以及 a11y / browser / OCR 能力报告
 - `hypr_bar` — 读状态栏层与模块文字，隐藏/显示/重载
-- `hypr_exec` — 经合成器启动应用或推送通知
+- `hypr_exec` — 经合成器启动应用或推送通知，以及强制重载渲染器、强制空闲、释放被卡住的输入捕获
 - `hypr_lock` — 会话锁状态、锁定、清除崩溃残留
 - `hypr_lua` — 在 Hyprland 常驻 Lua 状态里执行代码
 - `hypr_help` — 坐标模型、dispatcher、规则、事件、选择器、布局参考

@@ -27,15 +27,15 @@
 
 | 工具 | 动作 | 保证 |
 | --- | --- | --- |
-| `hypr_input` | `pointer` `key` `text` `scroll` | 真实虚拟指针与键盘组合；`target` 按元素 id 点击，`expect` 等结果出现并回报 `verified` |
+| `hypr_input` | `pointer` `key` `text` `scroll` (4) | 真实虚拟指针与键盘组合；`target` 按元素 id 点击，`expect` 等结果出现并回报 `verified` |
 
 ### 3. 知道有什么存在
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
 | `hypr_state` | `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | 读取按事件代数缓存，不靠定时器 |
-| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` (24) | 坐标移动带缓动，且只对浮动窗口生效 |
-| `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | 特殊工作区使用 `special:名字` |
+| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop` (29) | 坐标移动带缓动，且只对浮动窗口生效 |
+| `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` (8) | 特殊工作区使用 `special:名字` |
 
 ### 4. 没有树的时候：像素
 
@@ -50,46 +50,46 @@
 
 | 工具 | 动作 | 保证 |
 | --- | --- | --- |
-| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `open` `reload` `back` `forward` (25) | Firefox 页面走 WebDriver BiDi：点击是真指针并用 DOM 变更校验，`fill` 用原生 setter 并读回 |
+| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt` (25) | Firefox 页面走 WebDriver BiDi：点击是真指针并用 DOM 变更校验，`fill` 用原生 setter 并读回 |
 
 ### 6. 其他 toolkit 的树
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
 | `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | GTK / Qt / Firefox 无障碍树：角色、名称、文本、精确矩形，以及页面内容是否可读 |
-| `hypr_tray` | `status` `menu` `click` | 工具栏托管的托盘图标、它们的 dbusmenu 菜单项，以及按标签触发一项 |
+| `hypr_tray` | `status` `menu` `click` (3) | 工具栏托管的托盘图标、它们的 dbusmenu 菜单项，以及按标签触发一项 |
 
 ### 7. 系统动作，不用快捷键
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (45) | 每个动作都针对本机真实存在的后端实现（wpctl、pamixer、playerctl、brightnessctl、rfkill、swaync、awww），从不读取你的快捷键 |
-| `hypr_keys` | `configs` `list` `press` `scripts` `script` | 读**你的** Hyprland 配置、绑定与脚本，并能执行某个绑定 |
-| `hypr_exec` | `run` `notify` | 经合成器启动应用（窗口规则生效）或推送通知 |
-| `hypr_bar` | `status` `toggle` `reload` | 读状态栏层与模块文字；隐藏与重载通过信号完成 |
-| `hypr_lock` | `status` `lock` `clear` | `clear` 只清崩溃残留，绝不清活着的锁屏 |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | Wayland 剪贴板与 cliphist 历史；`paste` 会等客户端读完再恢复剪贴板 |
+| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (48) | 每个动作都针对本机真实存在的后端实现（wpctl、pamixer、playerctl、brightnessctl、rfkill、swaync、awww），从不读取你的快捷键 |
+| `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | 读**你的** Hyprland 配置、绑定与脚本，并能执行某个绑定 |
+| `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | 经合成器启动应用（窗口规则生效）或推送通知 |
+| `hypr_bar` | `status` `toggle` `reload` (3) | 读状态栏层与模块文字；隐藏与重载通过信号完成 |
+| `hypr_lock` | `status` `lock` `clear` (3) | `clear` 只清崩溃残留，绝不清活着的锁屏 |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | Wayland 剪贴板与 cliphist 历史；`paste` 会等客户端读完再恢复剪贴板 |
 
 ### 8. 观察与等待
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` | 等画面稳定、窗口、层、文本、对话框与字段值 |
-| `hypr_events` | `recent` `wait` | 事件流与字段过滤；超时是正常答案，不是错误 |
+| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` (9) | 等画面稳定、窗口、层、文本、对话框与字段值 |
+| `hypr_events` | `recent` `wait` `send` (3) | 事件流与字段过滤；超时是正常答案，不是错误 |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | 报告本机支持情况：无障碍内容、浏览器桥、OCR；`relaunch` 加 `a11y:true` 会补上 CEF/Gecko 栈需要的开关 |
 
 ### 9. 布局与显示器
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_layout` | `state` `set` `message` `scroll` `help` | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
-| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | 分辨率、位置、缩放、旋转、镜像、保留区、VRR、色彩管理 |
+| `hypr_layout` | `state` `set` `message` `scroll` `help` (5) | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
+| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` (5) | 分辨率、位置、缩放、旋转、镜像、保留区、VRR、色彩管理 |
 
 ### 10. 逃生通道
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` | 400+ 选项、窗口 / 工作区 / 层 / 显示器规则、运行时绑定，全部可撤销 |
+| `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (11) | 400+ 选项、窗口 / 工作区 / 层 / 显示器规则、运行时绑定，全部可撤销 |
 | `hypr_lua` | — | 在 Hyprland 自己的常驻 Lua 状态里执行函数体 |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | 内置参考文档，不用猜 dispatcher |
 
