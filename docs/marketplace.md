@@ -67,6 +67,7 @@ node -e "require('js-yaml').load(require('fs').readFileSync('data/plugins/LibreG
 
 ```bash
 cd ~/Mycode/dsh-hyprland
+npm run docs                                    # 文档从源码派生：改了工具就得重跑
 node --test test/ && node scripts/smoke.mjs     # 市场用户拿的是 master，测试不过不要推
 npm version minor -m "v%s"                      # 改 package.json + 提交 + 打 tag
 git push origin master --tags

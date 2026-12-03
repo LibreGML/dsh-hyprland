@@ -16,6 +16,7 @@
 | 一个配置键 | [developers.md](./developers.md) 的配置默认值全表 | 默认值、关掉后的表现 |
 | 要加一个工具 | [developers.md](./developers.md) 的清单 | 改哪几个文件 |
 | 要给机器读 | [index.json](./index.json) | 模块、工具、参数、返回 |
+| 要改文档 | `npm run docs` | 写全部派生文档；`npm run docs:check` 只报告漂移并以 1 退出 |
 
 ## 按身份选入口
 
