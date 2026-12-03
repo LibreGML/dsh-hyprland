@@ -75,6 +75,42 @@ function modules() {
   return rows
 }
 
+/**
+ * The values of one parameter's enum.
+ *
+ * A tool writes the list inline (enum: ['a', 'b']) or names a file constant
+ * (enum: ACTIONS with const ACTIONS = [...] above it): reading only the inline
+ * form left nine tools' actions empty in the derived index.
+ */
+function enumValues(param, source) {
+  const inline = /enum:\s*\[([^\]]*)\]/.exec(param.body ?? '')
+  if (inline) return splitValues(inline[1])
+  const named = /enum:\s*([A-Z_][A-Z0-9_]*)/.exec(param.body ?? '')
+  if (!named) return []
+  const pattern = 'const ' + named[1] + '\\s*=\\s*\\[([^\\]]*)\\]'
+  const constant = new RegExp(pattern).exec(source)
+  if (constant) return splitValues(constant[1])
+  // A tool may import the list (hypr_act takes ACTIONS from its desktop
+  // module) instead of declaring it: read the module the import names.
+  const from = new RegExp('import\\s*\\{[^}]*\\b' + named[1] + '\\b[^}]*\\}\\s*from\\s*[\'"]([^\'"]+)[\'"]').exec(source)
+  if (!from) return []
+  try {
+    const imported = readFileSync(join(ROOT, 'lib/tools', from[1]), 'utf8')
+    const found = new RegExp(pattern).exec(imported)
+    return found ? splitValues(found[1]) : []
+  } catch {
+    return []
+  }
+}
+
+/** Split one authored value list into its entries. */
+function splitValues(text) {
+  return String(text ?? '')
+    .split(',')
+    .map((value) => value.trim().replace(/^['"]|['"]$/g, ''))
+    .filter(Boolean)
+}
+
 function toolParams(file) {
   const source = readFileSync(file, 'utf8')
   const name = /name:\s*['"]([^'"]+)['"]/.exec(source)?.[1]
@@ -100,12 +136,11 @@ function toolParams(file) {
   if (current) params.push(current)
   const listed = params.map((param) => ({
     name: param.name,
-    type: /type:\s*['"]([^'"]+)['"]/.exec(param.head)?.[1] ?? '',
-    required: /required:\s*true/.test(param.head),
-    values: (/enum:\s*\[([^\]]*)\]/.exec(param.head)?.[1] ?? '')
-      .split(',')
-      .map((value) => value.trim().replace(/^['"]|['"]$/g, ''))
-      .filter(Boolean),
+    // A parameter declared over several lines keeps its type and its enum below
+    // the first line: reading only the head left nine tools without values.
+    type: /type:\s*['"]([^'"]+)['"]/.exec(param.body)?.[1] ?? '',
+    required: /required:\s*true/.test(param.body),
+    values: enumValues(param, source),
   }))
   return { name, params: listed }
 }

@@ -32,8 +32,8 @@ before the pointer moves. 26 tools, no keybindings required, no side effects on 
 | Tool | Actions | Guarantees |
 | --- | --- | --- |
 | `hypr_input` | `pointer` `key` `text` `scroll` | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified` |
-| `hypr_browser` | `status` `enable` `attach` `tabs` `select` `open` `reload` `back` `forward` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `detach` | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and reads the value back |
-| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `document` `attributes` `hover` `wait` | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all |
+| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `prompt` `evaluate` `open` `reload` `back` `forward` (25) | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and reads the value back |
+| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all |
 | `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
 
 ### Arrange the desktop
@@ -42,7 +42,7 @@ before the pointer moves. 26 tools, no keybindings required, no side effects on 
 | --- | --- | --- |
 | `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | Reads are cached against event generations, not a timer |
 | `hypr_tray` | actions: `status` `menu` `click` — status-notifier items a bar hosts, their dbusmenu entries, and triggering one by label |
-| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `group_*` `zorder` `set_prop` `signal` | Coordinate moves are eased and only apply to floating windows |
+| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` (24) | Coordinate moves are eased and only apply to floating windows |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | Special (scratchpad) workspaces use `special:name` |
 | `hypr_layout` | `state` `set` `message` `scroll` `help` | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
 | `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
@@ -51,7 +51,7 @@ before the pointer moves. 26 tools, no keybindings required, no side effects on 
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_act` | volume, microphone, media, brightness, keyboard backlight, airplane mode, touchpad, notifications, do-not-disturb, wallpaper, colour pick, screenshot, launcher, zoom, lock / suspend / power, plus `history` and `undo` | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — your keybindings are never read |
+| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (45) | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — your keybindings are never read |
 | `hypr_keys` | `configs` `list` `press` `scripts` `script` | Reads *your* Hyprland config, bindings and scripts, and can run one binding |
 | `hypr_exec` | `run` `notify` | Launch through the compositor (window rules apply) or push a notification |
 | `hypr_bar` | `status` `toggle` `reload` | Reads bar layers and module labels; hiding and reloading is signal-driven |
@@ -63,7 +63,7 @@ before the pointer moves. 26 tools, no keybindings required, no side effects on 
 | --- | --- | --- |
 | `hypr_events` | `recent` `wait` | Event stream with field filters; a timeout is an answer, not an error |
 | `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` | Waits on pixels, windows, layers, text, dialogs and field values |
-| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` `capabilities` | Reports what this machine supports: accessibility content, browser bridge, OCR |
+| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | Reports what this machine supports: accessibility content, browser bridge, OCR; `relaunch` with `a11y:true` adds the switch a CEF/Gecko stack needs |
 | `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` | 400+ options, window / workspace / layer / monitor rules, runtime binds — all undoable |
 | `hypr_lua` | — | Runs a Lua function body inside Hyprland's own persistent state |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | Built-in reference, no guessing at dispatchers |

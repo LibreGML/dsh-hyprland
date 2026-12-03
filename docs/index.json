@@ -1252,7 +1252,29 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "apps",
+      "tree",
+      "find",
+      "text",
+      "tables",
+      "ensure",
+      "inspect",
+      "activate",
+      "set-text",
+      "type",
+      "value",
+      "select",
+      "focus",
+      "scroll-to",
+      "links",
+      "link-targets",
+      "table",
+      "document",
+      "attributes",
+      "hover",
+      "wait"
+     ]
     },
     {
      "name": "app",
@@ -1451,7 +1473,53 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "capabilities",
+      "history",
+      "undo",
+      "volume-status",
+      "volume-up",
+      "volume-down",
+      "volume-set",
+      "volume-mute",
+      "mic-status",
+      "mic-mute",
+      "media-status",
+      "play-pause",
+      "media-next",
+      "media-previous",
+      "media-stop",
+      "brightness-status",
+      "brightness-up",
+      "brightness-down",
+      "brightness-set",
+      "kbd-brightness-status",
+      "kbd-brightness-up",
+      "kbd-brightness-down",
+      "kbd-brightness-set",
+      "airplane-status",
+      "airplane-toggle",
+      "touchpad-status",
+      "touchpad-toggle",
+      "touchpad-enable",
+      "touchpad-disable",
+      "notify",
+      "notification-status",
+      "notification-panel-toggle",
+      "dnd-toggle",
+      "wallpaper-status",
+      "wallpaper-set",
+      "wallpaper-random",
+      "color-pick",
+      "screenshot",
+      "launcher",
+      "launcher-close",
+      "zoom-toggle",
+      "screen-lock",
+      "suspend",
+      "poweroff",
+      "reboot"
+     ]
     },
     {
      "name": "step",
@@ -1650,7 +1718,7 @@
     },
     {
      "name": "a11y",
-     "type": "",
+     "type": "boolean",
      "required": false,
      "values": []
     },
@@ -1698,7 +1766,33 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "status",
+      "enable",
+      "attach",
+      "detach",
+      "tabs",
+      "select",
+      "tree",
+      "text",
+      "find",
+      "tables",
+      "click",
+      "fill",
+      "type",
+      "key",
+      "select-option",
+      "check",
+      "scroll",
+      "hover",
+      "wait",
+      "evaluate",
+      "open",
+      "reload",
+      "back",
+      "forward",
+      "prompt"
+     ]
     },
     {
      "name": "port",
@@ -2000,7 +2094,17 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "get",
+      "set",
+      "describe",
+      "rules",
+      "bind",
+      "unbind",
+      "binds",
+      "reload",
+      "errors"
+     ]
     },
     {
      "name": "path",
@@ -2106,7 +2210,7 @@
     },
     {
      "name": "match",
-     "type": "",
+     "type": "object",
      "required": false,
      "values": []
     },
@@ -2173,7 +2277,7 @@
     },
     {
      "name": "wait",
-     "type": "",
+     "type": "object",
      "required": false,
      "values": []
     },
@@ -2193,7 +2297,18 @@
      "name": "icon",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [
+      "none",
+      "warn",
+      "warning",
+      "info",
+      "hint",
+      "err",
+      "error",
+      "confused",
+      "question",
+      "ok"
+     ]
     },
     {
      "name": "color",
@@ -2222,7 +2337,17 @@
      "name": "topic",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [
+      "all",
+      "computer",
+      "pointer",
+      "coordinates",
+      "dispatchers",
+      "rules",
+      "events",
+      "selectors",
+      "layouts"
+     ]
     }
    ],
    "module": "lib/tools/help.js",
@@ -2235,13 +2360,29 @@
      "name": "action",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [
+      "pointer",
+      "key",
+      "text",
+      "scroll"
+     ]
     },
     {
      "name": "kind",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [
+      "move",
+      "click",
+      "dblclick",
+      "rightclick",
+      "middleclick",
+      "down",
+      "up",
+      "drag",
+      "scroll",
+      "clear-drag"
+     ]
     },
     {
      "name": "at",
@@ -2514,7 +2655,13 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "state",
+      "set",
+      "message",
+      "scroll",
+      "help"
+     ]
     },
     {
      "name": "layout",
@@ -2697,7 +2844,7 @@
     },
     {
      "name": "tiles",
-     "type": "",
+     "type": "object",
      "required": false,
      "values": []
     },
@@ -2768,7 +2915,13 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "state",
+      "focus",
+      "dpms",
+      "configure",
+      "fake_output"
+     ]
     },
     {
      "name": "monitor",
@@ -3038,26 +3191,46 @@
    "params": [
     {
      "name": "what",
-     "type": "",
+     "type": "array",
      "required": false,
-     "values": []
+     "values": [
+      "summary",
+      "version",
+      "monitors",
+      "workspaces",
+      "windows",
+      "activewindow",
+      "activeworkspace",
+      "layers",
+      "devices",
+      "binds",
+      "submap",
+      "cursor",
+      "configerrors",
+      "plugins",
+      "layouts",
+      "input",
+      "pointer",
+      "instances",
+      "raw"
+     ]
     },
     {
      "name": "window",
-     "type": "",
+     "type": "object",
      "required": false,
      "values": []
     },
     {
      "name": "limit",
-     "type": "",
+     "type": "integer",
      "required": false,
      "values": []
     },
     {
      "name": "raw",
-     "type": "",
-     "required": false,
+     "type": "object",
+     "required": true,
      "values": []
     }
    ],
@@ -3081,7 +3254,7 @@
     },
     {
      "name": "item",
-     "type": "",
+     "type": "string",
      "required": false,
      "values": []
     },
@@ -3136,8 +3309,8 @@
     },
     {
      "name": "region",
-     "type": "",
-     "required": false,
+     "type": "object",
+     "required": true,
      "values": []
     },
     {
@@ -3230,7 +3403,32 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "focus",
+      "close",
+      "kill",
+      "float",
+      "fullscreen",
+      "pin",
+      "pseudo",
+      "center",
+      "move",
+      "resize",
+      "swap",
+      "cycle_next",
+      "tag",
+      "clear_tags",
+      "group_toggle",
+      "group_next",
+      "group_prev",
+      "group_active",
+      "group_lock",
+      "group_move",
+      "zorder",
+      "set_prop",
+      "signal",
+      "deny_from_group"
+     ]
     },
     {
      "name": "window",
@@ -3451,7 +3649,16 @@
      "name": "action",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [
+      "focus",
+      "create",
+      "rename",
+      "move",
+      "move_window",
+      "swap_monitors",
+      "toggle_special",
+      "change_id"
+     ]
     },
     {
      "name": "workspace",

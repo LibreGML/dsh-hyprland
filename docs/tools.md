@@ -8,7 +8,7 @@
 
 | 工具 | action 数 | 参数数 | 源码 |
 | --- | --- | --- | --- |
-| [`hypr_a11y`](#hypr_a11y) | 21 | 28 | `lib/tools/a11y.js` |
+| [`hypr_a11y`](#hypr_a11y) | 21 | 29 | `lib/tools/a11y.js` |
 | [`hypr_act`](#hypr_act) | 45 | 24 | `lib/tools/act.js` |
 | [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
@@ -30,10 +30,10 @@
 | [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
 | [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
-| [`hypr_tray`](#hypr_tray) | 3 | 3 | `lib/tools/tray.js` |
+| [`hypr_tray`](#hypr_tray) | 3 | 5 | `lib/tools/tray.js` |
 | [`hypr_wait`](#hypr_wait) | 9 | 15 | `lib/tools/wait.js` |
 | [`hypr_window`](#hypr_window) | 24 | 30 | `lib/tools/window.js` |
-| [`hypr_workspace`](#hypr_workspace) | 8 | 8 | `lib/tools/workspace.js` |
+| [`hypr_workspace`](#hypr_workspace) | 8 | 9 | `lib/tools/workspace.js` |
 
 ## 想做 → 用哪个工具
 
@@ -122,6 +122,7 @@
 | `bandPx` | integer | — | — | text: y tolerance in pixels when joining one visual line (default 6). |
 | `limit` | integer | — | — | text/tables: maximum lines or tables (default 2000 / 10). |
 | `maxRows` | integer | — | — | tables: maximum rows per table (default 200). |
+| `withRect` | boolean | — | — | tree: read the geometry too (default true); false walks without a rect and is roughly twice as fast. |
 | `enable` | boolean | — | — | ensure: turn the accessibility switch on when it is off (default true). |
 | `mode` | string | — | `appear` `disappear` `gone` `state` `name` | wait: what to wait for (default appear). |
 | `timeoutMs` | integer | — | — | wait: deadline in milliseconds (default 5000, max 60000). |
@@ -175,6 +176,7 @@
 | `name` | string | — | — | Application name or a process-name substring, e.g.  |
 | `toolkit` | string | — | `gtk3` `gtk4` `qt5` `qt6` `firefox` `gecko` …(7) | env-for: the toolkit to explain. |
 | `args` | array | — | — | relaunch: an explicit command line (default: the running one). |
+| `a11y` | boolean | — | — | relaunch: add the switch the stack needs to expose a tree — --force-renderer-accessibility for Electron/CEF, GNOME_ACCESSIBILITY for Gecko. |
 | `host` | string | — | — | probe-webview: the inspector host to test (default 127.0.0.1). |
 | `port` | integer | — | — | probe-webview: the inspector port to test (default 9222). |
 
@@ -687,6 +689,7 @@ Items without a dbusmenu answer `hasMenu:false` instead of failing.
 | `workspace` | string | — | — | Workspace name/id, or  |
 | `name` | string | — | — | New name (rename) or special-workspace name (toggle_special). |
 | `monitor` | string | — | — | Target monitor name. |
+| `monitor2` | string | — | — | Second monitor for swap_monitors. |
 | `window` | string | — | — | Window selector for move_window (default activewindow). |
 | `follow` | boolean | — | — | Follow the window when moving it (default true). |
 | `id` | integer | — | — | New numeric id (change_id). |

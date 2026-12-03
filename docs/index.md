@@ -35,7 +35,7 @@
 | [tools.md](./tools.md) | 26 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js` |
 | [modules.md](./modules.md) | 分层、每模块的导出与依赖、「症状 → 文件」、按层分组的模块表 | 由源码的 import/export 派生 |
 | [symbols.md](./symbols.md) | 每个导出符号 → 文件；每个文件 → 导出；入口点表 | 由源码的 export 派生 |
-| [errors.md](./errors.md) | 24 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
+| [errors.md](./errors.md) | 25 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
 | [developers.md](./developers.md) | 分层不变量、可执行的检查命令、配置默认值全表、加工具的清单、发版流程 | 手工维护，与源码同步 |
 | [index.json](./index.json) | 上面四项的机器可读版本：模块、工具、参数、返回 | 由源码派生 |
 | [index.md](./index.md) | 这一页：按身份选入口、文件清单、写作约定 | 手工维护 |
