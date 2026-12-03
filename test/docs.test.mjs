@@ -6,7 +6,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname
 const index = JSON.parse(readFileSync(root + 'docs/index.json', 'utf8'))
@@ -71,3 +72,29 @@ test('every purpose line names what the tool is for', () => {
   }
 })
 
+test('every error row names the files that throw it', () => {
+  const text = readFileSync(root + 'docs/errors.md', 'utf8')
+  const where = new Map()
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name !== '__pycache__') walk(full)
+      } else if (entry.name.endsWith('.js')) {
+        const rel = relative(root, full)
+        for (const match of readFileSync(full, 'utf8').matchAll(/Code\.([A-Z_0-9]+)/g)) {
+          if (!where.has(match[1])) where.set(match[1], new Set())
+          where.get(match[1]).add(rel)
+        }
+      }
+    }
+  }
+  walk(root + 'lib')
+  // The cell listed eleven files while twelve threw the code: it is derived now,
+  // so the count has to be the number of files that really use it.
+  for (const [code, files] of where) {
+    const row = new RegExp('\\| `' + code + '` \\|[^\\n]*?…\\((\\d+)\\)').exec(text)
+    if (!row) continue
+    assert.equal(Number(row[1]), files.size, code + ' lists ' + row[1] + ' files, ' + files.size + ' throw it')
+  }
+})

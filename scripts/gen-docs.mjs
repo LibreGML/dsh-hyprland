@@ -341,7 +341,6 @@ function countDocs() {
       [/\d+ 个错误码/, n.codes + ' 个错误码'],
       [/\d+ 个工具/g, toolsZh],
     ]),
-    syncedDoc('docs/errors.md', [[/共 \*\*\d+\*\* 个码/, '共 **' + n.codes + '** 个码']]),
     syncedDoc('locale/en.json', [[/\b\d+ tools, no keybinds/, toolsEn + ', no keybinds']]),
     syncedDoc('locale/zh.json', [[/\d+ 个工具，不依赖快捷键/, toolsZh + '，不依赖快捷键']]),
     syncedDoc('package.json', [[/\b\d+ tools, no keybinds/, toolsEn + ', no keybinds']]),
@@ -432,11 +431,50 @@ function toolsDoc() {
   return { path: 'docs/tools.md', text }
 }
 
+/**
+ * One error code's "who throws it" cell.
+ *
+ * The list was written by hand and stayed at eleven files while twelve threw
+ * it. It is derived from the Code.<NAME> uses, three files and the real count,
+ * so adding a throw updates the row that documents it.
+ */
+function throwers(code, where) {
+  const files = [...where].sort((a, b) => a.localeCompare(b))
+  const shown = files.slice(0, 3).map((file) => '`' + file + '`').join(' ')
+  return files.length > 3 ? shown + ' …(' + files.length + ')' : shown
+}
+
+/** docs/errors.md: rewrite every row's "who throws it" cell from the source. */
+function errorsDoc() {
+  let text = readFileSync(join(ROOT, 'docs/errors.md'), 'utf8')
+  const where = new Map()
+  // An absolute path, not "lib": the relative form only resolves when the
+  // script happens to run from the project root, so the count came out short.
+  for (const file of files(join(ROOT, 'lib'))) {
+    const rel = relative(ROOT, file)
+    const source = readFileSync(file, 'utf8')
+    for (const match of source.matchAll(/Code\.([A-Z_0-9]+)/g)) {
+      if (!where.has(match[1])) where.set(match[1], new Set())
+      where.get(match[1]).add(rel)
+    }
+  }
+  for (const [code, set] of where) {
+    const pattern = new RegExp('(\\| `' + code + '` \\|[^|]*\\| )([^|]*)( \\|)')
+    text = text.replace(pattern, (match, head, cell, tail) => head + throwers(code, set) + tail)
+  }
+  // The count is written here too: two entries in the outputs list for the same
+  // file both started from the file on disk, so the later one overwrote the
+  // earlier one's rows and the count went back to the stale number.
+  text = text.replace(/共 \*\*\d+\*\* 个码/, '共 **' + counts().codes + '** 个码')
+  return { path: 'docs/errors.md', text }
+}
+
 const outputs = [
   { path: 'docs/index.json', text: JSON.stringify(index, null, 1) + '\n' },
   modulesDoc(),
   symbolsDoc(),
   toolsDoc(),
+  errorsDoc(),
   ...countDocs(),
 ]
 
