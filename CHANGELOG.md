@@ -4,6 +4,8 @@
 
 ## 未发布
 
+- **窗口拖拽实测不能用**：`hypr_input { modifiers:['SUPER'], kind:'drag' }` 报 `INVALID_ARGUMENT: "SUPER" is a modifier, not a key` —— 拖拽在任何指针动作之前就失败了，而 `hypr_input` 自己的说明就写着用 `modifiers:['SUPER']` 拖动窗口。`parseKeyCombo` 现在接受纯修饰键（`send_key_state({mods='SUPER', key=''})` 实测可按住）。修好后 200 px 的拖拽只走 35 px，因为窗口跟随指针有自己的缓动、按钮在指针到达的瞬间就松开了；松开前停留 140 ms 后实测 `dx:199, dy:150`（99.5%）。
+- `window.drag` 的说明改正：无参调用**可以**进入拖动（`ok=true`），带窗口参数才返回 nil；完整拖拽用 `hypr_input kind:'drag'`。
 把 `hypr_help` 承诺却没实现的 dispatcher 补齐，并让文档从源码派生：
 
 - `window.bring_to_top`、`window.toggle_swallow`、`group.lock_active`、`cursor.move_to_corner`、`event`、`global`、`force_renderer_reload`、`force_idle`、`release_input_capture`、`no_op`、`submap`、`pass` 在 `hypr_help` 里写着，却没有任何工具的 action 能调用：**AI 照着参考文档调用必然失败**。现在分别落在 `hypr_window`、`hypr_input`、`hypr_config`、`hypr_events`、`hypr_exec` 的 action 上。
