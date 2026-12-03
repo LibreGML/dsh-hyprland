@@ -2,6 +2,7 @@
  * The functional fixes, each pinned by the behaviour it changed.
  */
 import test from 'node:test'
+import { parseKeyCombo } from '../lib/hypr/text.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { actionFailureCode, cleanActionError } from '../lib/hypr/errors.js'
@@ -323,4 +324,17 @@ test('a tray click can name its entry by label, because ids are rebuilt', () => 
   assert.ok(tray.includes('const byLabel = typeof wanted.label === "string"'), 'the label branch is missing')
   assert.ok(tray.includes('String(wanted.label)'), 'the label is not used to name the entry')
   assert.ok(tool.includes('args.label'), 'the tool does not accept a label')
+})
+
+test('a pure modifier is a key combination', () => {
+  // hypr_input documents modifiers:["SUPER"] for a window drag, and
+  // parseKeyCombo rejected "SUPER" as "a modifier, not a key", so every drag
+  // with a modifier failed before the pointer moved.
+  for (const combo of ['SUPER', 'SHIFT', 'CTRL+ALT', 'SUPER+SHIFT+T', 'T']) {
+    const parsed = parseKeyCombo(combo)
+    assert.ok(typeof parsed.key === 'string', combo + ' did not parse into a key')
+    assert.ok(parsed.key === '' || !/^(SUPER|SHIFT|CTRL|ALT|MOD[1-5])$/.test(parsed.key), combo + ' kept a modifier in its key')
+  }
+  assert.equal(parseKeyCombo('SUPER').key, '', 'a pure modifier must send an empty key')
+  assert.equal(parseKeyCombo('SUPER').mods, 'SUPER')
 })
