@@ -58,6 +58,7 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 | `events.buffer` | 500 | 50–5000 | 保留的事件条数 |
 | `events.reconnectMinMs` / `reconnectMaxMs` | 250 / 5000 | | 事件流重连退避 |
 | `input.enabled` | **true** | 布尔 | 关掉后不注入指针与键盘 |
+| `keys.config` | `''` | 路径 | 留空自动发现你的 Hyprland 配置 |
 | `capture.format` | `jpeg` | jpeg/png/webp | 截图格式 |
 | `capture.quality` | 80 | 1–100 | 编码质量 |
 | `capture.scale` | 1 | 0.05–1 | 输出缩放 |

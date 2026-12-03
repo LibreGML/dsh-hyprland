@@ -120,25 +120,67 @@ dsh plugin --profile web add dsh-hyprland
 
 ## 配置
 
-所有选项都可省略，默认值定义在 `lib/core/config.js`。
+全部选项都是可选的；默认值定义在 `lib/core/config.js`。**不在这里列出的键不会生效。**
 
 ```yaml
 hyprland:
-  capture: { format: jpeg, quality: 80, scale: 1, keepFiles: 50 }
-  viewer:  { enabled: true, fps: 5, scale: 0.5 }
-  a11y:    { enabled: true, allowWrite: true, allowRelaunch: true, autoEnable: true, python: python3 }
-  browser: { enabled: true, port: 9222, allowEval: true, allowRestart: true }
-  perf:    { stateCacheMs: 150, captureCacheMs: 200, rssWarnMb: 120 }
+  # 去哪找
+  instance: ""            # Hyprland 签名，留空自动发现
+  runtimeDir: ""           # 留空用 XDG_RUNTIME_DIR
+  waylandDisplay: ""       # 留空自动发现
+  timeouts: { socket: 2000, lua: 3000, capture: 6000, spawn: 10000 }
+
+  # 读屏幕
+  capture:
+    format: jpeg           # jpeg / png / webp
+    quality: 80            # 1-100
+    scale: 1               # 0.05-1
+    dir: ""                # 留空用插件缓存
+    maxBytes: 8388608      # 1024 - 64M，超过即失败
+    attach: auto           # auto / always / never
+    keepFiles: 50          # 0-1000
+  viewer: { enabled: true, fps: 5, scale: 0.5, quality: 60 }
+
+  # 动屏幕
+  input: { enabled: true }
+  keys: { config: "" }     # 你的 Hyprland 配置，留空自动发现
+  browser:
+    enabled: true
+    port: 9222             # 1024-65535，Firefox Remote Agent
+    profile: ""            # 留空自动发现
+    allowRestart: true      # 允许 `enable` 重启 Firefox
+    allowEval: true         # 开启：`evaluate` 无需任何配置即可用
+    timeoutMs: 15000
+    settleMs: 500
+
+  # 无障碍
+  a11y:
+    enabled: true
+    allowWrite: true
+    allowRelaunch: true
+    autoEnable: true
+    python: python3
+    timeoutMs: 8000
+
+  # 事件与缓存
+  events: { buffer: 500, reconnectMinMs: 250, reconnectMaxMs: 5000 }
+  perf:   { stateCacheMs: 150, captureCacheMs: 200, rssWarnMb: 120 }
+
   dryRun: false
+
+  # 默认关闭的五个闸门
   safety:
-    allowExit: false        # 默认关闭的只有这五项
+    allowExit: false
     allowKill: false
     allowUnlock: false
     allowPower: false
     allowBulkSelect: false
+    restoreOnStart: true    # 崩溃后恢复运行时改动
 ```
 
-`browser.allowEval` 默认**开启**：`hypr_browser { action: "evaluate" }` 无需任何配置。
+默认关闭的**只有五个** `safety.*` 闸门。`browser.allowEval` 默认**开启**：
+`hypr_browser { action: "evaluate" }` 无需任何配置即可用。`safety.confirmDestructive`
+与 `safety.requireVerified` **不存在**：破坏性控件永远要求 `confirm: true`，浏览器写入永远校验。
 
 ---
 
@@ -162,7 +204,8 @@ hyprland:
 | --- | --- |
 | `hypr_state` summary | **4–5 ms** |
 | `hypr_browser` text / find / tables（DOM） | **4–160 ms** |
-| `hypr_a11y` find（桥重写前为 588–914 ms） | **31–210 ms** |
+| `hypr_a11y` tree，306 节点（实测；`withRect:false` 约快一半） | **400 ms / 218 ms** |
+| `hypr_a11y` find（桥重写前为 588–914 ms） | **31–930 ms** |
 | `hypr_a11y` text | **35–160 ms** |
 | `hypr_clipboard` get | **2–4 ms** |
 | `hypr_capture` / `hypr_look` | 490–860 ms（grim + 编码） |
@@ -172,7 +215,7 @@ hyprland:
 
 ## 验证
 
-五套脚本全部通过；没有模拟对象，全部跑在真实合成器与真实 Firefox 上。
+七套脚本全部通过；没有模拟对象，全部跑在真实合成器与真实 Firefox 上。
 
 | 套件 | 覆盖 |
 | --- | --- |
@@ -182,6 +225,8 @@ hyprland:
 | `scripts/live-verify.mjs` | **41** 个严格场景，每一步都回合成器复核 |
 | `scripts/full-verify.mjs` | **42** 项逐工具双向核对 |
 | `scripts/browser-verify.mjs` | **22** 个页面桥场景（自带 fixture） |
+| `scripts/reversible-verify.mjs` | **18** 项往返：每个动作都从它自己的事实来源重读 |
+| `scripts/roundtrip-verify.mjs` | **11** 项完整往返：读 → 动 → 校验，跨四条通道 |
 
 ---
 

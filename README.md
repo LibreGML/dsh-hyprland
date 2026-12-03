@@ -127,25 +127,68 @@ No font, OCR or screenshot storage is required. The plugin writes nothing outsid
 
 ## Configuration
 
-Every option is optional; defaults are defined in `lib/core/config.js`.
+Every option is optional; defaults are defined in `lib/core/config.js`. A key that is not listed here has no effect.
 
 ```yaml
 hyprland:
-  capture: { format: jpeg, quality: 80, scale: 1, keepFiles: 50 }
-  viewer:  { enabled: true, fps: 5, scale: 0.5 }
-  a11y:    { enabled: true, allowWrite: true, allowRelaunch: true, autoEnable: true, python: python3 }
-  browser: { enabled: true, port: 9222, allowEval: true, allowRestart: true }
-  perf:    { stateCacheMs: 150, captureCacheMs: 200, rssWarnMb: 120 }
+  # where to look
+  instance: ""            # Hyprland signature; empty auto-detects
+  runtimeDir: ""           # empty uses XDG_RUNTIME_DIR
+  waylandDisplay: ""       # empty auto-detects
+  timeouts: { socket: 2000, lua: 3000, capture: 6000, spawn: 10000 }
+
+  # reading the screen
+  capture:
+    format: jpeg           # jpeg / png / webp
+    quality: 80            # 1-100
+    scale: 1               # 0.05-1
+    dir: ""                # empty uses the plugin cache
+    maxBytes: 8388608      # 1024 - 64M, over it fails
+    attach: auto           # auto / always / never
+    keepFiles: 50          # 0-1000
+  viewer: { enabled: true, fps: 5, scale: 0.5, quality: 60 }
+
+  # acting on the screen
+  input: { enabled: true }
+  keys: { config: "" }     # your Hyprland config, empty auto-discovers
+  browser:
+    enabled: true
+    port: 9222             # 1024-65535, Firefox Remote Agent
+    profile: ""            # empty auto-detects
+    allowRestart: true      # allow `enable` to restart Firefox
+    allowEval: true         # on: `evaluate` works with no configuration
+    timeoutMs: 15000
+    settleMs: 500
+
+  # accessibility
+  a11y:
+    enabled: true
+    allowWrite: true
+    allowRelaunch: true
+    autoEnable: true
+    python: python3
+    timeoutMs: 8000
+
+  # events and caching
+  events: { buffer: 500, reconnectMinMs: 250, reconnectMaxMs: 5000 }
+  perf:   { stateCacheMs: 150, captureCacheMs: 200, rssWarnMb: 120 }
+
   dryRun: false
+
+  # the five gates that are off by default
   safety:
-    allowExit: false        # the five gates below are the only things off by default
+    allowExit: false
     allowKill: false
     allowUnlock: false
     allowPower: false
     allowBulkSelect: false
+    restoreOnStart: true    # restore runtime changes after a crash
 ```
 
-`browser.allowEval` is **on**: `hypr_browser { action: "evaluate" }` works with no configuration.
+The five `safety.*` gates are the only defaults that are off. `browser.allowEval` is **on**:
+`hypr_browser { action: "evaluate" }` works with no configuration. `safety.confirmDestructive`
+and `safety.requireVerified` do not exist: a destructive control always needs `confirm: true`,
+and a browser write always verifies.
 
 ---
 
@@ -171,7 +214,8 @@ page size and cache warmth.
 | --- | --- |
 | `hypr_state` summary | **4–5 ms** |
 | `hypr_browser` text / find / tables (DOM) | **4–160 ms** |
-| `hypr_a11y` find (was 588–914 ms before the bridge rewrite) | **31–210 ms** |
+| `hypr_a11y` tree, 306 nodes (measured; `withRect:false` roughly halves it) | **400 ms / 218 ms** |
+| `hypr_a11y` find (was 588–914 ms before the bridge rewrite) | **31–930 ms** |
 | `hypr_a11y` text | **35–160 ms** |
 | `hypr_clipboard` get | **2–4 ms** |
 | `hypr_capture` / `hypr_look` | 490–860 ms (grim + encode) |
@@ -181,7 +225,7 @@ page size and cache warmth.
 
 ## Verification
 
-Five suites, all green. Nothing in them is mocked: they run against the live compositor and a real Firefox.
+Seven suites, all green. Nothing in them is mocked: they run against the live compositor and a real Firefox.
 
 | Suite | Covers |
 | --- | --- |
@@ -191,19 +235,21 @@ Five suites, all green. Nothing in them is mocked: they run against the live com
 | `scripts/live-verify.mjs` | **41** strict scenarios, each re-read from the compositor |
 | `scripts/full-verify.mjs` | **42** per-tool checks, both directions |
 | `scripts/browser-verify.mjs` | **22** page-bridge scenarios against a bundled fixture |
+| `scripts/reversible-verify.mjs` | **18** round trips: every action re-read from its own source of truth |
+| `scripts/roundtrip-verify.mjs` | **11** full read→act→verify round trips across the four channels |
 
 ---
 
 ## Architecture
 
 ```
-lib/core/      errors, config, state cache, change feed, element registry, action log, clipboard, device note
+lib/core/      errors, config, state cache, change feed, element registry, action log, clipboard, device note, app stack
 lib/hypr/      S1 requests, S2 events, instance discovery, Lua dispatch, state reads, key/text injection, recover
-lib/wayland/   virtual pointer protocol
-lib/a11y/      resident AT-SPI bridge (python), sessions, actions
+lib/wayland/   virtual pointer protocol and its wire format
+lib/a11y/      resident AT-SPI bridge (python), typelib load, sessions, actions, web view inspect
 lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
 lib/safety/    destructive-action and bulk-select classification
-lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel
+lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel, tray
 lib/tools/     the 26 tool definitions
 lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
 lib/service.js composition root · lib/index.js plugin entry
