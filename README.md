@@ -30,7 +30,7 @@ ordered by how soon that loop needs it.
 
 | Tool | Actions | Guarantees |
 | --- | --- | --- |
-| `hypr_input` | `pointer` `key` `text` `scroll` (4) | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified` |
+| `hypr_input` | `pointer` `key` `text` `scroll` (4) | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified`; `modifiers:["SUPER"]` with `kind:"drag"` moves a floating window (within 1 px) |
 
 ### 3. Know what exists
 

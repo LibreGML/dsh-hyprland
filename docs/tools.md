@@ -45,6 +45,7 @@
 | 点一个按钮、输入框、列表项 | [`hypr_input`](#hypr_input) | `pointer` | `target:'el:N:M'` `expect` |
 | 往输入框写文字 | [`hypr_input`](#hypr_input) | `text` | `text` `target` |
 | 按快捷键 | [`hypr_input`](#hypr_input) | `key` | `keys:'CTRL+S'` |
+| **拖动窗口到某处** | [`hypr_input`](#hypr_input) | `pointer` | `kind:'drag'` `modifiers:['SUPER']`；窗口必须先 `hypr_window { action:'float' }` |
 | 查窗口、工作区、显示器、焦点 | [`hypr_state`](#hypr_state) | — | `what:['windows']` |
 | 查某应用的栈与通道 | [`hypr_state`](#hypr_state) | — | `what:['apps']` |
 | 切窗口 / 关窗口 / 浮动 / 全屏 | [`hypr_window`](#hypr_window) | `focus` `close` `float` `fullscreen` | `window` `verb` |
@@ -366,7 +367,7 @@
 | `intervalMs` | integer | — | — | scroll: gap between notches in ms (default 12). binds:scroll_event_delay drops a wheel bind when two scrolls are closer than 300 ms, so use 350+ to fire a wheel bind. |
 | `value` | number | — | — | scroll: touchpad units for one continuous vector (default 15 per notch). |
 | `stop` | boolean | — | — | scroll: send the axis stop a touchpad reports (default true for finger/continuous). |
-| `modifiers` | array | — | — | click/down/up/drag: keyboard keys to hold during it, e.g. ["SUPER"] to move a window with a left drag. |
+| `modifiers` | array | — | — | click/down/up/drag: keyboard keys to hold during it, modifiers only. A window drag needs ["SUPER"] plus a FLOATING window: a tiled one is positioned by the layout, so float it with hypr_window first. Measured, 200px lands at 199px. |
 | `durationMs` | number | — | — | drag: how long the drag takes (default 500, 0 places instantly). |
 | `from` | — | — | — | Drag start point. |
 | `to` | — | — | — | Drag end point. |

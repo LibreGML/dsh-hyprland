@@ -2656,7 +2656,7 @@
      "type": "array",
      "required": false,
      "values": [],
-     "description": "click/down/up/drag: keyboard keys to hold during it, e.g. [\"SUPER\"] to move a window with a left drag."
+     "description": "click/down/up/drag: keyboard keys to hold during it, modifiers only. A window drag needs [\"SUPER\"] plus a FLOATING window: a tiled one is positioned by the layout, so float it with hypr_window first. Measured, 200px lands at 199px."
     },
     {
      "name": "durationMs",

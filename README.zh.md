@@ -27,7 +27,7 @@
 
 | 工具 | 动作 | 保证 |
 | --- | --- | --- |
-| `hypr_input` | `pointer` `key` `text` `scroll` (4) | 真实虚拟指针与键盘组合；`target` 按元素 id 点击，`expect` 等结果出现并回报 `verified` |
+| `hypr_input` | `pointer` `key` `text` `scroll` (4) | 真实虚拟指针与键盘组合；`target` 按元素 id 点击，`expect` 等结果出现并回报 `verified`；`modifiers:["SUPER"]` 配 `kind:"drag"` 可拖动浮动窗口（误差 1 px 内） |
 
 ### 3. 知道有什么存在
 
