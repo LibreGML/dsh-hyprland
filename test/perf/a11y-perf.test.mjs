@@ -1,6 +1,38 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+
+/**
+ * Stop every OBS this machine runs.
+ *
+ * OBS holds a single-instance lock: a second process exits at once, so a
+ * test that spawns one reads the leftover window instead of a fresh one.
+ */
+function killObs() {
+  try {
+    execFileSync('pkill', ['-f', '^(/usr/bin/)?obs( |$)'], { stdio: 'ignore' })
+  } catch {
+    /* nothing was running */
+  }
+  // The single-instance lock is only released when the process is
+  // gone: spawning while the old one still exits made this test pass
+  // or fail with the same code, which is what a flaky test is. The
+  // wait is bounded, so a stuck process fails the test instead of
+  // hanging it.
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      execFileSync('pgrep', ['-x', 'obs'], { stdio: 'ignore' })
+    } catch {
+      return
+    }
+    try {
+      execFileSync('sleep', ['0.1'], { stdio: 'ignore' })
+    } catch {
+      /* sleep is always there */
+    }
+  }
+  throw new Error('obs did not stop, so this test cannot start a fresh one')
+}
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
@@ -28,7 +60,10 @@ const FULL_MS = 2600
 // A cached read must not walk, and it is compared against the cold read below:
 // an absolute budget would measure the tool call's own overhead, not the cache.
 const CACHED_RATIO = 5
-const TTL_MS = 200
+// The tree cache lives in the plugin (lib/a11y.js), and 200 ms was less
+// than the plugin's own setup: the cache never answered. A caller's round
+// trip is seconds, so the TTL is seconds, and this test waits it out.
+const TTL_MS = 3000
 
 /**
  * Clear OBS's crash sentinel before launching it.
@@ -70,6 +105,11 @@ test('a tree read is fast, cached, and expires', async () => {
   const tool = registered.get('hypr_a11y')
   const exec = { signal: new AbortController().signal }
   clearObsSentinels()
+  // A running OBS wins the single-instance lock, so the new process exits
+  // at once and the tree below is the leftover window, which is why the
+  // count collapsed to 21. Stopping the leftovers makes this test
+  // self-contained instead of depending on what the desktop happens to run.
+  killObs()
   const child = spawn('obs', [], { stdio: 'ignore', detached: true, env: { ...process.env, QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' } })
   // A detached child would keep the test process alive after the assertions:
   // unref drops it from the event loop, and the kill below stops the program.
@@ -139,6 +179,11 @@ test('a reader without geometry still reports every element', async () => {
   const tool = registered.get('hypr_a11y')
   const exec = { signal: new AbortController().signal }
   clearObsSentinels()
+  // A running OBS wins the single-instance lock, so the new process exits
+  // at once and the tree below is the leftover window, which is why the
+  // count collapsed to 21. Stopping the leftovers makes this test
+  // self-contained instead of depending on what the desktop happens to run.
+  killObs()
   const child = spawn('obs', [], { stdio: 'ignore', detached: true, env: { ...process.env, QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' } })
   // A detached child would keep the test process alive after the assertions:
   // unref drops it from the event loop, and the kill below stops the program.
