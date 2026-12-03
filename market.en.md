@@ -21,6 +21,7 @@ Author: 葛墨林 · Blog https://libregml.github.io · Configuration reference 
 
 **Desktop**
 - `hypr_state` — monitors, workspaces, windows, focus, devices, binds, layers, submap, cursor, animation configuration, workspace rules, window decorations, global shortcuts; reads cached against event generations
+- `hypr_tray` — the tray icons a bar hosts and the menus they own over DBus, with one entry triggered by label (a synthetic click cannot open an application-owned menu)
 - `hypr_window` — focus, close, float, fullscreen (and read its state), bring to top, swallow, pin, pseudo-tile, centre, move, resize, swap, group (including group lock), z-order, properties (read and write), signals
 - `hypr_workspace` — focus, create, rename, move windows, swap monitor workspaces, special workspaces
 - `hypr_layout` — read or set the layout, send a layout message, scroll a scrolling tape

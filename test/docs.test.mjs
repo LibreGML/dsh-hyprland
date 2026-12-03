@@ -168,3 +168,14 @@ test('the configuration table lists every key the source reads', () => {
     assert.ok(dev.includes('`' + key + '`'), 'developers.md has no row for ' + key)
   }
 })
+
+test('every page lists all the tools', () => {
+  // The market pages are the first thing a reader sees and neither named
+  // hypr_tray, so a whole capability was invisible where it matters most.
+  for (const file of ['../README.md', '../README.zh.md', 'llms.txt', 'tools.md', '../market.en.md', '../market.zh.md', '../lib/skill.js']) {
+    const text = readFileSync(join(root, 'docs', file), 'utf8')
+    for (const tool of index.tools) {
+      assert.ok(text.includes(tool.name), file + ' does not name ' + tool.name)
+    }
+  }
+})
