@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **351** 个导出，来自 **77** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **353** 个导出，来自 **77** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -241,8 +241,10 @@
 | `readClipboardHistory` | `lib/core/clipboard.js` |
 | `readConfigErrors` | `lib/hypr/state.js` |
 | `readCursorPos` | `lib/hypr/state.js` |
+| `readDecorations` | `lib/hypr/state.js` |
 | `readDescriptions` | `lib/hypr/state.js` |
 | `readDevices` | `lib/hypr/state.js` |
+| `readGlobalShortcuts` | `lib/hypr/state.js` |
 | `readKeybinds` | `lib/desktop/keys.js` |
 | `readLayers` | `lib/hypr/state.js` |
 | `readMonitors` | `lib/hypr/state.js` |
@@ -399,7 +401,7 @@
 - `lib/hypr/lua.js` → `REPLY_MARKER` `luaQuote` `luaValue` `wrapCode` `wrapDispatch` `cleanLuaError` `parseReply` `runLua` `luaDispatch`
 - `lib/hypr/recover.js` → `recoverState`
 - `lib/hypr/rules.js` → `writeWindowRule` `writeWorkspaceRule` `writeLayerRule` `writeMonitorRule` `writeBind` `removeBind` `configGet` `configSet` `configSetMany`
-- `lib/hypr/state.js` → `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readStatus` `readOption` `filterWindows`
+- `lib/hypr/state.js` → `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readDecorations` `readGlobalShortcuts` `readStatus` `readOption` `filterWindows`
 - `lib/hypr/text.js` → `parseKeyCombo` `characterPayload` `encodeText` `pressKeys` `typeAscii` `waylandEnv` `readClipboard` `writeClipboard` `pasteClipboard` `isTerminalClass` `typeText` `clearDrag`
 - `lib/index.js` → `name` `inject` `hasHyprland` `apply`
 - `lib/read.js` → `readWindow`

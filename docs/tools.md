@@ -9,17 +9,17 @@
 | 工具 | action 数 | 参数数 | 源码 |
 | --- | --- | --- | --- |
 | [`hypr_a11y`](#hypr_a11y) | 21 | 29 | `lib/tools/a11y.js` |
-| [`hypr_act`](#hypr_act) | 45 | 24 | `lib/tools/act.js` |
+| [`hypr_act`](#hypr_act) | 48 | 27 | `lib/tools/act.js` |
 | [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
 | [`hypr_capture`](#hypr_capture) | — | 11 | `lib/tools/capture.js` |
 | [`hypr_clipboard`](#hypr_clipboard) | 6 | 7 | `lib/tools/clipboard.js` |
-| [`hypr_config`](#hypr_config) | 9 | 13 | `lib/tools/config.js` |
-| [`hypr_events`](#hypr_events) | 2 | 6 | `lib/tools/events.js` |
-| [`hypr_exec`](#hypr_exec) | 2 | 11 | `lib/tools/exec.js` |
+| [`hypr_config`](#hypr_config) | 11 | 13 | `lib/tools/config.js` |
+| [`hypr_events`](#hypr_events) | 3 | 7 | `lib/tools/events.js` |
+| [`hypr_exec`](#hypr_exec) | 6 | 12 | `lib/tools/exec.js` |
 | [`hypr_help`](#hypr_help) | — | 1 | `lib/tools/help.js` |
-| [`hypr_input`](#hypr_input) | 4 | 31 | `lib/tools/input.js` |
+| [`hypr_input`](#hypr_input) | 4 | 32 | `lib/tools/input.js` |
 | [`hypr_keys`](#hypr_keys) | 5 | 8 | `lib/tools/keys.js` |
 | [`hypr_layout`](#hypr_layout) | 5 | 7 | `lib/tools/layout.js` |
 | [`hypr_lock`](#hypr_lock) | 3 | 3 | `lib/tools/lock.js` |
@@ -32,7 +32,7 @@
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
 | [`hypr_tray`](#hypr_tray) | 3 | 5 | `lib/tools/tray.js` |
 | [`hypr_wait`](#hypr_wait) | 9 | 15 | `lib/tools/wait.js` |
-| [`hypr_window`](#hypr_window) | 24 | 30 | `lib/tools/window.js` |
+| [`hypr_window`](#hypr_window) | 29 | 30 | `lib/tools/window.js` |
 | [`hypr_workspace`](#hypr_workspace) | 8 | 9 | `lib/tools/workspace.js` |
 
 ## 想做 → 用哪个工具

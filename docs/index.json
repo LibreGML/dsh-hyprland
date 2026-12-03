@@ -675,6 +675,8 @@
     "readDescriptions",
     "readAnimations",
     "readWorkspaceRules",
+    "readDecorations",
+    "readGlobalShortcuts",
     "readStatus",
     "readOption",
     "filterWindows"
@@ -1503,6 +1505,9 @@
       "touchpad-toggle",
       "touchpad-enable",
       "touchpad-disable",
+      "keyboard-layout-status",
+      "keyboard-layout",
+      "dismiss-notification",
       "notify",
       "notification-status",
       "notification-panel-toggle",
@@ -1616,6 +1621,24 @@
     },
     {
      "name": "grace",
+     "type": "integer",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "device",
+     "type": "string",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "layout",
+     "type": "string",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "amount",
      "type": "integer",
      "required": false,
      "values": []
@@ -2103,7 +2126,9 @@
       "unbind",
       "binds",
       "reload",
-      "errors"
+      "errors",
+      "global",
+      "submap"
      ]
     },
     {
@@ -2199,7 +2224,8 @@
      "required": true,
      "values": [
       "recent",
-      "wait"
+      "wait",
+      "send"
      ]
     },
     {
@@ -2231,10 +2257,17 @@
      "type": "boolean",
      "required": false,
      "values": []
+    },
+    {
+     "name": "data",
+     "type": "string",
+     "required": false,
+     "values": []
     }
    ],
    "module": "lib/tools/events.js",
    "errors": [
+    "HYPRLAND_ACTION_FAILED",
     "INTERNAL",
     "INVALID_ARGUMENT"
    ]
@@ -2248,7 +2281,11 @@
      "required": true,
      "values": [
       "run",
-      "notify"
+      "notify",
+      "force_renderer_reload",
+      "force_idle",
+      "release_input_capture",
+      "no_op"
      ]
     },
     {
@@ -2321,6 +2358,12 @@
      "type": "integer",
      "required": false,
      "values": []
+    },
+    {
+     "name": "seconds",
+     "type": "number",
+     "required": false,
+     "values": []
     }
    ],
    "module": "lib/tools/exec.js",
@@ -2381,7 +2424,8 @@
       "up",
       "drag",
       "scroll",
-      "clear-drag"
+      "clear-drag",
+      "corner"
      ]
     },
     {
@@ -2393,6 +2437,12 @@
     {
      "name": "clearDrag",
      "type": "boolean",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "corner",
+     "type": "integer",
      "required": false,
      "values": []
     },
@@ -2578,6 +2628,7 @@
    "module": "lib/tools/input.js",
    "errors": [
     "BROWSER_FAILED",
+    "HYPRLAND_ACTION_FAILED",
     "INPUT_FAILED",
     "INVALID_ARGUMENT",
     "WINDOW_NOT_FOUND"
@@ -3208,6 +3259,10 @@
       "cursor",
       "configerrors",
       "plugins",
+      "animations",
+      "workspacerules",
+      "decorations",
+      "globalshortcuts",
       "layouts",
       "input",
       "pointer",
@@ -3427,7 +3482,12 @@
       "zorder",
       "set_prop",
       "signal",
-      "deny_from_group"
+      "deny_from_group",
+      "bring_to_top",
+      "fullscreen_state",
+      "toggle_swallow",
+      "group_lock_active",
+      "get_prop"
      ]
     },
     {

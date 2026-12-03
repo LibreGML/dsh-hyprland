@@ -77,7 +77,7 @@
 | `lib/hypr/lua.js` | `REPLY_MARKER` `luaQuote` `luaValue` `wrapCode` `wrapDispatch` `cleanLuaError` `parseReply` `runLua` `luaDispatch` | `../core/errors.js` `./encoder.js` |
 | `lib/hypr/recover.js` | `recoverState` | `../core/device-note.js` |
 | `lib/hypr/rules.js` | `writeWindowRule` `writeWorkspaceRule` `writeLayerRule` `writeMonitorRule` `writeBind` `removeBind` `configGet` `configSet` `configSetMany` | `./lua.js` `./ledger.js` |
-| `lib/hypr/state.js` | `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readStatus` `readOption` `filterWindows` | `../core/errors.js` |
+| `lib/hypr/state.js` | `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readDecorations` `readGlobalShortcuts` `readStatus` `readOption` `filterWindows` | `../core/errors.js` |
 | `lib/hypr/text.js` | `parseKeyCombo` `characterPayload` `encodeText` `pressKeys` `typeAscii` `waylandEnv` `readClipboard` `writeClipboard` `pasteClipboard` `isTerminalClass` `typeText` `clearDrag` | `./lua.js` `../core/errors.js` |
 
 ### `wayland`
