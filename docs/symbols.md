@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **353** 个导出，来自 **77** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **345** 个导出，来自 **77** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -20,7 +20,6 @@
 | `actOnElement` | `lib/tools/input.js` |
 | `applications` | `lib/a11y/session.js` |
 | `apply` | `lib/index.js` |
-| `assertConnection` | `lib/wayland/wire.js` |
 | `attributes` | `lib/a11y/actions.js` |
 | `AXIS` | `lib/wayland/virtual-pointer.js` |
 | `AXIS_SOURCE` | `lib/wayland/virtual-pointer.js` |
@@ -69,7 +68,6 @@
 | `Config` | `lib/core/config.js` |
 | `configCandidates` | `lib/desktop/keys.js` |
 | `configGet` | `lib/hypr/rules.js` |
-| `configPath` | `lib/desktop/keys.js` |
 | `configSet` | `lib/hypr/rules.js` |
 | `configSetMany` | `lib/hypr/rules.js` |
 | `COORDINATE_HELP` | `lib/help.js` |
@@ -112,7 +110,6 @@
 | `discoverInstance` | `lib/hypr/instance.js` |
 | `dispatch` | `lib/hypr/dispatch.js` |
 | `DISPATCHER_HELP` | `lib/help.js` |
-| `dispatchReport` | `lib/hypr/dispatch.js` |
 | `document` | `lib/a11y/actions.js` |
 | `dspCall` | `lib/hypr/dispatch.js` |
 | `ElementRegistry` | `lib/core/registry.js` |
@@ -180,7 +177,6 @@
 | `luaQuote` | `lib/hypr/lua.js` |
 | `luaValue` | `lib/hypr/lua.js` |
 | `mapHyprlang` | `lib/tools/keys.js` |
-| `mappedLibraries` | `lib/core/app-stack.js` |
 | `mapPoint` | `lib/desktop/look.js` |
 | `matchesAny` | `lib/safety/risk.js` |
 | `matchesQuery` | `lib/browser/dom.js` |
@@ -204,7 +200,6 @@
 | `OBSERVER_SOURCE` | `lib/browser/dom.js` |
 | `onlyActive` | `lib/a11y.js` |
 | `optionalBoolean` | `lib/tools/helpers.js` |
-| `optionalNumber` | `lib/tools/helpers.js` |
 | `OUTPUT_SCHEMA` | `lib/tools/helpers.js` |
 | `overview` | `lib/desktop/overview.js` |
 | `parseAwww` | `lib/desktop/act.js` |
@@ -251,7 +246,6 @@
 | `readOption` | `lib/hypr/state.js` |
 | `readPlugins` | `lib/hypr/state.js` |
 | `readStatus` | `lib/hypr/state.js` |
-| `readString` | `lib/wayland/wire.js` |
 | `readSubmap` | `lib/hypr/state.js` |
 | `readTabs` | `lib/browser/sessionstore.js` |
 | `readTrayMenu` | `lib/desktop/tray.js` |
@@ -283,7 +277,6 @@
 | `RULES_HELP` | `lib/help.js` |
 | `run` | `lib/desktop/act.js` |
 | `runBind` | `lib/desktop/keys.js` |
-| `runDispatch` | `lib/hypr/dispatch.js` |
 | `runLua` | `lib/hypr/lua.js` |
 | `runScript` | `lib/desktop/keys.js` |
 | `sampleImage` | `lib/desktop/pixel.js` |
@@ -349,7 +342,6 @@
 | `WINDOW_SELECTOR` | `lib/tools/helpers.js` |
 | `windowFilter` | `lib/tools/helpers.js` |
 | `withBarsHidden` | `lib/desktop/shell.js` |
-| `wlArray` | `lib/wayland/wire.js` |
 | `wlString` | `lib/wayland/wire.js` |
 | `wrapCode` | `lib/hypr/lua.js` |
 | `wrapDispatch` | `lib/hypr/lua.js` |
@@ -374,7 +366,7 @@
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`
 - `lib/browser/transport.js` → `deserialize` `BidiTransport` `probe`
 - `lib/core/action-log.js` → `ActionLog` `snapshotPage` `snapshotContext`
-- `lib/core/app-stack.js` → `STACK` `CHANNEL` `mappedLibraries` `stackOf` `channelReadsTree` `channelHint`
+- `lib/core/app-stack.js` → `STACK` `CHANNEL` `stackOf` `channelReadsTree` `channelHint`
 - `lib/core/change-feed.js` → `ChangeFeed`
 - `lib/core/clipboard.js` → `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry`
 - `lib/core/config.js` → `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir`
@@ -384,7 +376,7 @@
 - `lib/core/state-cache.js` → `StateCache`
 - `lib/desktop/act.js` → `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act`
 - `lib/desktop/capture.js` → `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures`
-- `lib/desktop/keys.js` → `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript`
+- `lib/desktop/keys.js` → `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript`
 - `lib/desktop/look.js` → `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint`
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
@@ -392,7 +384,7 @@
 - `lib/desktop/tray.js` → `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus`
 - `lib/help.js` → `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP`
 - `lib/hypr/client.js` → `HyprClient` `abortedError`
-- `lib/hypr/dispatch.js` → `dspCall` `runDispatch` `dispatch` `dispatchReport`
+- `lib/hypr/dispatch.js` → `dspCall` `dispatch`
 - `lib/hypr/encoder.js` → `ENCODER_LUA`
 - `lib/hypr/errors.js` → `actionFailureCode` `cleanActionError`
 - `lib/hypr/events.js` → `HyprEvents`
@@ -419,7 +411,7 @@
 - `lib/tools/events.js` → `createEventsTool`
 - `lib/tools/exec.js` → `createExecTool`
 - `lib/tools/help.js` → `createHelpTool`
-- `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
+- `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
 - `lib/tools/input.js` → `createInputTool` `actOnElement` `waitForText`
 - `lib/tools/keys.js` → `isDestructive` `createKeysTool` `mapHyprlang`
 - `lib/tools/layout.js` → `createLayoutTool`
@@ -437,7 +429,7 @@
 - `lib/tools/workspace.js` → `createWorkspaceTool`
 - `lib/viewer.js` → `installViewer`
 - `lib/wayland/virtual-pointer.js` → `BUTTONS` `AXIS` `AXIS_SOURCE` `resolveButton` `resolveAxis` `resolveAxisSource` `NOTCH` `VirtualPointer`
-- `lib/wayland/wire.js` → `fixed` `wlString` `wlArray` `WaylandConnection` `readU32` `readString` `abortedError` `assertConnection`
+- `lib/wayland/wire.js` → `fixed` `wlString` `WaylandConnection` `readU32` `abortedError`
 
 ## 入口点
 

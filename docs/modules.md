@@ -53,7 +53,7 @@
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
 | `lib/core/action-log.js` | `ActionLog` `snapshotPage` `snapshotContext` | — |
-| `lib/core/app-stack.js` | `STACK` `CHANNEL` `mappedLibraries` `stackOf` `channelReadsTree` `channelHint` | — |
+| `lib/core/app-stack.js` | `STACK` `CHANNEL` `stackOf` `channelReadsTree` `channelHint` | — |
 | `lib/core/change-feed.js` | `ChangeFeed` | — |
 | `lib/core/clipboard.js` | `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` | — |
 | `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |
@@ -68,7 +68,7 @@
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
 | `lib/hypr/client.js` | `HyprClient` `abortedError` | `../core/errors.js` |
-| `lib/hypr/dispatch.js` | `dspCall` `runDispatch` `dispatch` `dispatchReport` | `./lua.js` |
+| `lib/hypr/dispatch.js` | `dspCall` `dispatch` | `./lua.js` |
 | `lib/hypr/encoder.js` | `ENCODER_LUA` | — |
 | `lib/hypr/errors.js` | `actionFailureCode` `cleanActionError` | `../core/errors.js` |
 | `lib/hypr/events.js` | `HyprEvents` | `../core/errors.js` |
@@ -85,7 +85,7 @@
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
 | `lib/wayland/virtual-pointer.js` | `BUTTONS` `AXIS` `AXIS_SOURCE` `resolveButton` `resolveAxis` `resolveAxisSource` `NOTCH` `VirtualPointer` | `../core/errors.js` `./wire.js` |
-| `lib/wayland/wire.js` | `fixed` `wlString` `wlArray` `WaylandConnection` `readU32` `readString` `abortedError` `assertConnection` | `../core/errors.js` |
+| `lib/wayland/wire.js` | `fixed` `wlString` `WaylandConnection` `readU32` `abortedError` | `../core/errors.js` |
 
 ### `a11y`
 
@@ -119,7 +119,7 @@
 | `lib/desktop/act.js` | `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` |
 | `lib/desktop/capture.js` | `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures` | `../core/errors.js` |
 | `lib/desktop/index.js` | 副作用注册 | `./act.js` `./keys.js` `./shell.js` `./capture.js` `./look.js` `./overview.js` `./pixel.js` |
-| `lib/desktop/keys.js` | `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript` | `../core/errors.js` `../hypr/lua.js` |
+| `lib/desktop/keys.js` | `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript` | `../core/errors.js` `../hypr/lua.js` |
 | `lib/desktop/look.js` | `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
@@ -141,7 +141,7 @@
 | `lib/tools/events.js` | `createEventsTool` | `../core/errors.js` `./helpers.js` |
 | `lib/tools/exec.js` | `createExecTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/help.js` | `createHelpTool` | `./helpers.js` `../help.js` |
-| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalNumber` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget` | `../core/errors.js` |
+| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget` | `../core/errors.js` |
 | `lib/tools/input.js` | `createInputTool` `actOnElement` `waitForText` | `../core/errors.js` `../hypr/text.js` `../a11y/actions.js` `../safety/risk.js` `./helpers.js` |
 | `lib/tools/keys.js` | `isDestructive` `createKeysTool` `mapHyprlang` | `../desktop/keys.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/layout.js` | `createLayoutTool` | `../hypr/lua.js` `../hypr/ledger.js` `../core/errors.js` `./helpers.js` `../help.js` |
