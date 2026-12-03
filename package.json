@@ -62,6 +62,7 @@
   },
   "scripts": {
     "test": "node --test test/",
+    "test:perf": "node --test --test-force-exit test/perf/",
     "smoke": "node scripts/smoke.mjs",
     "acceptance": "node scripts/acceptance.mjs --yes",
     "verify": "bash scripts/live-verify.sh"

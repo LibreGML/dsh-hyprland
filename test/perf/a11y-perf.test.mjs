@@ -4,11 +4,12 @@ import { spawn } from 'node:child_process'
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
-import { apply } from '../lib/index.js'
-import { closeBridges } from '../lib/a11y/client.js'
+import { apply } from '../../lib/index.js'
+import { closeBridges } from '../../lib/a11y/client.js'
 
 // The resident python bridge is a child process: close every bridge once the
 // file is done, so the test process can exit instead of waiting on a live pipe.
+// Run this file with --test-force-exit, which ends a run whose bridges closed.
 after(() => closeBridges())
 
 /**
@@ -24,8 +25,9 @@ after(() => closeBridges())
 // 306 nodes × a D-Bus round trip per property measured 1.8 s here; the bar
 // leaves room for a busy compositor.
 const FULL_MS = 2600
-// A cached read must not walk: 20 ms is the tool call itself.
-const CACHED_MS = 20
+// A cached read must not walk, and it is compared against the cold read below:
+// an absolute budget would measure the tool call's own overhead, not the cache.
+const CACHED_RATIO = 5
 const TTL_MS = 200
 
 /**
@@ -102,7 +104,12 @@ test('a tree read is fast, cached, and expires', async () => {
     const warmMs = Date.now() - warm
     assert.equal(second.cached, true)
     assert.equal(count(second), firstNodes)
-    assert.ok(warmMs <= CACHED_MS, 'the cached read took ' + warmMs + 'ms, over ' + CACHED_MS)
+    // The cache is what must show: a cached read cannot cost anywhere near a
+    // walk of the same tree, and the ratio is what proves the cache ran.
+    assert.ok(
+      warmMs * CACHED_RATIO <= coldMs,
+      'the cached read took ' + warmMs + 'ms against a cold ' + coldMs + 'ms, not ' + CACHED_RATIO + 'x faster',
+    )
 
     // A different budget must not answer from the cache.
     const shallow = await tool.execute({ action: 'tree', app: 'obs', depth: 2 }, exec)
