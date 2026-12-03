@@ -207,3 +207,20 @@ test('the add-a-tool checklist names real files', () => {
   assert.ok(section.includes('lib/index.js'), 'the checklist does not name lib/index.js')
   assert.ok(section.includes('lib/core/config.js'), 'the checklist does not name lib/core/config.js')
 })
+
+test('the index lists every document', () => {
+  // The file list stopped at eight pages and never named CHANGELOG.md, so the
+  // first page a reader opens did not point at what changed in the version.
+  const text = readFileSync(root + 'docs/index.md', 'utf8')
+  const listed = ['tools.md', 'modules.md', 'symbols.md', 'errors.md', 'developers.md',
+    'marketplace.md', 'index.json', 'index.md', 'llms.txt']
+  for (const file of listed) {
+    assert.ok(text.includes(file), 'index.md does not list docs/' + file)
+  }
+  // The pages outside docs/ are named with the ../ prefix, so a reader links
+  // straight to them instead of guessing the folder.
+  for (const file of ['README.md', 'README.zh.md', 'CHANGELOG.md', 'market.en.md', 'market.zh.md', 'package.json']) {
+    assert.ok(text.includes('../' + file), 'index.md does not list ../' + file)
+    assert.ok(existsSync(join(root, file)), 'index.md lists a missing file: ' + file)
+  }
+})
