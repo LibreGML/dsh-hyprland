@@ -148,8 +148,57 @@ function toolParams(file) {
     type: /type:\s*['"]([^'"]+)['"]/.exec(param.body)?.[1] ?? '',
     required: /required:\s*true/.test(param.body),
     values: enumValues(param, source),
+    // The description is derived too: the hand-written table dropped everything
+    // after the first double quote, so "e.g. \"SUPER+SHIFT+T\"" became "e.g.".
+    // The quote is matched with its own kind, because a description that
+    // documents "app:name" carries a double quote inside a single-quoted string.
+    description: (() => {
+      const single = /description:\s*'((?:[^'\\]|\\.)*)'/.exec(param.body)
+      if (single) return single[1]
+      const double = /description:\s*"((?:[^"\\]|\\.)*)"/.exec(param.body)
+      return double ? double[1] : ''
+    })(),
   }))
-  return { name, params: listed }
+  // The description is written inline or as a DESCRIPTION constant made of
+  // several adjacent string literals; both forms are read here, because the
+  // purpose line is derived from it and an empty one left every tool at "—".
+  return { name, description: toolDescription(source), params: listed }
+}
+
+/**
+ * The description of one tool, whether inline or through a constant.
+ *
+ * It is read from the head only (between the tool's name and its parameters):
+ * the first description in a file is a parameter's, so scanning the whole
+ * source made every purpose line repeat "Operation to perform."
+ */
+function literalText(block) {
+  const single = [...block.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((match) => match[1])
+  if (single.length > 0) return single.join('')
+  return [...block.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((match) => match[1]).join('')
+}
+
+function toolDescription(source) {
+  const start = source.indexOf('name: ')
+  const end = source.indexOf('parameters:')
+  const head = start === -1 ? source : source.slice(start, end === -1 ? undefined : end)
+  const inline = /description:\s*'((?:[^'\\]|\\.)*)'/.exec(head)
+  if (inline) return inline[1]
+  const named = /description:\s*([A-Z_][A-Z0-9_]*)\s*[,}]/.exec(head)
+  if (!named) return ''
+  const constant = new RegExp('const ' + named[1] + '\\s*=\\s*([\\s\\S]*?)\\n\\n').exec(source)
+  if (constant) return literalText(constant[1])
+  // A tool may import the text (hypr_act takes DESCRIPTION from its desktop
+  // module): read the module the import names instead of leaving "—".
+  const from = new RegExp('import\\s*\\{[^}]*\\b' + named[1] + '\\b[^}]*\\}\\s*from\\s*[\'"]([^\'"]+)[\'"]').exec(source)
+  if (!from) return ''
+  try {
+    const imported = readFileSync(join(ROOT, 'lib/tools', from[1]), 'utf8')
+    const found = new RegExp('const ' + named[1] + '\\s*=\\s*([\\s\\S]*?)\\n\\n').exec(imported)
+    return found ? literalText(found[1]) : ''
+  } catch {
+    return ''
+  }
 }
 
 function tools() {
@@ -178,7 +227,7 @@ const index = {
   license: 'GPL-3.0-only',
   layers: LAYERS,
   modules: modules(),
-  tools: tools().map((tool) => ({ ...tool, errors: codeUse(tool.module) })),
+  tools: tools().map((tool) => ({ name: tool.name, description: tool.description, params: tool.params, module: tool.module, errors: codeUse(tool.module) })),
 }
 
 function layerTable() {
@@ -299,7 +348,46 @@ function countDocs() {
   ]
 }
 
-/** docs/tools.md: the header count and the per-tool table, both derived. */
+/**
+ * One tool's one-line purpose.
+ *
+ * Some tools' hand-written lines had become their action names run together
+ * ("statustogglereload", "appsfindactivate"), which reads as nothing. The
+ * description's first sentence is what the tool is for, so it is derived.
+ */
+function purposeOf(tool) {
+  const text = String(tool.description ?? '').trim()
+  if (text === '') return '—'
+  const end = text.indexOf('. ')
+  return end === -1 ? text : text.slice(0, end + 1)
+}
+
+/**
+ * One tool's parameter table.
+ *
+ * The value column lists six values and names the rest: eleven actions in one
+ * cell is unreadable in a terminal, and the count is what a reader needs.
+ */
+function paramTable(tool) {
+  if (tool.params.length === 0) return null
+  // The caller keeps the header: returning it again printed the header twice.
+  const lines = []
+  for (const param of tool.params) {
+    const values =
+      param.values.length === 0
+        ? '—'
+        : param.values.length <= 6
+          ? param.values.map((value) => '`' + value + '`').join(' ')
+          : param.values.slice(0, 6).map((value) => '`' + value + '`').join(' ') + ' …(' + param.values.length + ')'
+    const description = String(param.description ?? '').replace(/\|/g, '\\|')
+    lines.push(
+      '| `' + param.name + '` | ' + (param.type || '—') + ' | ' + (param.required ? '是' : '—') + ' | ' + values + ' | ' + description + ' |',
+    )
+  }
+  return { lines: lines.join('\n') }
+}
+
+/** docs/tools.md: the header count, the per-tool table and the parameter tables, all derived. */
 function toolsDoc() {
   const n = counts()
   let text = readFileSync(join(ROOT, 'docs/tools.md'), 'utf8')
@@ -316,6 +404,31 @@ function toolsDoc() {
     /(## 一览\n\n\| 工具 \| action 数 \| 参数数 \| 源码 \|\n\| --- \| --- \| --- \| --- \|\n)([\s\S]*?)(\n\n## )/,
     (match, head, body, tail) => head + rows + tail,
   )
+  // The purpose line is derived: the hand-written one had degraded into the
+  // action names run together, so the tool said nothing about what it is for.
+  for (const tool of index.tools) {
+    const pattern = new RegExp('(## `' + tool.name + '`\\n\\n- \\*\\*用途\\*\\*：)[^\\n]*')
+    text = text.replace(pattern, (match, head) => head + purposeOf(tool))
+  }
+  // Each parameter table is derived as well: a hand-written row dropped what
+  // followed the first double quote, so a documented example vanished.
+  for (const tool of index.tools) {
+    const table = paramTable(tool)
+    if (!table) continue
+    const pattern = new RegExp(
+      '(## `' + tool.name + '`\\n\\n(?:[^\\n]*\\n)*?\\| 参数 \\| 类型 \\| 必填 \\| 取值 \\| 说明 \\|\\n\\| --- \\| --- \\| --- \\| --- \\| --- \\|\\n)(?:\\|[^\\n]*\\n)*',
+    )
+    text = text.replace(pattern, (match, head) => head + table.lines + '\n')
+  }
+  // Each tool's own action line is derived too: the table above was updated
+  // by hand and the body was left saying nine actions while eleven existed.
+  for (const tool of index.tools) {
+    const action = tool.params.find((param) => param.name === 'action')
+    if (!action || action.values.length === 0) continue
+    const line = action.values.map((value) => '`' + value + '`').join(' ')
+    const pattern = new RegExp('(## `' + tool.name + '`\\n\\n- \\*\\*用途\\*\\*：[^\\n]*\\n- \\*\\*action\\*\\*：)[^\\n]*')
+    text = text.replace(pattern, (match, head) => head + line)
+  }
   return { path: 'docs/tools.md', text }
 }
 

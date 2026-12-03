@@ -1241,6 +1241,7 @@
  "tools": [
   {
    "name": "hypr_a11y",
+   "description": "Read and operate the accessibility tree of any GTK, Qt or Firefox window: roles, labels, editable text, rectangles and centers in logical layout coordinates. \"apps\" shows every application with its toolkit, whether it is bridged, and the exact environment it needs; \"find\" selects by role/name/text/state/interface; \"activate\" invokes the element action (Action.DoAction) or falls back to focusing the window and pressing a key, and reports what changed; \"set-text\"/\"type\" write through EditableText; \"value\"/\"select\"/\"focus\"/\"scroll-to\"/\"links\"/\"table\"/\"document\"/\"attributes\" use the AT-SPI interfaces directly; \"wait\" blocks until a selector appears, disappears or changes state. Accessibility must be bridged per application: hypr_app reports the env and can relaunch the application with it (Firefox reads GNOME_ACCESSIBILITY at start-up).",
    "params": [
     {
      "name": "action",
@@ -1268,115 +1269,134 @@
       "attributes",
       "hover",
       "wait"
-     ]
+     ],
+     "description": "Operation to perform."
     },
     {
      "name": "app",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Restrict to one application name (case-insensitive substring)."
     },
     {
      "name": "role",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Restrict to a role substring, e.g. \"button\", \"entry\", \"menu item\", \"document web\"."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Text or /regex/ matched against role, name, description and editable text."
     },
     {
      "name": "state",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Match a state, e.g. \"checked\" or \"focused\" (false to require the opposite)."
     },
     {
      "name": "interface",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Match an interface, e.g. \"editable-text\", \"value\", \"table\", \"hypertext\"."
     },
     {
      "name": "depth",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum tree depth (default 12)."
     },
     {
      "name": "withRect",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "tree: read the geometry too (default true); false walks without a rect and is roughly twice as fast."
     },
     {
      "name": "maxNodes",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum nodes to inspect (default 600)."
     },
     {
      "name": "index",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Which match to use when several are equally good (default 0)."
     },
     {
      "name": "path",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Act on one exact node from inspect/find (its path), so a scroll or a re-render cannot pick another."
     },
     {
      "name": "actionName",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "activate: the accessibility action to invoke, e.g. \"click\" or \"press\"."
     },
     {
      "name": "active",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep the focused tab/document only (Firefox holds every tab in one tree)."
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "set-text/type: the text to write."
     },
     {
      "name": "replace",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "type: replace the existing text instead of inserting (default false)."
     },
     {
      "name": "value",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "value: a new range value to set."
     },
     {
      "name": "selected",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "select: the child index to select."
     },
     {
      "name": "all",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "select: select every child."
     },
     {
      "name": "clear",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "select: clear the selection first."
     },
     {
      "name": "to",
@@ -1390,49 +1410,57 @@
       "up",
       "down",
       "anywhere"
-     ]
+     ],
+     "description": "scroll-to: where to scroll."
     },
     {
      "name": "row",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "table: the row to read."
     },
     {
      "name": "column",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "table: the column to read."
     },
     {
      "name": "roles",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "text: keep only these roles, e.g. [\"label\",\"push button\",\"text\"]."
     },
     {
      "name": "bandPx",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "text: y tolerance in pixels when joining one visual line (default 6)."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "text/tables: maximum lines or tables (default 2000 / 10)."
     },
     {
      "name": "maxRows",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "tables: maximum rows per table (default 200)."
     },
     {
      "name": "enable",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "ensure: turn the accessibility switch on when it is off (default true)."
     },
     {
      "name": "mode",
@@ -1444,13 +1472,15 @@
       "gone",
       "state",
       "name"
-     ]
+     ],
+     "description": "wait: what to wait for (default appear)."
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "wait: deadline in milliseconds (default 5000, max 60000)."
     }
    ],
    "module": "lib/tools/a11y.js",
@@ -1462,6 +1492,7 @@
   },
   {
    "name": "hypr_act",
+   "description": "Perform a desktop action directly: volume, microphone, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power. Each action is implemented against the system backend that exists (wpctl/pamixer, playerctl, brightnessctl, rfkill, swaync, awww, Hyprland itself), so no keybinding is needed or read - a keybinding is personal, the action is not. Use action \\\"capabilities\\\" to see what this machine supports. \\\"history\\\" returns one semantic record per UI action this plugin performed (window, control label, role, outcome, and the URL / row count / selection that mattered), with a text snapshot taken before a destructive click; \\\"undo\\\" puts back the newest value this plugin wrote into a field (a textarea's old text, a checkbox state, a select option) and reports anything the server already acted on as not undoable. Nothing is written to disk.",
    "params": [
     {
      "name": "action",
@@ -1516,49 +1547,57 @@
       "suspend",
       "poweroff",
       "reboot"
-     ]
+     ],
+     "description": "The action to perform."
     },
     {
      "name": "step",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Volume step in percent (default 5) or brightness step (default 10)."
     },
     {
      "name": "percent",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Absolute level for volume-set, brightness-set and kbd-brightness-set."
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "notify: the notification body."
     },
     {
      "name": "title",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "notify: the notification title."
     },
     {
      "name": "icon",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "notify: icon name such as info, ok, warning or error."
     },
     {
      "name": "timeout",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "notify: how long the notification stays, in ms (default 3000)."
     },
     {
      "name": "path",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "wallpaper-set: image path; wallpaper-random: directory to pick from."
     },
     {
      "name": "mode",
@@ -1569,7 +1608,8 @@
       "region",
       "window",
       "active"
-     ]
+     ],
+     "description": "screenshot: what to capture (default full)."
     },
     {
      "name": "destination",
@@ -1579,109 +1619,127 @@
       "clipboard",
       "file",
       "both"
-     ]
+     ],
+     "description": "screenshot: where the image goes (default clipboard)."
     },
     {
      "name": "delay",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "screenshot: seconds to wait first (default 0)."
     },
     {
      "name": "launcher",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun)."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "launcher: text to type into the open launcher."
     },
     {
      "name": "pick",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "launcher: confirm the filtered entry with Return. Return only runs the highlighted entry, so the reply reports accepted (Return used and the launcher closed) and launched (a new window actually appeared); with neither, look at the desktop instead of trusting the filter."
     },
     {
      "name": "close",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "launcher: close a running launcher instead of opening one."
     },
     {
      "name": "grace",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "screen-lock: seconds before authentication is required."
     },
     {
      "name": "device",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard)."
     },
     {
      "name": "layout",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "keyboard-layout: next, prev, or a layout index such as 0 or 1 (default next)."
     },
     {
      "name": "amount",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "dismiss-notification: how many of the newest to dismiss (omit for every one)."
     },
     {
      "name": "sample",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "color-pick: average over a square of this size (default 1 pixel)."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "history: how many records to return (default 50, newest first)."
     },
     {
      "name": "only",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "history: keep one action name, e.g. click, fill or press."
     },
     {
      "name": "status",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "history: keep one outcome, e.g. ok, blocked or unverified."
     },
     {
      "name": "seq",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "history: read one record by its seq."
     },
     {
      "name": "sinceSeq",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "history: only records newer than this seq."
     },
     {
      "name": "snapshot",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "history: include the pre-click text snapshots (default true)."
     },
     {
      "name": "dry",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "undo: report what would be reverted without writing anything."
     }
    ],
    "module": "lib/tools/act.js",
@@ -1691,6 +1749,7 @@
   },
   {
    "name": "hypr_app",
+   "description": "Explain and fix the accessibility bridge of GTK, Qt and Firefox applications. \"status\" lists every application with its toolkit, whether it is bridged and the exact environment it needs; \"enable\"/\"disable\" flip org.a11y.Status IsEnabled at runtime (recorded in the ledger, so hypr_config restore-runtime puts it back); \"env-for\" returns the environment one toolkit needs and why; \"relaunch\" restarts an application with that environment and, with a11y:true, adds the switch its stack needs to expose a tree (--force-renderer-accessibility for Electron/CEF, GNOME_ACCESSIBILITY for Gecko); \"probe-webview\" reports whether the WebKit remote inspector is reachable, and never pretends a WebKitGTK web view is exposed over AT-SPI when it is not.",
    "params": [
     {
      "name": "action",
@@ -1703,13 +1762,15 @@
       "env-for",
       "relaunch",
       "probe-webview"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Application name or a process-name substring, e.g. \"firefox\"."
     },
     {
      "name": "toolkit",
@@ -1723,31 +1784,36 @@
       "firefox",
       "gecko",
       "webkitgtk"
-     ]
+     ],
+     "description": "env-for: the toolkit to explain."
     },
     {
      "name": "args",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "relaunch: an explicit command line (default: the running one)."
     },
     {
      "name": "a11y",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "relaunch: add the switch the stack needs to expose a tree — --force-renderer-accessibility for Electron/CEF, GNOME_ACCESSIBILITY for Gecko."
     },
     {
      "name": "host",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "probe-webview: the inspector host to test (default 127.0.0.1)."
     },
     {
      "name": "port",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "probe-webview: the inspector port to test (default 9222)."
     }
    ],
    "module": "lib/tools/app.js",
@@ -1757,6 +1823,7 @@
   },
   {
    "name": "hypr_bar",
+   "description": "Read the status bar (waybar/polybar) and control it. \"status\" lists every bar layer with its geometry and every module label, description and clickable centre read through AT-SPI; \"toggle\" hides or shows the bar (Waybar SIGUSR1); \"reload\" reloads it (SIGUSR2). Hiding the bar gives a clean full-screen capture.",
    "params": [
     {
      "name": "action",
@@ -1766,7 +1833,8 @@
       "status",
       "toggle",
       "reload"
-     ]
+     ],
+     "description": ""
     }
    ],
    "module": "lib/tools/bar.js",
@@ -1776,6 +1844,7 @@
   },
   {
    "name": "hypr_browser",
+   "description": "Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: \"status\" reports whether the agent is reachable and where the profile is; \"enable\" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; \"text\"/\"find\"/\"tree\" return what the page says and every actionable element with an id; \"click\"/\"fill\"/\"type\"/\"key\"/\"select-option\"/\"check\"/\"scroll\"/\"hover\" act on one element and report whether anything changed; \"wait\" waits for text, an element state or an idle page. A control whose label means delete/remove/reset is refused without confirm:true.",
    "params": [
     {
      "name": "action",
@@ -1807,85 +1876,99 @@
       "back",
       "forward",
       "prompt"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "port",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Remote Agent port (default browser.port, 9222)."
     },
     {
      "name": "profile",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Firefox profile directory (default: auto-detected)."
     },
     {
      "name": "confirm",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Allow enable (restart Firefox) and a destructive click."
     },
     {
      "name": "force",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "enable: restart even when the agent already answers (clears a session another client holds)."
     },
     {
      "name": "url",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "open: the URL to navigate to. enable: the page to reopen."
     },
     {
      "name": "tab",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Tab selector: an index, a title substring or a URL substring."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep elements whose label/value contains this text."
     },
     {
      "name": "role",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep elements with this role, e.g. button, textbox, link, checkbox."
     },
     {
      "name": "index",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Which match to use when several are equally good (default 0)."
     },
     {
      "name": "id",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Element id from hypr_browser find or hypr_read (el:<n>:<m>)."
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "fill/type: the text to write. wait: the text to wait for."
     },
     {
      "name": "value",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "select-option: the option value or label."
     },
     {
      "name": "key",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "key: the key to press, e.g. Enter, Escape, Tab, Ctrl+S."
     },
     {
      "name": "mode",
@@ -1897,55 +1980,64 @@
       "idle",
       "visible",
       "gone"
-     ]
+     ],
+     "description": "wait: what to wait for."
     },
     {
      "name": "deltaY",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: vertical pixels (positive scrolls down)."
     },
     {
      "name": "deltaX",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: horizontal pixels."
     },
     {
      "name": "maxLines",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum text lines to return (default 120)."
     },
     {
      "name": "maxElements",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum elements to return (default 80)."
     },
     {
      "name": "expression",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "evaluate: a JavaScript expression evaluated in the page (allowed unless browser.allowEval is false)."
     },
     {
      "name": "accept",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "prompt: accept (default true) or dismiss the native dialog."
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Deadline in milliseconds (default 8000)."
     },
     {
      "name": "full",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Return the whole page instead of the filtered view."
     }
    ],
    "module": "lib/tools/browser.js",
@@ -1956,6 +2048,7 @@
   },
   {
    "name": "hypr_capture",
+   "description": "Capture the Hyprland screen and return the image itself to image-capable models. Captures run at scale 1 by default (one image pixel equals one logical layout pixel) and report frame {x,y,w,h}, so a pixel (px,py) maps to the layout coordinate (frame.x + px, frame.y + py) used by hypr_input. Targets: monitor, window, region or all.",
    "params": [
     {
      "name": "target",
@@ -1966,37 +2059,43 @@
       "window",
       "region",
       "all"
-     ]
+     ],
+     "description": "Capture target (default monitor)."
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Monitor name (target monitor)."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window selector (target window)."
     },
     {
      "name": "region",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Logical rectangle (target region)."
     },
     {
      "name": "scale",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Output scale 0.05-1 (default 1); use \"native\" via native_scale."
     },
     {
      "name": "native_scale",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Capture at the monitor native scale instead of 1:1 logical."
     },
     {
      "name": "format",
@@ -2006,31 +2105,36 @@
       "jpeg",
       "png",
       "webp"
-     ]
+     ],
+     "description": "Image format (default jpeg)."
     },
     {
      "name": "quality",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Encoder quality 1-100 (default 80)."
     },
     {
      "name": "attach",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Return the image to the model (default: when the routed model accepts images)."
     },
     {
      "name": "save",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep a copy in the plugin cache (default true)."
     },
     {
      "name": "path",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Also write the image to this absolute path."
     }
    ],
    "module": "lib/tools/capture.js",
@@ -2040,6 +2144,7 @@
   },
   {
    "name": "hypr_clipboard",
+   "description": "Read or write the Wayland text clipboard. \"get\" returns the current text (capped), \"set\" replaces it, and \"paste\" writes text and pastes it into the focused window (or an explicit one) with Ctrl+V (Ctrl+Shift+V in terminals). \"history\" lists cliphist entries, \"decode\" returns one entry in full, \"types\" lists the offered MIME types.",
    "params": [
     {
      "name": "action",
@@ -2052,25 +2157,29 @@
       "history",
       "decode",
       "types"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Text for set/paste."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window selector for paste (default focused window)."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum characters returned by get (default 4000)."
     },
     {
      "name": "method",
@@ -2080,19 +2189,22 @@
       "auto",
       "keys",
       "clipboard"
-     ]
+     ],
+     "description": "Typing method for paste (default auto)."
     },
     {
      "name": "id",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "decode: cliphist entry id."
     },
     {
      "name": "primary",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Read or write the PRIMARY selection instead of the clipboard."
     }
    ],
    "module": "lib/tools/clipboard.js",
@@ -2104,6 +2216,7 @@
   },
   {
    "name": "hypr_config",
+   "description": "Read and change Hyprland configuration at runtime. \"get\"/\"set\" use the Lua config manager (dotted paths such as \"general.gaps_in\" or \"scrolling.column_width\"); \"describe\" searches all 400+ options with their current values; \"rules\" registers window/workspace/layer/monitor rules (window rules are applied to existing windows immediately); \"bind\"/\"unbind\"/\"binds\" manage key combinations; \"reload\" reloads the config; \"errors\" reports parse errors.",
    "params": [
     {
      "name": "action",
@@ -2121,37 +2234,43 @@
       "errors",
       "global",
       "submap"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "path",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Dotted config path for get/set, e.g. general.gaps_in; global: the shortcut name (\"app:name\"); submap: the submap name (empty leaves it)."
     },
     {
      "name": "value",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "New value for \"set\" (number, string, boolean, table or gradient)."
     },
     {
      "name": "values",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Nested config table for \"set\" (applied in one call)."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Substring filter for \"describe\"."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum describe results (default 30)."
     },
     {
      "name": "kind",
@@ -2162,43 +2281,50 @@
       "workspace",
       "layer",
       "monitor"
-     ]
+     ],
+     "description": "Rule kind for \"rules\"."
     },
     {
      "name": "rule",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Rule table: window {match={...}, ...effects}, workspace {workspace=..., ...}, layer, monitor."
     },
     {
      "name": "keys",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Key combination for bind/unbind, e.g. \"SUPER+SHIFT+T\"."
     },
     {
      "name": "dispatcher",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Dispatcher path below hl.dsp, e.g. \"exec_cmd\", \"window.close\", \"focus\"."
     },
     {
      "name": "dispatcher_args",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Dispatcher argument (table or string)."
     },
     {
      "name": "bind_options",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "hl.bind options: {repeating, locked, release, non_consuming, auto_consuming, transparent, ignore_mods, long_press, mouse, description}."
     },
     {
      "name": "full",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "reload: perform a full config reset."
     }
    ],
    "module": "lib/tools/config.js",
@@ -2209,6 +2335,7 @@
   },
   {
    "name": "hypr_events",
+   "description": "Read the Hyprland event stream or wait for one matching event before acting. \"recent\" returns buffered events; \"wait\" resolves the moment an event matches (no polling) and can attach a fresh snapshot. A timeout returns matched:false instead of an error. Events are the socket2 names (openwindow, closewindow, activewindow, workspacev2, focusedmonv2, movewindowv2, windowtitlev2, fullscreen, pin, urgent, submap, openlayer, custom, ...).",
    "params": [
     {
      "name": "action",
@@ -2218,43 +2345,50 @@
       "recent",
       "wait",
       "send"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Event name (optionally a prefix, e.g. \"window\".)"
     },
     {
      "name": "match",
      "type": "object",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Field filters applied to the event payload."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "recent: maximum events (default 20)."
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "wait: timeout in milliseconds (default 5000, max 120000)."
     },
     {
      "name": "snapshot",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "wait: include a snapshot of the active window/workspace on match (default true)."
     },
     {
      "name": "data",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "send: the event payload delivered to every client listening on the socket (hyprland emits it as \"custom>data\")."
     }
    ],
    "module": "lib/tools/events.js",
@@ -2266,6 +2400,7 @@
   },
   {
    "name": "hypr_exec",
+   "description": "Launch an application (through Hyprland so window rules apply, or directly with argv to learn its pid), optionally wait for its window, and push a Hyprland notification. The wait is event driven and returns the opened window snapshot. Also the compositor-level switches no other tool covers: force_renderer_reload (a screen-size or scale change that the layout did not notice), force_idle and release_input_capture (drop an input grab a stuck client holds), and no_op.",
    "params": [
     {
      "name": "action",
@@ -2278,49 +2413,57 @@
       "force_idle",
       "release_input_capture",
       "no_op"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "command",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Shell command for \"run\" (executed through the compositor)."
     },
     {
      "name": "argv",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Direct argv for \"run\" (no shell; returns the pid)."
     },
     {
      "name": "env",
      "type": "object",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Environment for the launched program, e.g. {GTK_MODULES: \"gail:atk-bridge\"} to expose accessibility."
     },
     {
      "name": "rules",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window rules applied to the launched window: {workspace, float, move, size, no_initial_focus, ...}."
     },
     {
      "name": "wait",
      "type": "object",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Wait for the launched window."
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Notification text."
     },
     {
      "name": "durationMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Notification duration (default 3000)."
     },
     {
      "name": "icon",
@@ -2337,25 +2480,29 @@
       "confused",
       "question",
       "ok"
-     ]
+     ],
+     "description": "Notification icon (default info)."
     },
     {
      "name": "color",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Notification color (0 for the icon default)."
     },
     {
      "name": "font_size",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "seconds",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "force_idle: how long to stay idle before the renderer is forced (default 0)."
     }
    ],
    "module": "lib/tools/exec.js",
@@ -2367,6 +2514,7 @@
   },
   {
    "name": "hypr_help",
+   "description": "Return this plugin embedded Hyprland reference: coordinate model, dispatcher table, window/workspace rules, event names, selector grammar and the per-layout message vocabulary. Call it before using an unfamiliar dispatcher, layout message or rule effect instead of guessing.",
    "params": [
     {
      "name": "topic",
@@ -2382,7 +2530,8 @@
       "events",
       "selectors",
       "layouts"
-     ]
+     ],
+     "description": "Reference section (default all)."
     }
    ],
    "module": "lib/tools/help.js",
@@ -2390,6 +2539,7 @@
   },
   {
    "name": "hypr_input",
+   "description": "Inject real input into Hyprland. pointer moves/clicks/drags/scrolls the shared cursor through a Wayland virtual pointer (exactly like a physical mouse: hit testing, focus, window dragging and client delivery all apply). key sends key combinations, text types characters (ASCII through key events, anything else through the clipboard and restores the previous clipboard). Coordinates are logical layout pixels, the same space as hypr_capture frames.",
    "params": [
     {
      "name": "action",
@@ -2400,7 +2550,8 @@
       "key",
       "text",
       "scroll"
-     ]
+     ],
+     "description": "Required unless target names an element, which implies activate."
     },
     {
      "name": "kind",
@@ -2419,31 +2570,36 @@
       "clear-drag",
       "corner",
       "pass"
-     ]
+     ],
+     "description": "Pointer gesture (action \"pointer\")."
     },
     {
      "name": "at",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "clearDrag",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "click: cancel a drag-and-drop stuck in the compositor first (it silently drops every button)."
     },
     {
      "name": "corner",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "corner: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right (default 0)."
     },
     {
      "name": "button",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "click/down/up/drag: left, right, middle, side, extra, forward, back, task, or an evdev code such as 272."
     },
     {
      "name": "axis",
@@ -2452,7 +2608,8 @@
      "values": [
       "vertical",
       "horizontal"
-     ]
+     ],
+     "description": "scroll: which axis (default vertical)."
     },
     {
      "name": "source",
@@ -2463,97 +2620,92 @@
       "finger",
       "continuous",
       "wheel_tilt"
-     ]
+     ],
+     "description": "scroll: what produced it. wheel sends discrete notches (default); finger/continuous send one smooth vector then a stop, as a touchpad does."
     },
     {
      "name": "steps",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: wheel notches (default 1, max 50); drag: interpolation steps."
     },
     {
      "name": "intervalMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: gap between notches in ms (default 12). binds:scroll_event_delay drops a wheel bind when two scrolls are closer than 300 ms, so use 350+ to fire a wheel bind."
     },
     {
      "name": "value",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: touchpad units for one continuous vector (default 15 per notch)."
     },
     {
      "name": "stop",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: send the axis stop a touchpad reports (default true for finger/continuous)."
     },
     {
      "name": "modifiers",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "click/down/up/drag: keyboard keys to hold during it, e.g. [\"SUPER\"] to move a window with a left drag."
     },
     {
      "name": "durationMs",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "drag: how long the drag takes (default 500, 0 places instantly)."
     },
     {
      "name": "from",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Drag start point."
     },
     {
      "name": "to",
      "type": "",
      "required": false,
-     "values": []
-    },
-    {
-     "name": "button",
-     "type": "string",
-     "required": false,
-     "values": []
+     "values": [],
+     "description": "Drag end point."
     },
     {
      "name": "count",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Click count (1-3)."
     },
     {
      "name": "dx",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Horizontal scroll amount per notch."
     },
     {
      "name": "dy",
      "type": "number",
      "required": false,
-     "values": []
-    },
-    {
-     "name": "steps",
-     "type": "integer",
-     "required": false,
-     "values": []
-    },
-    {
-     "name": "durationMs",
-     "type": "number",
-     "required": false,
-     "values": []
+     "values": [],
+     "description": "Vertical scroll amount per notch (positive scrolls down)."
     },
     {
      "name": "keys",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Key combination such as \"SUPER+SHIFT+Q\" or \"CTRL+c\"."
     },
     {
      "name": "mode",
@@ -2563,19 +2715,22 @@
       "tap",
       "down",
       "up"
-     ]
+     ],
+     "description": "Key mode (default tap)."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window selector used as the key target (default focused window)."
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Text to type (action \"text\")."
     },
     {
      "name": "method",
@@ -2585,37 +2740,43 @@
       "auto",
       "keys",
       "clipboard"
-     ]
+     ],
+     "description": "Typing method (default auto)."
     },
     {
      "name": "target",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Element id from hypr_read (el:<n>:<m>), or a text/name/role selector such as \"button:保存\". Clicking it names the control instead of a coordinate."
     },
     {
      "name": "confirm",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Allow an element whose label is destructive (删除/清空/退出/…). Without it such a click is refused and nothing happens."
     },
     {
      "name": "expect",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "After the action, wait until this text appears on screen (up to timeoutMs) and report verified."
     },
     {
      "name": "expectGone",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "After the action, wait until this text disappears and report verified."
     },
     {
      "name": "verify",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Verify the action landed (default true for target clicks)."
     }
    ],
    "module": "lib/tools/input.js",
@@ -2629,6 +2790,7 @@
   },
   {
    "name": "hypr_keys",
+   "description": "Understand the Hyprland configuration of whoever owns this session, then use it. \"configs\" discovers every readable config (lua and hyprlang, for this and other users) with its purpose and bind count; \"scripts\" lists the user scripts with what they do and which tools they drive; \"list\" returns the binds with a human description; \"press\" runs what a bind does (a destructive one, which closes or kills, needs confirm:true); \"script\" runs one of the user scripts. Use it to learn a machine-specific workflow; standard actions live in hypr_act.",
    "params": [
     {
      "name": "action",
@@ -2640,49 +2802,57 @@
       "press",
       "scripts",
       "script"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "config",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Restrict to one config path or file name, e.g. hyprland.lua."
     },
     {
      "name": "combo",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "press: the combo to run, e.g. \"SUPER + SHIFT + N\"."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "list: filter by combo or description substring."
     },
     {
      "name": "script",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "script: the script file name, e.g. WallpaperSelect.sh."
     },
     {
      "name": "args",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "script: space-separated arguments, e.g. \"--inc\"."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "list/scripts: maximum rows (default 200)."
     },
     {
      "name": "confirm",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "press/script: allow a destructive binding or script (one that closes, kills, locks, powers off or cuts connectivity)."
     }
    ],
    "module": "lib/tools/keys.js",
@@ -2694,6 +2864,7 @@
   },
   {
    "name": "hypr_layout",
+   "description": "Inspect and drive the window layout. \"state\" reports the default layout and each workspace layout; \"set\" assigns a layout (dwindle, master, scrolling, monocle, lua:<name>) to a workspace or globally; \"message\" sends a layout message such as \"splitratio 0.6\", \"colresize +0.1\", \"orientationtop\", \"cyclenext\" or \"togglesplit\"; \"scroll\" moves through the scrolling tape (focus-based, so focus survives); \"help\" returns the per-layout reference.",
    "params": [
     {
      "name": "action",
@@ -2705,25 +2876,29 @@
       "message",
       "scroll",
       "help"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "layout",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "dwindle, master, scrolling, monocle, or lua:<name>."
     },
     {
      "name": "workspace",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Workspace selector for \"set\" (omit to change the default layout)."
     },
     {
      "name": "message",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Layout message for \"message\"."
     },
     {
      "name": "direction",
@@ -2732,19 +2907,22 @@
      "values": [
       "left",
       "right"
-     ]
+     ],
+     "description": "scroll: which way to move through the tape."
     },
     {
      "name": "columns",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "scroll: how many columns to move (default 1)."
     },
     {
      "name": "layout_opts_direction",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "For \"set\": scrolling direction or master orientation (layout_opts)."
     }
    ],
    "module": "lib/tools/layout.js",
@@ -2755,6 +2933,7 @@
   },
   {
    "name": "hypr_lock",
+   "description": "Inspect and control the session lock. \"status\" reports whether the session is locked, which lock clients run and which layers are mapped; \"lock\" launches the lock client (optionally with --grace seconds); \"clear\" clears a CRASHED lockscreen only, which Hyprland refuses while a live lock client holds the seat. Clearing a live lock requires the safety.allowUnlock option and is never an authentication bypass.",
    "params": [
     {
      "name": "action",
@@ -2764,19 +2943,22 @@
       "status",
       "lock",
       "clear"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "grace",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "lock: seconds before authentication is required (hyprlock --grace)."
     },
     {
      "name": "command",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "lock: explicit lock command (default \"hyprlock\")."
     }
    ],
    "module": "lib/tools/lock.js",
@@ -2787,6 +2969,7 @@
   },
   {
    "name": "hypr_look",
+   "description": "Look at the Hyprland desktop the way a human would: a sharp capture of one monitor, window or region, optionally zoomed (point filter, no invented detail), with a labelled coordinate grid and a crosshair at the pointer. The grid labels are logical layout coordinates, so any point maps back with layout = frame.xy + imagePixel / zoom. Use tiles to split a wide area into readable pieces, then act with hypr_input.",
    "params": [
     {
      "name": "target",
@@ -2797,37 +2980,43 @@
       "window",
       "region",
       "all"
-     ]
+     ],
+     "description": "Area to look at (default monitor)."
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Monitor name for target monitor."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window selector for target window."
     },
     {
      "name": "region",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Logical rectangle for target region."
     },
     {
      "name": "zoom",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Magnification 1-8 (capped so the image stays readable, default 1)."
     },
     {
      "name": "grid",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Draw ruler ticks and coordinate labels (default true)."
     },
     {
      "name": "gridStyle",
@@ -2836,67 +3025,78 @@
      "values": [
       "ticks",
       "lines"
-     ]
+     ],
+     "description": "ticks (default) mark the edges without covering content; lines draw the full grid."
     },
     {
      "name": "gridStep",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Grid spacing in logical pixels (default: about 1/8 of the area)."
     },
     {
      "name": "markers",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Hollow rings at logical points, to see where a click will land."
     },
     {
      "name": "rectangles",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Outlines at logical rectangles, e.g. a window or a target area."
     },
     {
      "name": "measure",
      "type": "object",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Draw a line between two logical points and report the distance."
     },
     {
      "name": "probe",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Sample these logical points from the raw capture and return their colours, unaffected by grid, cursor or markers."
     },
     {
      "name": "decorate",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Draw overlays at all (default true); false returns the raw capture for pixel-critical work."
     },
     {
      "name": "maxEdge",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Longest image edge in pixels (default 1800, max 4096): a bigger value allows more magnification but the harness may downscale it."
     },
     {
      "name": "cursor",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Draw a crosshair at the pointer (default true)."
     },
     {
      "name": "tiles",
      "type": "object",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Split the area into tiles, each returned as its own image."
     },
     {
      "name": "quality",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "JPEG quality 1-100 (default 85)."
     },
     {
      "name": "format",
@@ -2905,31 +3105,36 @@
      "values": [
       "jpeg",
       "png"
-     ]
+     ],
+     "description": "Image format (default jpeg)."
     },
     {
      "name": "cursorImage",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Include the compositor cursor image in the capture (grim -c)."
     },
     {
      "name": "clean",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Hide bars while capturing, then restore them, for an unobstructed view."
     },
     {
      "name": "attach",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Return the image to the model (default: when the routed model accepts images)."
     },
     {
      "name": "save",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep a copy in the plugin cache (default false)."
     }
    ],
    "module": "lib/tools/look.js",
@@ -2939,12 +3144,14 @@
   },
   {
    "name": "hypr_lua",
+   "description": "Run a Lua function body inside Hyprland persistent Lua state (the same state as the user config). Use \"return\" to produce a value; every hl.* API is available (hl.dsp, hl.get_*, hl.config, hl.monitor, hl.window_rule, hl.bind, hl.on, hl.timer, hl.layout.register, ...). Two helpers are injected: _dsh.win/ws/mon/dev/layer(object) expand a Hyprland object into a plain table, and _dsh.encode(value) serializes one. This is the escape hatch for anything the typed tools do not cover; it is refused in dry-run mode.",
    "params": [
     {
      "name": "code",
      "type": "string",
      "required": true,
-     "values": []
+     "values": [],
+     "description": "Lua function body. Use \"return <value>\" to yield a result."
     }
    ],
    "module": "lib/tools/lua.js",
@@ -2954,6 +3161,7 @@
   },
   {
    "name": "hypr_monitor",
+   "description": "Focus, power and configure Hyprland monitors. \"configure\" applies a monitor rule (mode, position, scale, transform, mirror, disabled, reserved_area, vrr, bitdepth, cm) exactly like hl.monitor(); \"dpms\" turns a monitor off/on the screensaver way; \"fake_output\" creates or removes a headless output for testing or remote streaming.",
    "params": [
     {
      "name": "action",
@@ -2965,13 +3173,15 @@
       "dpms",
       "configure",
       "fake_output"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Output name (eDP-1, DP-1) or \"desc:...\" description prefix."
     },
     {
      "name": "dpms",
@@ -2981,67 +3191,78 @@
       "on",
       "off",
       "toggle"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "mode",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Mode: preferred, highres, highrr, maxwidth, WxH@Hz, or \"modeline ...\"."
     },
     {
      "name": "position",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Position: auto, auto-right, auto-left, auto-up, auto-down, or \"x,y\"."
     },
     {
      "name": "scale",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Scale factor or \"auto\"."
     },
     {
      "name": "transform",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Transform 0-7."
     },
     {
      "name": "mirror",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Output to mirror."
     },
     {
      "name": "disabled",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "reserved_area",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Reserved area: integer or css gaps \"top right bottom left\"."
     },
     {
      "name": "vrr",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "VRR mode -1..3."
     },
     {
      "name": "bitdepth",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "cm",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Color management preset."
     },
     {
      "name": "backend",
@@ -3051,25 +3272,29 @@
       "headless",
       "wayland",
       "auto"
-     ]
+     ],
+     "description": "Backend for fake_output create."
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Fake output name."
     },
     {
      "name": "remove",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Remove a fake output instead of creating it."
     },
     {
      "name": "screenshot",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     }
    ],
    "module": "lib/tools/monitor.js",
@@ -3080,36 +3305,42 @@
   },
   {
    "name": "hypr_overview",
+   "description": "Summarise the desktop in one image: every visible window is captured, scaled into a thumbnail with its class and title burned in, and montaged into a grid. Cells carry the window geometry so a cell can be turned into a click. Use it to orient yourself before acting; use hypr_look for detail.",
    "params": [
     {
      "name": "maxWindows",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Windows to include (default 6, max 12)."
     },
     {
      "name": "columns",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Grid columns (default 2 or 3)."
     },
     {
      "name": "quality",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "JPEG quality 1-100 (default 80)."
     },
     {
      "name": "attach",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Return the image to the model (default: when the routed model accepts images)."
     },
     {
      "name": "save",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep a copy in the plugin cache (default false)."
     }
    ],
    "module": "lib/tools/overview.js",
@@ -3117,36 +3348,42 @@
   },
   {
    "name": "hypr_pixel",
+   "description": "Read the exact composited colour at a logical coordinate, or the average colour of a rectangle. Cheap way to verify state that a tree cannot express: a toggle that turns green, a border that turns red, an overlay that dims. Values come from a real grim capture, so blur, opacity and gamma are included.",
    "params": [
     {
      "name": "x",
      "type": "number",
      "required": true,
-     "values": []
+     "values": [],
+     "description": "Logical x."
     },
     {
      "name": "y",
      "type": "number",
      "required": true,
-     "values": []
+     "values": [],
+     "description": "Logical y."
     },
     {
      "name": "w",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Rectangle width for an average sample (default 1)."
     },
     {
      "name": "h",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Rectangle height for an average sample (default 1)."
     },
     {
      "name": "points",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Sample up to 64 logical points in one capture; each gets its own colour."
     }
    ],
    "module": "lib/tools/pixel.js",
@@ -3156,6 +3393,7 @@
   },
   {
    "name": "hypr_read",
+   "description": "Read the screen as text instead of pixels: visible lines in reading order, the actionable elements with an id, their role, label, state and rectangle, and any table as headers plus rows. Call this before hypr_capture: a line answers \"what does this toast say\" and an element id answers \"click that button\" without guessing a coordinate. Each element id (el:<n>:<m>) is accepted by hypr_input target and by hypr_wait.",
    "params": [
     {
      "name": "target",
@@ -3164,67 +3402,78 @@
      "values": [
       "screen",
       "window"
-     ]
+     ],
+     "description": "What to read (default screen)."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window selector for target window (default: the active window)."
     },
     {
      "name": "app",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Application name to read, e.g. firefox."
     },
     {
      "name": "sources",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Which sources to use (default [\"a11y\"])."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep only lines and elements containing this text (case-insensitive)."
     },
     {
      "name": "roles",
      "type": "array",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Keep only these roles, e.g. [\"push button\"]."
     },
     {
      "name": "tables",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Include tables (default true)."
     },
     {
      "name": "maxLines",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum text lines to return (default 120)."
     },
     {
      "name": "maxElements",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum elements to return (default 80, 0 skips them)."
     },
     {
      "name": "depth",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum tree depth (default 18)."
     },
     {
      "name": "maxNodes",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum nodes to walk (default 4000)."
     }
    ],
    "module": "lib/tools/read.js",
@@ -3232,6 +3481,7 @@
   },
   {
    "name": "hypr_state",
+   "description": "Read Hyprland desktop state: version, monitors (logical boxes), workspaces, windows, active window/workspace, layer surfaces, input devices, key binds, submap, cursor position, config errors, loaded plugins, animation configuration, workspace rules, window decorations, global shortcuts, per-workspace layouts and synthetic-input availability. Every rectangle is a logical-layout rectangle; the same space used by hypr_capture frames and hypr_input coordinates. Use raw.command to reach any other hyprctl read command.",
    "params": [
     {
      "name": "what",
@@ -3261,25 +3511,29 @@
       "pointer",
       "instances",
       "raw"
-     ]
+     ],
+     "description": "State sections to return. Defaults to [\"summary\"]."
     },
     {
      "name": "window",
      "type": "object",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Filter for the windows section."
     },
     {
      "name": "limit",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Maximum number of windows to return (default 100, max 500)."
     },
     {
      "name": "raw",
      "type": "object",
      "required": true,
-     "values": []
+     "values": [],
+     "description": "Raw hyprctl read command, used with what:[\"raw\"]."
     }
    ],
    "module": "lib/tools/state.js",
@@ -3289,6 +3543,7 @@
   },
   {
    "name": "hypr_tray",
+   "description": "Read and drive the tray (status notifier) icons a bar hosts, and the menus they own. A synthetic click on a tray icon reaches the bar widget, so an application-owned menu never opens from it: \"status\" lists every registered item with its menu object path; \"menu\" reads one item\\'s menu tree as entries with ids; \"click\" triggers one entry by id, which is what picking it in the menu does. Tray items without a dbusmenu, and items whose program opens no window, say so.",
    "params": [
     {
      "name": "action",
@@ -3298,31 +3553,36 @@
       "status",
       "menu",
       "click"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "item",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Tray item selector: title substring, item id, registered name, or \"active\" for the active one. Omit for the first."
     },
     {
      "name": "id",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "click: the dbusmenu entry id to trigger (from \"menu\")."
     },
     {
      "name": "label",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "click: the entry label instead of \"id\" — an id is rebuilt on every menu read, a label is not."
     },
     {
      "name": "all",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "status: read every item\\'s menu as well, not just the list."
     }
    ],
    "module": "lib/tools/tray.js",
@@ -3332,6 +3592,7 @@
   },
   {
    "name": "hypr_wait",
+   "description": "Wait without polling by hand: \"settle\" captures the screen (or one region) repeatedly and resolves once the pixels stop changing, which is what a rendering application or an animation needs; \"window\" waits for a window selector to appear and returns it; \"gone\" waits for it to disappear; \"layer\"/\"layer-gone\" wait for a layer surface such as rofi, wofi or fuzzel, which are launchers rather than windows. A timeout is a normal settled:false / matched:false answer.",
    "params": [
     {
      "name": "action",
@@ -3347,55 +3608,64 @@
       "text",
       "modal",
       "value"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "settle: monitor name (default focused monitor)."
     },
     {
      "name": "region",
      "type": "object",
      "required": true,
-     "values": []
+     "values": [],
+     "description": "settle: logical rectangle to watch instead of the whole monitor."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "window/gone: window selector to wait for."
     },
     {
      "name": "namespace",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "layer/layer-gone: layer namespace, e.g. rofi, wofi or fuzzel."
     },
     {
      "name": "app",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "a11y: restrict to one application name."
     },
     {
      "name": "role",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "a11y: role substring, e.g. button or document web."
     },
     {
      "name": "query",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "a11y: text or /regex/ matched against role, name and text."
     },
     {
      "name": "text",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "text/value: the literal text to wait for (or the value a field must read back)."
     },
     {
      "name": "mode",
@@ -3406,37 +3676,43 @@
       "disappear",
       "gone",
       "state"
-     ]
+     ],
+     "description": "a11y: what to wait for (default appear)."
     },
     {
      "name": "target",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "value: element id from hypr_read."
     },
     {
      "name": "value",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "value: the text the element must read back."
     },
     {
      "name": "timeoutMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Deadline in milliseconds (default 5000, max 60000)."
     },
     {
      "name": "intervalMs",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "settle: sampling interval (default 120ms)."
     },
     {
      "name": "stable",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "settle: consecutive identical frames required (default 2)."
     }
    ],
    "module": "lib/tools/wait.js",
@@ -3446,6 +3722,7 @@
   },
   {
    "name": "hypr_window",
+   "description": "Operate one Hyprland window: focus, close, kill, float, fullscreen (and read its state), pin, pseudo-tile, center, move, resize, swap, cycle, bring to top, swallow, tag, groups, z-order, dynamic properties (read and write) and signals. Coordinate moves/resizes target floating windows, are eased by default (160 ms easeOutCubic) and always finish at the exact target. Tiled windows are position-owned by the layout; move them between workspaces/monitors or use hypr_layout for column/split changes.",
    "params": [
     {
      "name": "action",
@@ -3481,43 +3758,50 @@
       "toggle_swallow",
       "group_lock_active",
       "get_prop"
-     ]
+     ],
+     "description": "Operation to perform."
     },
     {
      "name": "window",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "x",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Target x (move) or width (resize), in logical layout pixels."
     },
     {
      "name": "y",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Target y (move) or height (resize), in logical layout pixels."
     },
     {
      "name": "relative",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Treat x/y as a delta."
     },
     {
      "name": "workspace",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Destination workspace selector (move)."
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Destination monitor name (move)."
     },
     {
      "name": "direction",
@@ -3528,19 +3812,22 @@
       "right",
       "up",
       "down"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "follow",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Follow the window when moving to another workspace/monitor (default true)."
     },
     {
      "name": "group_aware",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "into_group",
@@ -3551,7 +3838,8 @@
       "right",
       "up",
       "down"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "into_or_create_group",
@@ -3562,7 +3850,8 @@
       "right",
       "up",
       "down"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "out_of_group",
@@ -3573,7 +3862,8 @@
       "right",
       "up",
       "down"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "verb",
@@ -3583,7 +3873,8 @@
       "toggle",
       "enable",
       "disable"
-     ]
+     ],
+     "description": "Tri-state verb for float/fullscreen/pin/pseudo/group_lock."
     },
     {
      "name": "fullscreen_mode",
@@ -3592,85 +3883,99 @@
      "values": [
       "fullscreen",
       "maximized"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "layout_aware",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Use the layout fullscreen handler (scrolling supports it)."
     },
     {
      "name": "target",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Other window selector for swap."
     },
     {
      "name": "next",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "prev",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "index",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "forward",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "all",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "prop",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "set_prop / get_prop: the dynamic property name."
     },
     {
      "name": "value",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "signal",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "tag",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     },
     {
      "name": "animate",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Ease coordinate moves/resizes (default true; floating windows only)."
     },
     {
      "name": "durationMs",
      "type": "number",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Easing duration in milliseconds (default 160)."
     },
     {
      "name": "easing",
@@ -3679,13 +3984,15 @@
      "values": [
       "easeOutCubic",
       "linear"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "screenshot",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     }
    ],
    "module": "lib/tools/window.js",
@@ -3697,6 +4004,7 @@
   },
   {
    "name": "hypr_workspace",
+   "description": "Switch, create, rename and move Hyprland workspaces, move windows between them, swap two monitors\\' workspaces, toggle named special (scratchpad) workspaces and renumber a workspace. Workspaces are referenced by name or id; special workspaces use \"special:name\" when a normal workspace selector is expected.",
    "params": [
     {
      "name": "action",
@@ -3711,55 +4019,64 @@
       "swap_monitors",
       "toggle_special",
       "change_id"
-     ]
+     ],
+     "description": ""
     },
     {
      "name": "workspace",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Workspace name/id, or \"special:name\" where a workspace selector is expected."
     },
     {
      "name": "name",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "New name (rename) or special-workspace name (toggle_special)."
     },
     {
      "name": "monitor",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Target monitor name."
     },
     {
      "name": "monitor2",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Second monitor for swap_monitors."
     },
     {
      "name": "window",
      "type": "string",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Window selector for move_window (default activewindow)."
     },
     {
      "name": "follow",
      "type": "boolean",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "Follow the window when moving it (default true)."
     },
     {
      "name": "id",
      "type": "integer",
      "required": false,
-     "values": []
+     "values": [],
+     "description": "New numeric id (change_id)."
     },
     {
      "name": "screenshot",
      "type": "",
      "required": false,
-     "values": []
+     "values": [],
+     "description": ""
     }
    ],
    "module": "lib/tools/workspace.js",
