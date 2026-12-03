@@ -3,7 +3,7 @@
  *
  * The platform field keeps it off macOS and Windows; this keeps it off a Linux
  * desktop that runs another compositor, and proves the refusal is a clear message
- * rather than 25 tools that all fail.
+ * rather than 26 tools that all fail.
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'

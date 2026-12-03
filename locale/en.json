@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Hyprland Control",
-    "description": "Computer-use for Hyprland: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and workspaces, sample pixels, wait on state. 25 tools, no keybinds. Linux only."
+    "description": "Computer-use for Hyprland: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and workspaces, sample pixels, wait on state. 26 tools, no keybinds. Linux only."
   }
 }

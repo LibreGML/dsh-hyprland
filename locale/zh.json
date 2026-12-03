@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Hyprland 桌面控制",
-    "description": "Hyprland 的电脑操作能力：读屏幕文字与元素 id、按身份点击、经 WebDriver BiDi 驱动 Firefox 页面、排布窗口与工作区、采样像素、等待状态。25 个工具，不依赖快捷键。仅限 Linux。"
+    "description": "Hyprland 的电脑操作能力：读屏幕文字与元素 id、按身份点击、经 WebDriver BiDi 驱动 Firefox 页面、排布窗口与工作区、采样像素、等待状态。26 个工具，不依赖快捷键。仅限 Linux。"
   }
 }
