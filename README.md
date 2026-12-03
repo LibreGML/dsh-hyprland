@@ -45,7 +45,7 @@ ordered by how soon that loop needs it.
 | Tool | Actions | Returns |
 | --- | --- | --- |
 | `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
-| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate |
+| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate; over `capture.maxBytes` fails with `CAPTURE_TOO_LARGE` |
 | `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
 | `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
 

@@ -15,7 +15,7 @@
 | `BROWSER_TIMEOUT` | 页面无应答或等待超时 | `lib/browser/transport.js` | 调大 `browser.timeoutMs`，或等页面稳定 |
 | `BROWSER_UNAVAILABLE` | 调试端口没有应答 | `lib/browser/transport.js` | Firefox 没带 `--remote-debugging-port`；用 `enable` 重启 |
 | `CAPTURE_FAILED` | 截图失败 | `lib/desktop/act.js` `lib/desktop/capture.js` `lib/desktop/look.js` …(6) | grim 不存在、区域无效或合成器拒绝 |
-| `CAPTURE_TOO_LARGE` | 截图超过 `capture.maxBytes` | — | 已声明但当前没有抛出点：超限走 `CAPTURE_FAILED`；要区分大小限制需先在 `lib/desktop/capture.js` 抛它 |
+| `CAPTURE_TOO_LARGE` | 截图超过 `capture.maxBytes` | `lib/desktop/capture.js` | 调大 `capture.maxBytes`、调小 `capture.scale`，或只截一个区域 |
 | `DRY_RUN` | `dryRun` 下拒绝执行写操作 | `lib/service.js` `lib/tools/lua.js` | 关掉 `dryRun` 再执行 |
 | `EVENTS_DISCONNECTED` | 事件流断开且未重连 | `lib/hypr/events.js` | S2 socket 关闭；正在重连，或实例已退出 |
 | `HYPRLAND_ACTION_FAILED` | 动作执行失败 | `lib/desktop/act.js` `lib/desktop/keys.js` `lib/desktop/shell.js` …(12) | 合成器接受了请求但返回失败；消息带原因 |

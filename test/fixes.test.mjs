@@ -3,6 +3,7 @@
  */
 import test from 'node:test'
 import { parseKeyCombo } from '../lib/hypr/text.js'
+import { capture } from '../lib/desktop/capture.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { actionFailureCode, cleanActionError } from '../lib/hypr/errors.js'
@@ -337,4 +338,20 @@ test('a pure modifier is a key combination', () => {
   }
   assert.equal(parseKeyCombo('SUPER').key, '', 'a pure modifier must send an empty key')
   assert.equal(parseKeyCombo('SUPER').mods, 'SUPER')
+})
+
+test('a capture over capture.maxBytes reports CAPTURE_TOO_LARGE', async () => {
+  // The code was declared, documented as "no throw site exists", and the size
+  // limit fell through to CAPTURE_FAILED: a caller saw "the screen cannot be
+  // read" when the screen had been read and was simply too large.
+  const socket = process.env.XDG_RUNTIME_DIR + '/' + process.env.WAYLAND_DISPLAY
+  if (!process.env.WAYLAND_DISPLAY) return
+  await assert.rejects(
+    () => capture({ waylandSocket: socket, env: process.env, format: 'png', maxBytes: 1024 }),
+    (error) => {
+      assert.equal(error.code, 'CAPTURE_TOO_LARGE')
+      assert.match(error.message, /capture\.maxBytes/)
+      return true
+    },
+  )
 })
