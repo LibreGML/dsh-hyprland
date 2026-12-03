@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **366** 个导出，来自 **78** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **371** 个导出，来自 **79** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -107,6 +107,8 @@
 | `decodeMozLz4` | `lib/browser/sessionstore.js` |
 | `DEFAULT_MAX_CAPTURE_BYTES` | `lib/core/config.js` |
 | `defaultRecordingDir` | `lib/desktop/record.js` |
+| `DEPENDENCIES` | `lib/core/dependency.js` |
+| `dependencyMessage` | `lib/core/dependency.js` |
 | `describe` | `lib/desktop/keys.js` |
 | `DESCRIBE_DECLARATION` | `lib/browser/dom.js` |
 | `DESCRIBE_SOURCE` | `lib/browser/dom.js` |
@@ -126,6 +128,7 @@
 | `EVENT_HELP` | `lib/help.js` |
 | `expandExpression` | `lib/desktop/keys.js` |
 | `fail` | `lib/core/errors.js` |
+| `failMissing` | `lib/core/dependency.js` |
 | `fileSize` | `lib/desktop/record.js` |
 | `FILL_SOURCE` | `lib/browser/dom.js` |
 | `filterWindows` | `lib/hypr/state.js` |
@@ -142,6 +145,7 @@
 | `guard` | `lib/safety/risk.js` |
 | `guard` | `lib/tools/helpers.js` |
 | `hasHyprland` | `lib/index.js` |
+| `hasProgram` | `lib/core/dependency.js` |
 | `HELP` | `lib/help.js` |
 | `historyAvailable` | `lib/core/clipboard.js` |
 | `hover` | `lib/a11y/actions.js` |
@@ -192,6 +196,7 @@
 | `matchWindow` | `lib/a11y.js` |
 | `media` | `lib/desktop/act.js` |
 | `mediaStatus` | `lib/desktop/act.js` |
+| `missingDependencies` | `lib/core/dependency.js` |
 | `monitorLogicalBox` | `lib/hypr/state.js` |
 | `MUTATIONS_SOURCE` | `lib/browser/dom.js` |
 | `name` | `lib/index.js` |
@@ -391,6 +396,7 @@
 - `lib/core/change-feed.js` → `ChangeFeed`
 - `lib/core/clipboard.js` → `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry`
 - `lib/core/config.js` → `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir`
+- `lib/core/dependency.js` → `DEPENDENCIES` `dependencyMessage` `failMissing` `hasProgram` `missingDependencies`
 - `lib/core/device-note.js` → `noteDeviceState` `knownDeviceState` `knownDevices`
 - `lib/core/errors.js` → `Code` `HyprlandError` `fail` `formatError`
 - `lib/core/registry.js` → `ElementRegistry`

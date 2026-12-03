@@ -18,7 +18,7 @@
 | `CAPTURE_TOO_LARGE` | 截图超过 `capture.maxBytes` | `lib/desktop/capture.js` | 调大 `capture.maxBytes`、调小 `capture.scale`，或只截一个区域 |
 | `DRY_RUN` | `dryRun` 下拒绝执行写操作 | `lib/service.js` `lib/tools/lua.js` | 关掉 `dryRun` 再执行 |
 | `EVENTS_DISCONNECTED` | 事件流断开且未重连 | `lib/hypr/events.js` | S2 socket 关闭；正在重连，或实例已退出 |
-| `HYPRLAND_ACTION_FAILED` | 动作执行失败 | `lib/desktop/act.js` `lib/desktop/audio.js` `lib/desktop/keys.js` …(13) | 合成器接受了请求但返回失败；消息带原因 |
+| `HYPRLAND_ACTION_FAILED` | 动作执行失败 | `lib/desktop/act.js` `lib/desktop/audio.js` `lib/desktop/keys.js` …(12) | 合成器接受了请求但返回失败；消息带原因 |
 | `HYPRLAND_ERROR` | hyprctl 命令失败 | `lib/hypr/client.js` | 退出码非 0；消息带 stderr |
 | `HYPRLAND_LUA_ERROR` | Lua 执行失败 | `lib/hypr/client.js` | `hypr_lua` 的代码抛错或语法错；消息带 Lua 原文 |
 | `HYPRLAND_NOT_FOUND` | 没有可用的 Hyprland 实例 | `lib/hypr/instance.js` | 找不到实例签名或 socket；检查 Hyprland 是否在跑、`$XDG_RUNTIME_DIR` 是否正确 |
@@ -29,14 +29,14 @@
 | `INPUT_UNAVAILABLE` | 没有可用的输入通道 | `lib/desktop/act.js` `lib/desktop/audio.js` `lib/desktop/tray.js` …(6) | `input.enabled` 为 false，或 virtual pointer / AT-SPI 不可用 |
 | `INTERNAL` | 插件内部错误 | `lib/desktop/act.js` `lib/desktop/shell.js` `lib/hypr/client.js` …(6) | 上述都不匹配；带消息与堆栈报 issue |
 | `INVALID_ARGUMENT` | 参数不合法或缺失 | `lib/a11y/session.js` `lib/browser/session.js` `lib/desktop/act.js` …(39) | 按 [tools.md](./tools.md) 的参数表修正；这是最常见的错误 |
-| `NOT_SUPPORTED` | 本机或本版本不支持该动作 | `lib/desktop/act.js` `lib/desktop/keys.js` `lib/desktop/record.js` …(7) | 例如 Qt 应用没有导出无障碍、某个键位没有对应编码 |
+| `NOT_SUPPORTED` | 缺少必需的外部程序（`grim` / `wf-recorder` / `wl-copy` / `ffprobe` / `slurp` / `playerctl` / `brightnessctl` / `rfkill` / `awww` / `wofi` / `fuzzel` …） | `lib/core/dependency.js` `lib/desktop/act.js` `lib/desktop/keys.js` …(8) | 例如 Qt 应用没有导出无障碍、某个键位没有对应编码 |
 | `STALE_ELEMENT` | 元素 id 已失效 | `lib/browser/session.js` | 控件已不在页面；重新 `hypr_browser { action: "find" }` 或 `hypr_read` 取新 id |
 | `WINDOW_NOT_FOUND` | 按选择器找不到窗口 | `lib/desktop/act.js` `lib/desktop/look.js` `lib/desktop/tray.js` …(8) | 选择器不匹配任何窗口；先用 `hypr_state` 或 `hypr_window` 列出 |
 
 ## 按类别的排查顺序
 
 1. **参数错**（`INVALID_ARGUMENT`）：先对照 [tools.md](./tools.md) 的参数表，90% 的报告是这一条。
-2. **环境错**（`HYPRLAND_NOT_FOUND` / `A11Y_UNAVAILABLE` / `INPUT_UNAVAILABLE` / `BROWSER_UNAVAILABLE`）：先确认宿主在跑、工具在装。
+2. **环境错**（`HYPRLAND_NOT_FOUND` / `A11Y_UNAVAILABLE` / `INPUT_UNAVAILABLE` / `BROWSER_UNAVAILABLE` / `NOT_SUPPORTED`）：先跑 `hypr_act` 的 `capabilities` action，它列出每个缺失的程序与安装命令；缺 `grim` / `wf-recorder` / `wl-copy` 时，错误消息本身就带 `sudo pacman -S …`。
 3. **策略错**（`BLOCKED` / `DRY_RUN`）：看 `safety.*` 与 `dryRun`，**不要为了通过而加 `confirm: true`**。
 4. **时序错**（`STALE_ELEMENT` / `BROWSER_BUSY` / `BROWSER_TIMEOUT`）：重新读一次页面或等状态，而不是重试同一个 id。
 5. **未知**（`INTERNAL`）：带 `code` 与消息开 issue。

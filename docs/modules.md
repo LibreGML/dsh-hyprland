@@ -57,6 +57,7 @@
 | `lib/core/change-feed.js` | `ChangeFeed` | — |
 | `lib/core/clipboard.js` | `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` | — |
 | `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |
+| `lib/core/dependency.js` | `DEPENDENCIES` `dependencyMessage` `failMissing` `hasProgram` `missingDependencies` | `./errors.js` |
 | `lib/core/device-note.js` | `noteDeviceState` `knownDeviceState` `knownDevices` | — |
 | `lib/core/errors.js` | `Code` `HyprlandError` `fail` `formatError` | — |
 | `lib/core/index.js` | 副作用注册 | `./errors.js` `./config.js` `./state-cache.js` `./change-feed.js` `./registry.js` `./action-log.js` `./clipboard.js` `./device-note.js` |
@@ -78,7 +79,7 @@
 | `lib/hypr/recover.js` | `recoverState` | `../core/device-note.js` |
 | `lib/hypr/rules.js` | `writeWindowRule` `writeWorkspaceRule` `writeLayerRule` `writeMonitorRule` `writeBind` `removeBind` `configGet` `configSet` `configSetMany` | `./lua.js` `./ledger.js` |
 | `lib/hypr/state.js` | `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readDecorations` `readGlobalShortcuts` `readStatus` `readOption` `filterWindows` | `../core/errors.js` |
-| `lib/hypr/text.js` | `parseKeyCombo` `characterPayload` `encodeText` `pressKeys` `typeAscii` `waylandEnv` `readClipboard` `writeClipboard` `pasteClipboard` `isTerminalClass` `typeText` `clearDrag` | `./lua.js` `../core/errors.js` |
+| `lib/hypr/text.js` | `parseKeyCombo` `characterPayload` `encodeText` `pressKeys` `typeAscii` `waylandEnv` `readClipboard` `writeClipboard` `pasteClipboard` `isTerminalClass` `typeText` `clearDrag` | `./lua.js` `../core/errors.js` `../core/dependency.js` |
 
 ### `wayland`
 
@@ -116,15 +117,15 @@
 
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
-| `lib/desktop/act.js` | `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` `./audio.js` |
+| `lib/desktop/act.js` | `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/dependency.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` `./audio.js` |
 | `lib/desktop/audio.js` | `parseWpctlList` `parseWpctlInspect` `parseWpctlVolumeLine` `parsePactlShort` `parsePactlDetail` `audioBackend` `listAudioDevices` `resolveAudioDevice` `setDefaultAudioDevice` `audioStatus` `changeAudioVolume` | `../core/errors.js` `./act.js` |
-| `lib/desktop/capture.js` | `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures` | `../core/errors.js` |
+| `lib/desktop/capture.js` | `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures` | `../core/errors.js` `../core/dependency.js` |
 | `lib/desktop/index.js` | 副作用注册 | `./act.js` `./keys.js` `./shell.js` `./capture.js` `./look.js` `./overview.js` `./pixel.js` |
 | `lib/desktop/keys.js` | `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript` | `../core/errors.js` `../hypr/lua.js` |
 | `lib/desktop/look.js` | `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
-| `lib/desktop/record.js` | `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` | `../core/errors.js` `./act.js` |
+| `lib/desktop/record.js` | `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` | `../core/errors.js` `../core/dependency.js` `./act.js` |
 | `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
 | `lib/desktop/tray.js` | `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus` | `./act.js` `../core/errors.js` |
 
@@ -137,7 +138,7 @@
 | `lib/tools/app.js` | `createAppTool` | `../a11y/session.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/bar.js` | `createBarTool` | `../desktop/shell.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/browser.js` | `createBrowserTool` | `../browser/activate.js` `../core/action-log.js` `../browser/dom.js` `../browser/session.js` `../core/errors.js` `../safety/risk.js` `./helpers.js` |
-| `lib/tools/capture.js` | `createCaptureTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/capture.js` | `createCaptureTool` | `../core/errors.js` `../core/dependency.js` `./helpers.js` |
 | `lib/tools/clipboard.js` | `createClipboardTool` | `../hypr/text.js` `../core/clipboard.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/config.js` | `createConfigTool` | `../hypr/dispatch.js` `../hypr/ledger.js` `../hypr/rules.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/events.js` | `createEventsTool` | `../core/errors.js` `./helpers.js` |

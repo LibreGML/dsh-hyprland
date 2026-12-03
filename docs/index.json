@@ -238,6 +238,21 @@
    "imports": []
   },
   {
+   "path": "lib/core/dependency.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/dependency",
+   "exports": [
+    "DEPENDENCIES",
+    "dependencyMessage",
+    "failMissing",
+    "hasProgram",
+    "missingDependencies"
+   ],
+   "imports": [
+    "./errors.js"
+   ]
+  },
+  {
    "path": "lib/core/device-note.js",
    "layer": "core",
    "purpose": "dsh-hyprland/core/device-note",
@@ -341,6 +356,7 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../core/dependency.js",
     "../core/device-note.js",
     "../hypr/ledger.js",
     "../hypr/lua.js",
@@ -381,7 +397,8 @@
     "pruneCaptures"
    ],
    "imports": [
-    "../core/errors.js"
+    "../core/errors.js",
+    "../core/dependency.js"
    ]
   },
   {
@@ -490,6 +507,7 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../core/dependency.js",
     "./act.js"
    ]
   },
@@ -744,7 +762,8 @@
    ],
    "imports": [
     "./lua.js",
-    "../core/errors.js"
+    "../core/errors.js",
+    "../core/dependency.js"
    ]
   },
   {
@@ -938,6 +957,7 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../core/dependency.js",
     "./helpers.js"
    ]
   },
@@ -2280,7 +2300,6 @@
    ],
    "module": "lib/tools/clipboard.js",
    "errors": [
-    "HYPRLAND_ACTION_FAILED",
     "INPUT_FAILED",
     "INVALID_ARGUMENT"
    ]

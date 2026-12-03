@@ -160,11 +160,12 @@ test('reading an app reads that app\'s window', () => {
   assert.match(read, /No window has class/)
 })
 
-test('the install hint belongs only to a missing binary', () => {
+test('a missing grim is NOT_SUPPORTED, not a capture that failed', () => {
   const capture = readFileSync(new URL('../lib/desktop/capture.js', import.meta.url), 'utf8')
-  const body = capture.slice(capture.indexOf('if (!result.ok)'), capture.indexOf('let data = result.data'))
-  assert.match(body, /const missing = /)
-  assert.match(body, /\+ \(missing \?/)
+  // grim missing used to be reported as CAPTURE_FAILED, which told a caller
+  // the screen refused to be captured when nothing had tried.
+  assert.match(capture, /if \(!\(await hasProgram\(grimPath/)
+  assert.ok(capture.includes('failMissing(' + String.fromCharCode(39) + 'grim' + String.fromCharCode(39) + ')'), 'no failMissing grim')
 })
 
 test('a documented action is never rejected as unknown', () => {

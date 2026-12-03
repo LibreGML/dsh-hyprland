@@ -63,7 +63,7 @@
   "scripts": {
     "docs": "node scripts/gen-docs.mjs",
     "docs:check": "node scripts/gen-docs.mjs --check",
-    "test": "node --test test/",
+    "test": "node --test --test-force-exit test/",
     "test:perf": "node --test --test-force-exit test/perf/",
     "smoke": "node scripts/smoke.mjs",
     "acceptance": "node scripts/acceptance.mjs --yes",
