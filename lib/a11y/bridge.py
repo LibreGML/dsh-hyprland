@@ -861,7 +861,14 @@ def op_tree(args):
         if scoped is not None:
             start, offsets = scoped
         entries = []
-        walk(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
+        # A tree of a few hundred nodes is one D-Bus round trip per node: the
+        # cheap walk (no extents) halves it, and extents are only read when a
+        # caller asked for them, because a rect is what a click needs and not
+        # what a read does.
+        if args.get("withRect", True):
+            walk(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
+        else:
+            walk_cheap(start, Atspi, 0, {"depth": depth, "nodes": nodes, "appKey": app_key(app)}, entries, [app["index"]] + offsets)
         for entry in entries:
             entry["app"] = app["name"]
             entry["pid"] = app["pid"]

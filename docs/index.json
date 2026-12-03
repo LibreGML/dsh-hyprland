@@ -1291,6 +1291,12 @@
      "values": []
     },
     {
+     "name": "withRect",
+     "type": "boolean",
+     "required": false,
+     "values": []
+    },
+    {
      "name": "maxNodes",
      "type": "integer",
      "required": false,

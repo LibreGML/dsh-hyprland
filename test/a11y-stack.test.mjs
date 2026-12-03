@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { homedir } from 'node:os'
 import { STACK, stackOf } from '../lib/core/app-stack.js'
 
 /**
@@ -11,6 +14,26 @@ import { STACK, stackOf } from '../lib/core/app-stack.js'
  * a failure, not a skip: a skipped case is how "the tree is empty" stays
  * unnoticed.
  */
+/**
+ * Clear OBS's crash sentinel.
+ *
+ * OBS writes one sentinel file per run and treats a leftover one as "the program
+ * did not shut down", so the next start opens a Crash Detected dialog instead of
+ * the main window: a test that killed the previous instance saw 14 nodes and no
+ * controls. Removing the sentinels is what lets the dialog stay away.
+ */
+function clearObsSentinels() {
+  const directory = join(homedir(), '.config', 'obs-studio', '.sentinel')
+  if (!existsSync(directory)) return
+  for (const entry of readdirSync(directory)) {
+    try {
+      rmSync(join(directory, entry), { force: true })
+    } catch {
+      /* a sentinel that cannot be removed is left for the next run */
+    }
+  }
+}
+
 const CASES = [
   { name: 'obs', command: 'obs', env: { QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' }, stack: STACK.QT_WIDGETS, minNodes: 300, role: 'panel' },
   { name: 'wpsoffice', command: '/usr/bin/wps', env: { QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' }, stack: STACK.QT_WIDGETS, minNodes: 30 },
@@ -41,6 +64,7 @@ print(json.dumps(bridge.op_tree({'app': '` + app + String.raw`', 'depth': 10, 'm
 
 for (const scenario of CASES) {
   test(scenario.name + ' is read through its own stack', async () => {
+    if (scenario.stack === STACK.QT_WIDGETS && scenario.name === 'obs') clearObsSentinels()
     const child = spawn(scenario.command, [], {
       stdio: 'ignore',
       detached: true,

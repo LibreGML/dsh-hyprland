@@ -1,0 +1,169 @@
+import { after, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { homedir } from 'node:os'
+import { apply } from '../lib/index.js'
+import { closeBridges } from '../lib/a11y/client.js'
+
+// The resident python bridge is a child process: close every bridge once the
+// file is done, so the test process can exit instead of waiting on a live pipe.
+after(() => closeBridges())
+
+/**
+ * Performance of a real tree read.
+ *
+ * A tree of a few hundred nodes is one D-Bus round trip per node, and an agent
+ * reads it repeatedly: the first read must stay under the bar, a repeat read
+ * inside the cache window must not walk again, and a read past the window must
+ * walk (so a change is not hidden). Every case runs against one launched OBS,
+ * because a separately launched application per assertion is how a test file
+ * takes longer than its own timeout.
+ */
+// 306 nodes × a D-Bus round trip per property measured 1.8 s here; the bar
+// leaves room for a busy compositor.
+const FULL_MS = 2600
+// A cached read must not walk: 20 ms is the tool call itself.
+const CACHED_MS = 20
+const TTL_MS = 200
+
+/**
+ * Clear OBS's crash sentinel before launching it.
+ *
+ * A leftover sentinel makes OBS open a Crash Detected dialog instead of its main
+ * window, and the read then reports a handful of nodes with no controls. This is
+ * what the previous killed instance left behind, not something the plugin does.
+ */
+function clearObsSentinels() {
+  const directory = join(homedir(), '.config', 'obs-studio', '.sentinel')
+  if (!existsSync(directory)) return
+  for (const entry of readdirSync(directory)) {
+    try {
+      rmSync(join(directory, entry), { force: true })
+    } catch {
+      /* a sentinel that cannot be removed is left for the next run */
+    }
+  }
+}
+
+function tools() {
+  const registered = new Map()
+  apply(
+    {
+      logger: { info: () => {}, warn: () => {} },
+      tools: { register: (definition) => registered.set(definition.name, definition) },
+      inject: () => ({ dispose: () => {} }),
+      effect: () => ({ dispose: () => {} }),
+      attachments: undefined,
+      llm: undefined,
+    },
+    { instance: '', viewer: { enabled: false } },
+  )
+  return registered
+}
+
+test('a tree read is fast, cached, and expires', async () => {
+  const registered = tools()
+  const tool = registered.get('hypr_a11y')
+  const exec = { signal: new AbortController().signal }
+  clearObsSentinels()
+  const child = spawn('obs', [], { stdio: 'ignore', detached: true, env: { ...process.env, QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' } })
+  // A detached child would keep the test process alive after the assertions:
+  // unref drops it from the event loop, and the kill below stops the program.
+  child.unref()
+  try {
+    // The application appears on the bus when it appears: poll instead of
+    // waiting a guessed number of seconds.
+    let appeared = false
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      const apps = await tool.execute({ action: 'apps' }, exec).catch(() => ({ apps: [] }))
+      if ((apps.apps ?? []).some((app) => String(app.name).toLowerCase().includes('obs'))) {
+        appeared = true
+        break
+      }
+    }
+    assert.ok(appeared, 'obs never appeared on the accessibility bus')
+    await new Promise((resolve) => setTimeout(resolve, 600))
+
+    const count = (value) => (value.apps ?? []).reduce((total, app) => total + (app.elements?.length ?? 0), 0)
+
+    const cold = Date.now()
+    const first = await tool.execute({ action: 'tree', app: 'obs', depth: 10 }, exec)
+    const coldMs = Date.now() - cold
+    const firstNodes = count(first)
+    assert.ok(firstNodes >= 300, 'obs read ' + firstNodes + ' nodes')
+    assert.equal(first.cached, undefined)
+    assert.ok(coldMs <= FULL_MS, 'the first read took ' + coldMs + 'ms, over ' + FULL_MS)
+
+    const warm = Date.now()
+    const second = await tool.execute({ action: 'tree', app: 'obs', depth: 10 }, exec)
+    const warmMs = Date.now() - warm
+    assert.equal(second.cached, true)
+    assert.equal(count(second), firstNodes)
+    assert.ok(warmMs <= CACHED_MS, 'the cached read took ' + warmMs + 'ms, over ' + CACHED_MS)
+
+    // A different budget must not answer from the cache.
+    const shallow = await tool.execute({ action: 'tree', app: 'obs', depth: 2 }, exec)
+    assert.equal(shallow.cached, undefined, 'a different depth answered from the cache')
+    assert.ok(count(shallow) <= firstNodes, 'a shallower read reported more nodes')
+
+    // Past the TTL the walk runs again, so a change is visible.
+    await new Promise((resolve) => setTimeout(resolve, TTL_MS + 60))
+    const expired = await tool.execute({ action: 'tree', app: 'obs', depth: 10 }, exec)
+    assert.equal(expired.cached, undefined, 'a read past the TTL was still cached')
+    assert.equal(count(expired), firstNodes)
+  } finally {
+    try {
+      process.kill(-child.pid, 'SIGTERM')
+    } catch {
+      child.kill('SIGTERM')
+    }
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    // The resident python bridge is a child process: closing it is what lets
+    // the test process exit instead of waiting on a live pipe.
+    closeBridges()
+  }
+})
+
+test('a reader without geometry still reports every element', async () => {
+  const registered = tools()
+  const tool = registered.get('hypr_a11y')
+  const exec = { signal: new AbortController().signal }
+  clearObsSentinels()
+  const child = spawn('obs', [], { stdio: 'ignore', detached: true, env: { ...process.env, QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' } })
+  // A detached child would keep the test process alive after the assertions:
+  // unref drops it from the event loop, and the kill below stops the program.
+  child.unref()
+  try {
+    let appeared = false
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      const apps = await tool.execute({ action: 'apps' }, exec).catch(() => ({ apps: [] }))
+      if ((apps.apps ?? []).some((app) => String(app.name).toLowerCase().includes('obs'))) {
+        appeared = true
+        break
+      }
+    }
+    assert.ok(appeared, 'obs never appeared on the accessibility bus')
+    await new Promise((resolve) => setTimeout(resolve, 600))
+
+    // A cheap walk carries no rect: the elements must still be there, with the
+    // role and name and without geometry, instead of an empty list.
+    const value = await tool.execute({ action: 'tree', app: 'obs', depth: 10, withRect: false }, exec).catch((error) => ({ error: String(error.message) }))
+    assert.equal(value.error, undefined, String(value.error))
+    const elements = (value.apps ?? []).flatMap((app) => app.elements ?? [])
+    assert.ok(elements.length >= 300, 'a reader without geometry read ' + elements.length + ' elements')
+    assert.ok(elements.some((element) => element.role === 'panel'), 'no panel role without geometry')
+    assert.ok(elements.every((element) => element.logical === null), 'geometry was reported without a rect read')
+  } finally {
+    try {
+      process.kill(-child.pid, 'SIGTERM')
+    } catch {
+      child.kill('SIGTERM')
+    }
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    closeBridges()
+  }
+})
