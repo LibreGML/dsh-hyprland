@@ -50,42 +50,54 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 
 | 键 | 默认 | 取值 | 说明 |
 | --- | --- | --- | --- |
-| `instance` / `runtimeDir` / `waylandDisplay` | `''` | 字符串 | 留空自动发现 |
-| `timeouts.socket` | 2000 | 100–60000 | S1 请求超时 |
-| `timeouts.lua` | 3000 | 250–60000 | Lua 执行超时 |
-| `timeouts.capture` | 6000 | 500–60000 | 截图超时 |
-| `timeouts.spawn` | 10000 | 1000–120000 | 子进程超时 |
+| `instance` | `''` | 字符串 | Hyprland 签名，留空自动发现 |
+| `runtimeDir` | `''` | 路径 | 留空用 `XDG_RUNTIME_DIR` |
+| `waylandDisplay` | `''` | 字符串 | 留空自动发现 |
+| `timeouts.socket` | 2000 | 100–60000 | S1 请求超时（ms） |
+| `timeouts.lua` | 3000 | 250–60000 | Lua 执行超时（ms） |
+| `timeouts.capture` | 6000 | 500–60000 | 截图超时（ms） |
+| `timeouts.spawn` | 10000 | 1000–120000 | 子进程超时（ms） |
 | `events.buffer` | 500 | 50–5000 | 保留的事件条数 |
-| `events.reconnectMinMs` / `reconnectMaxMs` | 250 / 5000 | | 事件流重连退避 |
+| `events.reconnectMinMs` | 250 | 50–60000 | 事件流重连最小退避 |
+| `events.reconnectMaxMs` | 5000 | 250–120000 | 事件流重连最大退避 |
 | `input.enabled` | **true** | 布尔 | 关掉后不注入指针与键盘 |
-| `keys.config` | `''` | 路径 | 留空自动发现你的 Hyprland 配置 |
 | `capture.format` | `jpeg` | jpeg/png/webp | 截图格式 |
 | `capture.quality` | 80 | 1–100 | 编码质量 |
 | `capture.scale` | 1 | 0.05–1 | 输出缩放 |
+| `capture.dir` | `''` | 路径 | 留空用插件缓存目录 |
 | `capture.maxBytes` | 8388608 | 1024–64M | 超过即失败 |
-| `capture.keepFiles` | 50 | 0–1000 | 缓存保留张数 |
 | `capture.attach` | `auto` | auto/always/never | 模型支持图片才附图 |
+| `capture.keepFiles` | 50 | 0–1000 | 缓存保留张数 |
 | `viewer.enabled` | true | 布尔 | 实时查看器 |
-| `viewer.fps` / `scale` / `quality` | 5 / 0.5 / 60 | | 查看器画质 |
+| `viewer.fps` | 5 | 1–30 | 查看器帧率 |
+| `viewer.scale` | 0.5 | 0.1–1 | 查看器缩放 |
+| `viewer.quality` | 60 | 1–100 | 查看器质量 |
+| `keys.config` | `''` | 路径 | 留空自动发现你的 Hyprland 配置 |
 | `a11y.enabled` | true | 布尔 | 无障碍总开关 |
-| `a11y.allowWrite` / `allowRelaunch` / `autoEnable` | true / true / true | 布尔 | 写、重启、自动桥接 |
-| `a11y.python` / `timeoutMs` | `python3` / 8000 | | 桥进程 |
+| `a11y.allowWrite` | true | 布尔 | 允许写（set-text / type） |
+| `a11y.allowRelaunch` | true | 布尔 | 允许带 a11y 重启应用 |
+| `a11y.autoEnable` | true | 布尔 | 自动桥接新应用 |
+| `a11y.python` | `python3` | 路径 | 桥进程解释器 |
+| `a11y.timeoutMs` | 8000 | 500–60000 | 桥请求超时（ms） |
 | `browser.enabled` | true | 布尔 | Firefox 桥总开关 |
 | `browser.port` | 9222 | 1024–65535 | Remote Agent 端口 |
 | `browser.profile` | `''` | 路径 | 留空自动发现 |
 | `browser.allowRestart` | true | 布尔 | 允许 `enable` 重启 Firefox |
 | `browser.allowEval` | **true** | 布尔 | `evaluate` 默认可用 |
-| `browser.timeoutMs` / `settleMs` | 15000 / 500 | | 会话与点击后等待 |
+| `browser.timeoutMs` | 15000 | 1000–120000 | 会话操作超时（ms） |
+| `browser.settleMs` | 500 | 100–5000 | 点击后等待（ms） |
+| `perf.stateCacheMs` | 150 | 0–5000 | 状态缓存窗口（ms） |
+| `perf.captureCacheMs` | 200 | 0–5000 | 截图缓存窗口（ms） |
+| `perf.rssWarnMb` | 120 | 32–4096 | 内存预警（MiB） |
 | `safety.allowExit` | **false** | 布尔 | 退出 Hyprland |
 | `safety.allowKill` | **false** | 布尔 | SIGKILL 窗口 |
 | `safety.allowUnlock` | **false** | 布尔 | 清除活锁屏 |
 | `safety.allowPower` | **false** | 布尔 | suspend / poweroff / reboot |
 | `safety.allowBulkSelect` | **false** | 布尔 | 表头全选在 >1 行时不算破坏性 |
 | `safety.restoreOnStart` | true | 布尔 | 启动时恢复上次被杀的运行时改动 |
-| `perf.stateCacheMs` / `captureCacheMs` / `rssWarnMb` | 150 / 200 / 120 | | 缓存窗口与内存预警 |
 | `dryRun` | false | 布尔 | 只报告不执行 |
 
-**默认关闭的只有五项**：`safety.allowExit`、`allowKill`、`allowUnlock`、`allowPower`、`allowBulkSelect`。
+**默认关闭的只有五项**：`safety.allowExit`、`safety.allowKill`、`safety.allowUnlock`、`safety.allowPower`、`safety.allowBulkSelect`。
 `safety.confirmDestructive` 与 `safety.requireVerified` **不存在**：破坏性控件永远要求 `confirm: true`，`hypr_browser` 的写入永远校验。
 
 ## 4. 加一个工具的清单

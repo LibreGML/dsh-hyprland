@@ -139,3 +139,32 @@ test('the changelog documents every released version', () => {
   })
   assert.deepEqual(releases, sorted, 'CHANGELOG.md is not in descending version order')
 })
+
+test('the configuration table lists every key the source reads', () => {
+  const config = readFileSync(root + 'lib/core/config.js', 'utf8')
+  const dev = readFileSync(root + 'docs/developers.md', 'utf8')
+  const body = config.slice(config.indexOf('return {'), config.indexOf('\n  }\n}'))
+  // The table used to write "a11y.allowWrite / allowRelaunch / autoEnable",
+  // which hides two full paths from a caller that searches for them: every key
+  // is now listed with its whole dotted path.
+  const flat = []
+  const stack = []
+  for (const line of body.split('\n')) {
+    const open = /^\s{0,10}([a-zA-Z][A-Za-z0-9_]*):\s*\{\s*$/.exec(line)
+    if (open) {
+      stack.push(open[1])
+      continue
+    }
+    if (/^\s{0,10}\}/.test(line)) {
+      if (stack.length > 0) stack.pop()
+      continue
+    }
+    const entry = /^\s{0,10}([a-zA-Z][A-Za-z0-9_]*):\s*.+,\s*$/.exec(line)
+    if (entry) flat.push([...stack, entry[1]].join('.'))
+  }
+  const keys = [...new Set(flat)].filter((key) => key !== 'failureCodes')
+  assert.ok(keys.length >= 40, 'the source should read at least 40 keys, found ' + keys.length)
+  for (const key of keys) {
+    assert.ok(dev.includes('`' + key + '`'), 'developers.md has no row for ' + key)
+  }
+})
