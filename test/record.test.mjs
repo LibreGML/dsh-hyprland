@@ -124,7 +124,9 @@ test('a bad format, target or region is INVALID_ARGUMENT', async () => {
 
 test('a recording path is timestamped and unique', () => {
   const at = new Date(2026, 11, 3, 19, 30, 5)
-  assert.equal(recordingPath('/tmp', 'mp4', at), join('/tmp', 'recording-20261203-193005.mp4'))
+  // Milliseconds are part of the name: whole seconds let two starts in one
+  // second share a path, and the second overwrote the first file.
+  assert.equal(recordingPath('/tmp', 'mp4', at), join('/tmp', 'recording-20261203-193005-000.mp4'))
   const other = recordingPath('/tmp', 'mkv', new Date(2026, 11, 3, 19, 30, 6))
   assert.notEqual(other, recordingPath('/tmp', 'mkv', at))
   assert.equal(defaultRecordingDir({ XDG_VIDEOS_DIR: '/videos' }), '/videos')

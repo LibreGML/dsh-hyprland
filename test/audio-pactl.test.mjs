@@ -86,7 +86,7 @@ test('volume and mute reach pactl with the right arguments', async () => {
   // toggles, and an over-range percent clamps too.
   assert.ok(lines.includes('set-sink-volume 57 40%'), 'no absolute volume: ' + lines.join(' | '))
   assert.ok(lines.includes('set-sink-volume 57 58%'), 'no clamped delta from 53: ' + lines.join(' | '))
-  assert.ok(lines.includes('set-source-mute 58 toggle'), 'no mute: ' + lines.join(' | '))
+  assert.ok(lines.includes('set-source-mute 58 1'), 'no mute: ' + lines.join(' | '))
   assert.ok(lines.includes('set-sink-volume 57 0%'), 'no lower clamp: ' + lines.join(' | '))
   assert.ok(lines.includes('set-sink-volume 57 100%'), 'no upper clamp: ' + lines.join(' | '))
 })
