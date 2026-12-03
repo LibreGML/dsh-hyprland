@@ -9,7 +9,7 @@
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 把屏幕读成**文字与元素**而不是像素，按**元素身份**点击而不是坐标，通过 WebDriver BiDi 直接驱动
-**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。25 个工具，不依赖任何快捷键，不改动你的桌面配置。
+**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。26 个工具，不依赖任何快捷键，不改动你的桌面配置。
 
 ---
 
@@ -39,6 +39,7 @@
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
 | `hypr_state` | `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | 读取按事件代数缓存，不靠定时器 |
+| `hypr_tray` | action：`status` `menu` `click` — 工具栏托管的托盘图标、它们的 dbusmenu 菜单项，以及按标签触发一项 |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `group_*` `zorder` `set_prop` `signal` | 坐标移动带缓动，且只对浮动窗口生效 |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | 特殊工作区使用 `special:名字` |
 | `hypr_layout` | `state` `set` `message` `scroll` `help` | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
@@ -75,7 +76,7 @@
 dsh plugin --profile web add dsh-hyprland
 ```
 
-重启 `dsh web` 后，每个新会话都会出现这 25 个工具与 `hyprland-control` 技能。
+重启 `dsh web` 后，每个新会话都会出现这 26 个工具与 `hyprland-control` 技能。
 
 **环境要求**
 
@@ -169,7 +170,7 @@ lib/a11y/      常驻 AT-SPI 桥（python）、会话、动作
 lib/browser/   Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用
 lib/safety/    危险动作与批量选择分类
 lib/desktop/   领域能力：act、keys、shell、capture、look、overview、pixel
-lib/tools/     25 个工具定义
+lib/tools/     26 个工具定义
 lib/read.js    跨域读模型（DOM 优先、AT-SPI 兜底）
 lib/service.js 组合根 · lib/index.js 插件入口
 ```

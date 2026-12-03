@@ -305,3 +305,22 @@ test('confirming a launcher entry reports what it observed, not that it ran', ()
   assert.match(act, /waitForNewWindow\(service, before/)
   assert.doesNotMatch(act, /value.confirmed = key.ok === true/)
 })
+
+test('a tray menu is read past the revision and its variant wrappers', () => {
+  const tray = readFileSync(new URL('../lib/desktop/tray.js', import.meta.url), 'utf8')
+  // GetLayout answers (revision, root): reading data[0] as the root made every
+  // menu empty, and a dbusmenu child inside "av" keeps its variant wrapper.
+  assert.match(tray, /Array\.isArray\(layout\?\.data\) \? layout\.data\[1\]/)
+  assert.match(tray, /function unwrapVariant/)
+  // Event's data argument is a variant: a bare "0" was rejected as an invalid
+  // argument before it ever reached the application.
+  assert.match(tray, /"Event", "isvu", String\(entry\.id\), "clicked", "i", "0", "0"/)
+})
+
+test('a tray click can name its entry by label, because ids are rebuilt', () => {
+  const tray = readFileSync(new URL('../lib/desktop/tray.js', import.meta.url), 'utf8')
+  const tool = readFileSync(new URL('../lib/tools/tray.js', import.meta.url), 'utf8')
+  assert.ok(tray.includes('const byLabel = typeof wanted.label === "string"'), 'the label branch is missing')
+  assert.ok(tray.includes('String(wanted.label)'), 'the label is not used to name the entry')
+  assert.ok(tool.includes('args.label'), 'the tool does not accept a label')
+})

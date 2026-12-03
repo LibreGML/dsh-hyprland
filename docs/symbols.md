@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **336** 个导出，来自 **74** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **342** 个导出，来自 **76** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -56,6 +56,7 @@
 | `cleanLuaError` | `lib/hypr/lua.js` |
 | `clearCrashedLock` | `lib/desktop/shell.js` |
 | `clearDrag` | `lib/hypr/text.js` |
+| `clickTrayMenu` | `lib/desktop/tray.js` |
 | `clipboardTypes` | `lib/core/clipboard.js` |
 | `closeBridges` | `lib/a11y/client.js` |
 | `Code` | `lib/core/errors.js` |
@@ -91,6 +92,7 @@
 | `createPixelTool` | `lib/tools/pixel.js` |
 | `createReadTool` | `lib/tools/read.js` |
 | `createStateTool` | `lib/tools/state.js` |
+| `createTrayTool` | `lib/tools/tray.js` |
 | `createWaitTool` | `lib/tools/wait.js` |
 | `createWindowTool` | `lib/tools/window.js` |
 | `createWorkspaceTool` | `lib/tools/workspace.js` |
@@ -165,6 +167,7 @@
 | `list` | `lib/hypr/ledger.js` |
 | `listInstances` | `lib/hypr/instance.js` |
 | `listScripts` | `lib/desktop/keys.js` |
+| `listTrayItems` | `lib/desktop/tray.js` |
 | `locate` | `lib/a11y/actions.js` |
 | `lockedWarning` | `lib/tools/helpers.js` |
 | `lockSession` | `lib/desktop/shell.js` |
@@ -225,6 +228,7 @@
 | `READ_SOURCE` | `lib/browser/dom.js` |
 | `readActiveWindow` | `lib/hypr/state.js` |
 | `readActiveWorkspace` | `lib/hypr/state.js` |
+| `readAllTrayMenus` | `lib/desktop/tray.js` |
 | `readAnimations` | `lib/hypr/state.js` |
 | `readBars` | `lib/desktop/shell.js` |
 | `readBinds` | `lib/hypr/state.js` |
@@ -243,6 +247,7 @@
 | `readString` | `lib/wayland/wire.js` |
 | `readSubmap` | `lib/hypr/state.js` |
 | `readTabs` | `lib/browser/sessionstore.js` |
+| `readTrayMenu` | `lib/desktop/tray.js` |
 | `readU32` | `lib/wayland/wire.js` |
 | `readVersion` | `lib/hypr/state.js` |
 | `readWindow` | `lib/read.js` |
@@ -295,6 +300,7 @@
 | `SKILL_DESCRIPTION` | `lib/skill.js` |
 | `SKILL_NAME` | `lib/skill.js` |
 | `SKILL_WHEN_TO_USE` | `lib/skill.js` |
+| `sleep` | `lib/desktop/act.js` |
 | `snapshotContext` | `lib/core/action-log.js` |
 | `snapshotPage` | `lib/core/action-log.js` |
 | `socketExists` | `lib/hypr/instance.js` |
@@ -364,13 +370,14 @@
 - `lib/core/errors.js` → `Code` `HyprlandError` `fail` `formatError`
 - `lib/core/registry.js` → `ElementRegistry`
 - `lib/core/state-cache.js` → `StateCache`
-- `lib/desktop/act.js` → `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act`
+- `lib/desktop/act.js` → `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act`
 - `lib/desktop/capture.js` → `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures`
 - `lib/desktop/keys.js` → `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript`
 - `lib/desktop/look.js` → `targetFrame` `inspectRegion` `gridSpacingFor` `gridLabels` `tileFrames` `mapPoint`
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
 - `lib/desktop/shell.js` → `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession`
+- `lib/desktop/tray.js` → `listTrayItems` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus`
 - `lib/help.js` → `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP`
 - `lib/hypr/client.js` → `HyprClient` `abortedError`
 - `lib/hypr/dispatch.js` → `dspCall` `runDispatch` `dispatch` `dispatchReport`
@@ -412,6 +419,7 @@
 - `lib/tools/pixel.js` → `createPixelTool`
 - `lib/tools/read.js` → `createReadTool`
 - `lib/tools/state.js` → `createStateTool`
+- `lib/tools/tray.js` → `createTrayTool`
 - `lib/tools/wait.js` → `createWaitTool`
 - `lib/tools/window.js` → `createWindowTool`
 - `lib/tools/workspace.js` → `createWorkspaceTool`

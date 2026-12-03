@@ -115,7 +115,7 @@
 
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
-| `lib/desktop/act.js` | `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` |
+| `lib/desktop/act.js` | `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act` | `../core/errors.js` `../core/device-note.js` `../hypr/ledger.js` `../hypr/lua.js` |
 | `lib/desktop/capture.js` | `imageSize` `captureEnv` `capture` `saveCapture` `pruneCaptures` | `../core/errors.js` |
 | `lib/desktop/index.js` | 副作用注册 | `./act.js` `./keys.js` `./shell.js` `./capture.js` `./look.js` `./overview.js` `./pixel.js` |
 | `lib/desktop/keys.js` | `splitArguments` `resolveValue` `expandExpression` `describe` `parseBinds` `configPath` `readKeybinds` `comboKey` `isDestructiveScript` `isDestructive` `preamble` `runBind` `configCandidates` `discoverConfigs` `parseHyprlangBinds` `listScripts` `runScript` | `../core/errors.js` `../hypr/lua.js` |
@@ -123,6 +123,7 @@
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
+| `lib/desktop/tray.js` | `listTrayItems` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus` | `./act.js` `../core/errors.js` |
 
 ### `tools`
 
@@ -151,6 +152,7 @@
 | `lib/tools/pixel.js` | `createPixelTool` | `../desktop/pixel.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/read.js` | `createReadTool` | `../read.js` `./helpers.js` |
 | `lib/tools/state.js` | `createStateTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/tray.js` | `createTrayTool` | `../desktop/tray.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/wait.js` | `createWaitTool` | `../desktop/capture.js` `../hypr/instance.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/window.js` | `createWindowTool` | `../hypr/lua.js` `../hypr/errors.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/workspace.js` | `createWorkspaceTool` | `../hypr/lua.js` `../core/errors.js` `../hypr/errors.js` `./helpers.js` |
@@ -161,7 +163,7 @@
 | --- | --- | --- |
 | `lib/a11y.js` | `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `onlyActive` | `./core/errors.js` `./a11y/client.js` `./a11y/session.js` |
 | `lib/help.js` | `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP` | — |
-| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
+| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/tray.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
 | `lib/read.js` | `readWindow` | `./a11y.js` `./core/errors.js` `./browser/dom.js` `./safety/risk.js` |
 | `lib/service.js` | `HyprlandService` | `./desktop/capture.js` `./core/config.js` `./core/errors.js` `./hypr/client.js` `./hypr/events.js` `./hypr/instance.js` `./hypr/lua.js` `./hypr/state.js` `./core/action-log.js` `./browser/session.js` `./core/registry.js` `./core/state-cache.js` `./wayland/virtual-pointer.js` |
 | `lib/skill.js` | `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill` | — |

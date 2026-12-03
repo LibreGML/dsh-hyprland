@@ -286,6 +286,7 @@
    "layer": "desktop",
    "purpose": "dsh-hyprland/desktop/act",
    "exports": [
+    "sleep",
     "run",
     "which",
     "number",
@@ -457,6 +458,21 @@
    "imports": [
     "../core/errors.js",
     "../a11y.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/tray.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/tray",
+   "exports": [
+    "listTrayItems",
+    "readTrayMenu",
+    "clickTrayMenu",
+    "readAllTrayMenus"
+   ],
+   "imports": [
+    "./act.js",
+    "../core/errors.js"
    ]
   },
   {
@@ -710,6 +726,7 @@
     "./tools/lua.js",
     "./tools/monitor.js",
     "./tools/state.js",
+    "./tools/tray.js",
     "./tools/window.js",
     "./tools/wait.js",
     "./tools/workspace.js"
@@ -1104,6 +1121,19 @@
     "createStateTool"
    ],
    "imports": [
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/tray.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/tray",
+   "exports": [
+    "createTrayTool"
+   ],
+   "imports": [
+    "../desktop/tray.js",
     "../core/errors.js",
     "./helpers.js"
    ]
@@ -3003,6 +3033,49 @@
     }
    ],
    "module": "lib/tools/state.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_tray",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "status",
+      "menu",
+      "click"
+     ]
+    },
+    {
+     "name": "item",
+     "type": "",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "id",
+     "type": "number",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "values": []
+    },
+    {
+     "name": "all",
+     "type": "boolean",
+     "required": false,
+     "values": []
+    }
+   ],
+   "module": "lib/tools/tray.js",
    "errors": [
     "INVALID_ARGUMENT"
    ]

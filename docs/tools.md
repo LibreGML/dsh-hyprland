@@ -1,6 +1,6 @@
 # 工具参考
 
-> 25 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 26 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -30,6 +30,7 @@
 | [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
 | [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
+| [`hypr_tray`](#hypr_tray) | 3 | 3 | `lib/tools/tray.js` |
 | [`hypr_wait`](#hypr_wait) | 9 | 15 | `lib/tools/wait.js` |
 | [`hypr_window`](#hypr_window) | 24 | 30 | `lib/tools/window.js` |
 | [`hypr_workspace`](#hypr_workspace) | 8 | 8 | `lib/tools/workspace.js` |
@@ -520,6 +521,46 @@
 | `window` | — | — | — | Filter for the windows section. |
 | `limit` | — | — | — | Maximum number of windows to return (default 100, max 500). |
 | `raw` | — | — | — | Raw hyprctl read command, used with what:[ |
+
+## `hypr_tray`
+
+- **用途**：readtray icons a bar hosts, and drive the menus they ownclickmenu
+- **action**：`status` `menu` `click`
+- **返回**：{ action, watcher, count, items:[{ registered, destination, path, id, title, status, menu, hasMenu, icon }] }
+- **相关配置**：—
+- **源码**：`lib/tools/tray.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `status` `menu` `click` |  |
+| `item` | string | 否 | — | Tray item selector: title substring, item id, registered name, or "active". Omit for the first. |
+| `id` | number | 否 | — | click: the dbusmenu entry id to trigger (from "menu"). |
+| `label` | string | 否 | — | click: the entry label instead of `id` — an id is rebuilt on every menu read, a label is not. |
+| `all` | boolean | 否 | — | status: read every item's menu as well, not just the list. |
+
+A tray icon is not a window: a bar hosts it and the application owns the menu over
+DBus. A synthetic click reaches the bar's tray widget, not the application, so an
+application-owned menu (Clash Verge, Qt and GTK tray apps) never opens from one and
+stays a tooltip. That is a property of who renders the menu, not of the pointer, so
+the menu is read and driven through the protocol that carries it:
+
+- `status` reads `org.kde.StatusNotifierWatcher.RegisteredStatusNotifierItems`,
+  then each item's `Id`, `Title`, `Status`, `IconName` and `Menu` object path.
+- `menu` reads `com.canonical.dbusmenu.GetLayout` and flattens the tree into
+  entries with an id, label, depth, enabled flag and `checked` for a toggle.
+  The reply is `(revision, root)`, and every child is a `v` wrapper: reading
+  `data[0]` as the root, or a wrapper as a node, made every menu empty.
+- `click` sends `com.canonical.dbusmenu.Event(id, "clicked")`, which is exactly
+  what picking that entry in the menu does. The `data` argument is a variant and
+  carries its own type prefix (`i 0`); a bare `0` is rejected before it reaches
+  the application.
+
+**A menu id is rebuilt on every read** (a toggle moved `Dashboard` from 189 to 347),
+so an id only holds between one `menu` and the `click` that follows it. Pass
+`label` to name the entry across calls: it is matched case-insensitively, then as a
+substring, and an unknown label is refused with the labels that do exist.
+
+Items without a dbusmenu answer `hasMenu:false` instead of failing.
 
 ## `hypr_wait`
 

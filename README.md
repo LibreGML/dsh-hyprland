@@ -11,7 +11,7 @@
 
 Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
 coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
-before the pointer moves. 25 tools, no keybindings required, no side effects on your desktop config.
+before the pointer moves. 26 tools, no keybindings required, no side effects on your desktop config.
 
 ---
 
@@ -41,6 +41,7 @@ before the pointer moves. 25 tools, no keybindings required, no side effects on 
 | Tool | Actions | Notes |
 | --- | --- | --- |
 | `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | Reads are cached against event generations, not a timer |
+| `hypr_tray` | actions: `status` `menu` `click` — status-notifier items a bar hosts, their dbusmenu entries, and triggering one by label |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `group_*` `zorder` `set_prop` `signal` | Coordinate moves are eased and only apply to floating windows |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` | Special (scratchpad) workspaces use `special:name` |
 | `hypr_layout` | `state` `set` `message` `scroll` `help` | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
@@ -73,13 +74,13 @@ before the pointer moves. 25 tools, no keybindings required, no side effects on 
 
 > **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
 > the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
-> instead of registering 25 tools that can only fail.
+> instead of registering 26 tools that can only fail.
 
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```
 
-Restart `dsh web`. The 25 tools and the `hyprland-control` skill appear in every new session.
+Restart `dsh web`. The 26 tools and the `hyprland-control` skill appear in every new session.
 
 **Requirements**
 
