@@ -9,7 +9,7 @@
 | 工具 | action 数 | 参数数 | 源码 |
 | --- | --- | --- | --- |
 | [`hypr_a11y`](#hypr_a11y) | 21 | 29 | `lib/tools/a11y.js` |
-| [`hypr_act`](#hypr_act) | 51 | 28 | `lib/tools/act.js` |
+| [`hypr_act`](#hypr_act) | 54 | 28 | `lib/tools/act.js` |
 | [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
@@ -131,15 +131,102 @@
 
 ## `hypr_act`
 
-- **用途**：Perform a desktop action directly: volume, microphone, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power.
-- **action**：`capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `mic-status` `mic-mute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot`
+- **用途**：Perform a desktop action directly: volume and microphone on any output or input device (audio-sinks, audio-sources, audio-set-default), mute as a tri-state where false unmutes, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power.
+- **action**：`capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `volume-unmute` `volume-toggle` `mic-status` `mic-mute` `mic-unmute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot`
 - **返回**：the action's own status object; `history` → { count, total, entries[], undoable }; `undo` → { undone, seq, action, before, after, verified, undoable }
 - **相关配置**：safety.*, capture.*, viewer.*
 - **源码**：`lib/tools/act.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` …(51) | The action to perform. |
+| `action` | string | 是 | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` …(54) | The action to perform. |
+| `step` | number | — | — | Volume step in percent (default 5) or brightness step (default 10). |
+| `percent` | number | — | — | Absolute level for volume-set, brightness-set and kbd-brightness-set. |
+| `text` | string | — | — | notify: the notification body. |
+| `title` | string | — | — | notify: the notification title. |
+| `icon` | string | — | — | notify: icon name such as info, ok, warning or error. |
+| `timeout` | integer | — | — | notify: how long the notification stays, in ms (default 3000). |
+| `path` | string | — | — | wallpaper-set: image path; wallpaper-random: directory to pick from. |
+| `mode` | string | — | `full` `region` `window` `active` | screenshot: what to capture (default full). |
+| `destination` | string | — | `clipboard` `file` `both` | screenshot: where the image goes (default clipboard). |
+| `delay` | number | — | — | screenshot: seconds to wait first (default 0). |
+| `launcher` | string | — | — | launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun). |
+| `query` | string | — | — | launcher: text to type into the open launcher. |
+| `pick` | boolean | — | — | launcher: confirm the filtered entry with Return. Return only runs the highlighted entry, so the reply reports accepted (Return used and the launcher closed) and launched (a new window actually appeared); with neither, look at the desktop instead of trusting the filter. |
+| `close` | boolean | — | — | launcher: close a running launcher instead of opening one. |
+| `grace` | integer | — | — | screen-lock: seconds before authentication is required. |
+| `device` | string | — | — | keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard). audio-set-default / volume-* / mic-*: the audio device id, name or description; omitted uses the default one. |
+| `kind` | string | — | `sink` `source` | audio-set-default: switch the output (sink, default) or the input (source). |
+| `layout` | string | — | — | keyboard-layout: next, prev, or a layout index such as 0 or 1 (default next). |
+| `amount` | integer | — | — | dismiss-notification: how many of the newest to dismiss (omit for every one). |
+| `sample` | number | — | — | color-pick: average over a square of this size (default 1 pixel). |
+| `limit` | integer | — | — | history: how many records to return (default 50, newest first). |
+| `only` | string | — | — | history: keep one action name, e.g. click, fill or press. |
+| `status` | string | — | — | history: keep one outcome, e.g. ok, blocked or unverified. |
+| `seq` | integer | — | — | history: read one record by its seq. |
+| `sinceSeq` | integer | — | — | history: only records newer than this seq. |
+| `snapshot` | boolean | — | — | history: include the pre-click text snapshots (default true). |
+| `dry` | boolean | — | — | undo: report what would be reverted without writing anything. |
+  // that wants the sound back should not have to know the current state.
+  "volume-status` `volume-up` …(55) | The action to perform. |
+| `step` | number | — | — | Volume step in percent (default 5) or brightness step (default 10). |
+| `percent` | number | — | — | Absolute level for volume-set, brightness-set and kbd-brightness-set. |
+| `text` | string | — | — | notify: the notification body. |
+| `title` | string | — | — | notify: the notification title. |
+| `icon` | string | — | — | notify: icon name such as info, ok, warning or error. |
+| `timeout` | integer | — | — | notify: how long the notification stays, in ms (default 3000). |
+| `path` | string | — | — | wallpaper-set: image path; wallpaper-random: directory to pick from. |
+| `mode` | string | — | `full` `region` `window` `active` | screenshot: what to capture (default full). |
+| `destination` | string | — | `clipboard` `file` `both` | screenshot: where the image goes (default clipboard). |
+| `delay` | number | — | — | screenshot: seconds to wait first (default 0). |
+| `launcher` | string | — | — | launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun). |
+| `query` | string | — | — | launcher: text to type into the open launcher. |
+| `pick` | boolean | — | — | launcher: confirm the filtered entry with Return. Return only runs the highlighted entry, so the reply reports accepted (Return used and the launcher closed) and launched (a new window actually appeared); with neither, look at the desktop instead of trusting the filter. |
+| `close` | boolean | — | — | launcher: close a running launcher instead of opening one. |
+| `grace` | integer | — | — | screen-lock: seconds before authentication is required. |
+| `device` | string | — | — | keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard). audio-set-default / volume-* / mic-*: the audio device id, name or description; omitted uses the default one. |
+| `kind` | string | — | `sink` `source` | audio-set-default: switch the output (sink, default) or the input (source). |
+| `layout` | string | — | — | keyboard-layout: next, prev, or a layout index such as 0 or 1 (default next). |
+| `amount` | integer | — | — | dismiss-notification: how many of the newest to dismiss (omit for every one). |
+| `sample` | number | — | — | color-pick: average over a square of this size (default 1 pixel). |
+| `limit` | integer | — | — | history: how many records to return (default 50, newest first). |
+| `only` | string | — | — | history: keep one action name, e.g. click, fill or press. |
+| `status` | string | — | — | history: keep one outcome, e.g. ok, blocked or unverified. |
+| `seq` | integer | — | — | history: read one record by its seq. |
+| `sinceSeq` | integer | — | — | history: only records newer than this seq. |
+| `snapshot` | boolean | — | — | history: include the pre-click text snapshots (default true). |
+| `dry` | boolean | — | — | undo: report what would be reverted without writing anything. |
+  // that wants the sound back should not have to know the current state.
+  "volume-status` `volume-up` …(55) | The action to perform. |
+| `step` | number | — | — | Volume step in percent (default 5) or brightness step (default 10). |
+| `percent` | number | — | — | Absolute level for volume-set, brightness-set and kbd-brightness-set. |
+| `text` | string | — | — | notify: the notification body. |
+| `title` | string | — | — | notify: the notification title. |
+| `icon` | string | — | — | notify: icon name such as info, ok, warning or error. |
+| `timeout` | integer | — | — | notify: how long the notification stays, in ms (default 3000). |
+| `path` | string | — | — | wallpaper-set: image path; wallpaper-random: directory to pick from. |
+| `mode` | string | — | `full` `region` `window` `active` | screenshot: what to capture (default full). |
+| `destination` | string | — | `clipboard` `file` `both` | screenshot: where the image goes (default clipboard). |
+| `delay` | number | — | — | screenshot: seconds to wait first (default 0). |
+| `launcher` | string | — | — | launcher: the rofi mode, e.g. drun, run, window or filebrowser (default drun). |
+| `query` | string | — | — | launcher: text to type into the open launcher. |
+| `pick` | boolean | — | — | launcher: confirm the filtered entry with Return. Return only runs the highlighted entry, so the reply reports accepted (Return used and the launcher closed) and launched (a new window actually appeared); with neither, look at the desktop instead of trusting the filter. |
+| `close` | boolean | — | — | launcher: close a running launcher instead of opening one. |
+| `grace` | integer | — | — | screen-lock: seconds before authentication is required. |
+| `device` | string | — | — | keyboard-layout: the keyboard name from keyboard-layout-status (default the first keyboard). audio-set-default / volume-* / mic-*: the audio device id, name or description; omitted uses the default one. |
+| `kind` | string | — | `sink` `source` | audio-set-default: switch the output (sink, default) or the input (source). |
+| `layout` | string | — | — | keyboard-layout: next, prev, or a layout index such as 0 or 1 (default next). |
+| `amount` | integer | — | — | dismiss-notification: how many of the newest to dismiss (omit for every one). |
+| `sample` | number | — | — | color-pick: average over a square of this size (default 1 pixel). |
+| `limit` | integer | — | — | history: how many records to return (default 50, newest first). |
+| `only` | string | — | — | history: keep one action name, e.g. click, fill or press. |
+| `status` | string | — | — | history: keep one outcome, e.g. ok, blocked or unverified. |
+| `seq` | integer | — | — | history: read one record by its seq. |
+| `sinceSeq` | integer | — | — | history: only records newer than this seq. |
+| `snapshot` | boolean | — | — | history: include the pre-click text snapshots (default true). |
+| `dry` | boolean | — | — | undo: report what would be reverted without writing anything. |
+  // that wants the sound back should not have to know the current state.
+  "volume-status` `volume-up` …(55) | The action to perform. |
 | `step` | number | — | — | Volume step in percent (default 5) or brightness step (default 10). |
 | `percent` | number | — | — | Absolute level for volume-set, brightness-set and kbd-brightness-set. |
 | `text` | string | — | — | notify: the notification body. |
@@ -200,7 +287,7 @@
 
 ## `hypr_browser`
 
-- **用途**：Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: "status" reports whether the agent is reachable and where the profile is; "enable" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; "text"/"find"/"tree" return what the page says and every actionable element with an id; "click"/"fill"/"type"/"key"/"select-option"/"check"/"scroll"/"hover" act on one element and report whether anything changed; "wait" waits for text, an element state or an idle page.
+- **用途**：Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: "status" reports whether the agent is reachable and where the profile is; "enable" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; "text" returns what the page says, and "tree"/"find" return the DOM elements with an id (tabs and frames are "tabs"); "click"/"fill"/"type"/"key"/"select-option"/"check"/"scroll"/"hover" act on one element and report whether anything changed; "wait" waits for text, an element state or an idle page; "prompt" answers a native alert/confirm/prompt, which stays open until it is accepted or dismissed.
 - **action**：`status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt`
 - **返回**：{ action, sessionId, tabs[], url, title, lines[], elements[], verified, mutationsBefore, mutationsAfter, value }
 - **相关配置**：browser.*, safety.*
@@ -562,7 +649,7 @@
 
 ## `hypr_record`
 
-- **用途**：Record the Hyprland screen through wf-recorder.
+- **用途**：Record the Hyprland screen through wf-recorder, as a session that stops itself at record.maxDurationMs or record.maxBytes and says which limit fired.
 - **返回**：{ action, recording, pid, path, format, target, monitor, audio, startedAt } / { action, recording:false, path, bytes, durationMs, complete, video:{codec,width,height,fps}, audio:{codec,channels} } / { action, recording }
 - **相关配置**：record.*
 - **源码**：`lib/tools/record.js`

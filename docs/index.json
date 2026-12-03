@@ -1570,7 +1570,7 @@
   },
   {
    "name": "hypr_act",
-   "description": "Perform a desktop action directly: volume, microphone, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power. Each action is implemented against the system backend that exists (wpctl/pamixer, playerctl, brightnessctl, rfkill, swaync, awww, Hyprland itself), so no keybinding is needed or read - a keybinding is personal, the action is not. Use action \\\"capabilities\\\" to see what this machine supports. \\\"history\\\" returns one semantic record per UI action this plugin performed (window, control label, role, outcome, and the URL / row count / selection that mattered), with a text snapshot taken before a destructive click; \\\"undo\\\" puts back the newest value this plugin wrote into a field (a textarea's old text, a checkbox state, a select option) and reports anything the server already acted on as not undoable. Nothing is written to disk.",
+   "description": "Perform a desktop action directly: volume and microphone on any output or input device (audio-sinks, audio-sources, audio-set-default), mute as a tri-state where false unmutes, media playback, screen and keyboard backlight, aeroplane mode, touchpad, notifications and do-not-disturb, wallpaper, colour picking, screenshots, the launcher, window zoom, lock/suspend/power. Each action is implemented against the system backend that exists (wpctl/pamixer, playerctl, brightnessctl, rfkill, swaync, awww, Hyprland itself), so no keybinding is needed or read - a keybinding is personal, the action is not. Use action \\\"capabilities\\\" to see what this machine supports. \\\"history\\\" returns one semantic record per UI action this plugin performed (window, control label, role, outcome, and the URL / row count / selection that mattered), with a text snapshot taken before a destructive click; \\\"undo\\\" puts back the newest value this plugin wrote into a field (a textarea's old text, a checkbox state, a select option) and reports anything the server already acted on as not undoable. Nothing is written to disk.",
    "params": [
     {
      "name": "action",
@@ -1585,8 +1585,11 @@
       "volume-down",
       "volume-set",
       "volume-mute",
+      "volume-unmute",
+      "volume-toggle",
       "mic-status",
       "mic-mute",
+      "mic-unmute",
       "media-status",
       "play-pause",
       "media-next",
@@ -1840,7 +1843,7 @@
   },
   {
    "name": "hypr_app",
-   "description": "Explain and fix the accessibility bridge of GTK, Qt and Firefox applications. \"status\" lists every application with its toolkit, whether it is bridged and the exact environment it needs; \"enable\"/\"disable\" flip org.a11y.Status IsEnabled at runtime (recorded in the ledger, so hypr_config restore-runtime puts it back); \"env-for\" returns the environment one toolkit needs and why; \"relaunch\" restarts an application with that environment and, with a11y:true, adds the switch its stack needs to expose a tree (--force-renderer-accessibility for Electron/CEF, GNOME_ACCESSIBILITY for Gecko); \"probe-webview\" reports whether the WebKit remote inspector is reachable, and never pretends a WebKitGTK web view is exposed over AT-SPI when it is not.",
+   "description": "Explain and fix the accessibility bridge of GTK, Qt and Firefox applications. \"status\" lists every application with its toolkit, whether it is bridged and the exact environment it needs; \"enable\"/\"disable\" flip org.a11y.Status IsEnabled at runtime (recorded in the ledger, so hypr_config restore-runtime puts it back); \"env-for\" returns the environment one toolkit needs and why; \"relaunch\" restarts an application with that environment and, with a11y:true, adds the switch its stack needs to expose a tree (--force-renderer-accessibility for Electron/CEF, GNOME_ACCESSIBILITY for Gecko); \"probe-webview\" reports whether the WebKit remote inspector is reachable and whether it actually answered, so a WebKitGTK web view is never reported readable over AT-SPI when it is not.",
    "params": [
     {
      "name": "action",
@@ -1935,7 +1938,7 @@
   },
   {
    "name": "hypr_browser",
-   "description": "Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: \"status\" reports whether the agent is reachable and where the profile is; \"enable\" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; \"text\"/\"find\"/\"tree\" return what the page says and every actionable element with an id; \"click\"/\"fill\"/\"type\"/\"key\"/\"select-option\"/\"check\"/\"scroll\"/\"hover\" act on one element and report whether anything changed; \"wait\" waits for text, an element state or an idle page. A control whose label means delete/remove/reset is refused without confirm:true.",
+   "description": "Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: \"status\" reports whether the agent is reachable and where the profile is; \"enable\" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; \"text\" returns what the page says, and \"tree\"/\"find\" return the DOM elements with an id (tabs and frames are \"tabs\"); \"click\"/\"fill\"/\"type\"/\"key\"/\"select-option\"/\"check\"/\"scroll\"/\"hover\" act on one element and report whether anything changed; \"wait\" waits for text, an element state or an idle page; \"prompt\" answers a native alert/confirm/prompt, which stays open until it is accepted or dismissed. A control whose label means delete/remove/reset is refused without confirm:true.",
    "params": [
     {
      "name": "action",
@@ -3571,7 +3574,7 @@
   },
   {
    "name": "hypr_record",
-   "description": "Record the Hyprland screen through wf-recorder. A recording is a session, not an action: \"start\" opens one and returns its pid and path, \"stop\" sends SIGINT (wf-recorder finishes the file), waits for it and reads the result back with ffprobe (codec, size, duration, fps), and \"status\" reports the running one. Every recording names its output, because wf-recorder with two monitors asks on stdin which one to capture and otherwise waits on a number. wf-recorder is an external recorder: when it is missing, the call reports NOT_SUPPORTED and how to install it instead of pretending.",
+   "description": "Record the Hyprland screen through wf-recorder, as a session that stops itself at record.maxDurationMs or record.maxBytes and says which limit fired. A recording is a session, not an action: \"start\" opens one and returns its pid and path, \"stop\" sends SIGINT (wf-recorder finishes the file), waits for it and reads the result back with ffprobe (codec, size, duration, fps), and \"status\" reports the running one. Every recording names its output, because wf-recorder with two monitors asks on stdin which one to capture and otherwise waits on a number. wf-recorder is an external recorder: when it is missing, the call reports NOT_SUPPORTED and how to install it instead of pretending.",
    "params": [
     {
      "name": "action",

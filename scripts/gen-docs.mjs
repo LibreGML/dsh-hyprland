@@ -110,9 +110,17 @@ function enumValues(param, source) {
   }
 }
 
-/** Split one authored value list into its entries. */
+/**
+ * Split one authored value list into its entries.
+ *
+ * Comments are dropped first: a value list may explain itself between two
+ * entries, and a comment read as a value named the rest of the list as one
+ * entry ("volume-status` `volume-up` …"), which is what made gen-docs
+ * disagree with its own previous output.
+ */
 function splitValues(text) {
   return String(text ?? '')
+    .replace(/\/\/[^\n]*/g, '')
     .split(',')
     .map((value) => value.trim().replace(/^['"]|['"]$/g, ''))
     .filter(Boolean)
