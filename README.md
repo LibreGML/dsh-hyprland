@@ -20,6 +20,9 @@ before the pointer moves. 30 tools, no keybindings required, no side effects on 
 The core is one loop: **read the screen, act on what you read, verify it landed**. Everything else is
 ordered by how soon that loop needs it.
 
+All 30 tools, every action counted from the source. Nothing here is aspirational: each row names what the
+action actually does, and the ones that cannot work say so.
+
 ### 1. Read the screen
 
 | Tool | Actions | Returns |
@@ -37,7 +40,7 @@ ordered by how soon that loop needs it.
 | Tool | Actions | Notes |
 | --- | --- | --- |
 | `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `animations` `workspacerules` `decorations` `globalshortcuts` `layouts` `input` `pointer` `instances` `raw` | Reads are cached against event generations, not a timer |
-| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop` (29) | Coordinate moves are eased and only apply to floating windows |
+| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop` (29) | Coordinate moves are eased and only apply to floating windows; `get_prop` reads back what `set_prop` wrote |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` (8) | Special (scratchpad) workspaces use `special:name` |
 
 ### 4. When there is no tree: pixels
@@ -46,78 +49,109 @@ ordered by how soon that loop needs it.
 | --- | --- | --- |
 | `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
 | `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate; over `capture.maxBytes` fails with `CAPTURE_TOO_LARGE` |
-| `hypr_record` | `start` `stop` `status` (3) | Record the screen through wf-recorder: `start` opens a session and names its output (wf-recorder otherwise asks on stdin which monitor), `stop` sends SIGINT and reads the file back with ffprobe, `status` reports the running one |
-| `hypr_bookmarks` | `list` `search` `open` `profiles` (4) | Read the Firefox profile's bookmarks from places.sqlite: `list` returns the folders and bookmarks, `search` matches a title or URL, `open` navigates to one; reading only, because a write would race with the running Firefox |
-| `hypr_history` | `visits` `pages` `search` `open` `profiles` (5) | Read the Firefox profile's history from places.sqlite: `visits` returns the visit log newest first, `pages` the URLs by visit count or frecency, `search` matches a title or host, `open` navigates to one; read only |
-| `hypr_firefox` | `profile` `session` `formhistory` `prefs` `permissions` `cookies` `extensions` `favicons` `zoom` `certificates` (10) | Read the rest of the Firefox profile: the tabs open right now (mozLz4), the form history, the preferences, site permissions, cookies (values only with `includeValues`), addons, stored icons, per-site zoom and certificate overrides; read only |
 | `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
-| `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
+| `hypr_overview` | — | Every visible window as one labelled contact sheet: each cell carries the class, title and geometry |
+
+`hypr_look`, `hypr_capture` and `hypr_overview` attach the image to the model; `save` keeps a copy in the plugin cache.
 
 ### 5. The page inside Firefox
 
 | Tool | Actions | Guarantees |
 | --- | --- | --- |
-| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt` (25) | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and reads the value back |
+| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt` (25) | Firefox pages over WebDriver BiDi: clicks are real pointer actions verified by a DOM mutation, `fill` uses the native setter and **reads the value back**, `prompt` answers a native dialog that otherwise blocks the page |
 
-### 6. Other toolkits' trees
+`enable` restarts Firefox with `--remote-debugging-port`, so it needs `confirm:true`. Named keys are sent by **code point** (`Enter` = `\uE007`).
 
-| Tool | Actions | Notes |
-| --- | --- | --- |
-| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all |
-| `hypr_tray` | `status` `menu` `click` (3) | Status-notifier items a bar hosts, their dbusmenu entries, and triggering one by label |
+### 6. The rest of the Firefox profile
 
-### 7. System actions, without keybindings
-
-| Tool | Actions | Notes |
-| --- | --- | --- |
-| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `volume-unmute` `volume-toggle` `mic-status` `mic-mute` `mic-unmute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (54) | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — your keybindings are never read |
-| `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | Reads *your* Hyprland config, bindings and scripts, and can run one binding |
-| `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | Launch through the compositor (window rules apply) or push a notification |
-| `hypr_bar` | `status` `toggle` `reload` (3) | Reads bar layers and module labels; hiding and reloading is signal-driven |
-| `hypr_lock` | `status` `lock` `clear` (3) | `clear` only clears a crashed lockscreen, never a live one |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
-
-### 8. Recording and audio devices
+Read straight from the profile files, because Firefox publishes none of this to a page: `window.Places` and
+`ChromeUtils` are undefined in content context, and `about:` pages cannot be navigated to remotely. Every
+database is **copied first** (it is locked while Firefox runs) and every read is **read-only** — a write would race
+the running Firefox. Passwords are **never** readable, because `logins.json` is encrypted.
 
 | Tool | Actions | Returns |
 | --- | --- | --- |
-| `hypr_record` | `start` `stop` `status` (3) | Record the screen through **wf-recorder**: `start` opens a session and **must name its output**, `stop` sends SIGINT and **reads the file back with ffprobe** (codec / size / fps / duration / bytes), `status` reports the running one |
-| `hypr_act` | `audio-sinks` `audio-sources` `audio-set-default` `volume-*` `mic-*` | **List, switch and address any device**: wpctl first, pactl second; `mute` is a tri-state where `false` really unmutes |
+| `hypr_bookmarks` | `list` `search` `open` `profiles` (4) | The bookmark tree from `places.sqlite`: folders with counts, bookmarks with folder path and visit count; `open` reports `navigatedTo`, the URL after a redirect |
+| `hypr_history` | `visits` `pages` `search` `open` `profiles` (5) | The visit log newest first (microsecond timestamps), `dedupe` keeps one row per URL, `pages` sorts by visit count or `frecency`, `since`/`until` take `2h` or `2026-12-01` |
+| `hypr_firefox` | `profile` `session` `formhistory` `prefs` `permissions` `cookies` `extensions` `favicons` `zoom` `certificates` (10) | **The tabs open right now** (`mozLz4`: 8-byte magic + 4-byte size + LZ4 raw block, decoded in plain JS), form history, `prefs.js` (plain text), site permissions, cookies (**no value** unless `includeValues:true`), addons, stored icons, per-site zoom, certificate overrides |
 
-**Measured recording capability**
+**Measured on one machine:** 3610 visits / 1705 URLs, 1244 form entries, 368 preferences, 654 cookies,
+35 addons, 1263 favicons, 7 zoom levels.
+
+`cookies` leaves out the value by default because a value is a credential, and `includeValues:true` is the
+explicit opt-in.
+
+### 7. Other toolkits' trees
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | The GTK / Qt / Firefox accessibility tree: roles, labels, text, exact rectangles, and whether a page content is published at all. `apps` names each application's toolkit and the exact environment it needs |
+| `hypr_tray` | `status` `menu` `click` (3) | Status-notifier items a bar hosts, their dbusmenu entries, and triggering one by id or label |
+
+### 8. Recording the screen
+
+| Tool | Actions | Returns |
+| --- | --- | --- |
+| `hypr_record` | `start` `stop` `status` (3) | Record through **wf-recorder**: `start` opens a session and **must name its output**, `stop` sends SIGINT and **reads the file back with ffprobe** (codec / size / fps / duration / bytes), `status` reports the running one |
 
 - **Three containers**: `mp4` / `mkv` / `webm`; webm + VP9, mkv + H.264 and mp4 + H.264 all produced **playable** files (`ffmpeg -f null -` decoded with no error).
-- **Codec/container check**: `webm` + `libx264` is refused before starting with `INVALID_ARGUMENT` and the list of codecs it can hold.
+- **Codec/container check**: `webm` + `libx264` is refused before starting with `INVALID_ARGUMENT` and the codecs it can hold.
 - **Stops itself**: `record.maxDurationMs` and `record.maxBytes` fire (measured 2.5 s → 2667 ms; 400 KiB → 524336 bytes), and `status` reports `autoStopped` + `stopReason` + `stopLimit`.
 - **Region capture**: `-g 'x,y WxH'` in logical coordinates (400×300 logical → 500×374 physical).
 - **Audio alongside**: `audio:true` records h264 + aac 2ch; `audioDevice` without `audio` is refused instead of silently recording no sound.
 - **No overwrite**: millisecond file names, so two starts in one second never collide.
 
-**Audio devices**: `audio-sinks` / `audio-sources` return **id / name / description / level / mute / default** for every device; the selector matches id → name → description → substring, and two matches **are an error with the candidates**, never a guess at the first.
-### 9. Observe and wait
+### 9. Audio devices
+
+`hypr_act` covers the sound card without a keybinding: `audio-sinks` / `audio-sources` list **id / name /
+description / level / mute / default** for every device, and `audio-set-default` switches the output or input.
+
+| Action | What it does |
+| --- | --- |
+| `volume-status` `volume-up` `volume-down` `volume-set` | Volume on wpctl or pactl, clamped to 0-100 |
+| `volume-mute` `volume-unmute` `volume-toggle` | **Tri-state**: `mute:true` really mutes, `false` really unmutes (it does not toggle) |
+| `mic-status` `mic-mute` `mic-unmute` | The microphone, the same way |
+| `audio-sinks` `audio-sources` `audio-set-default` | List every device with its level and mute state, and switch the default |
+
+The selector matches id → name → description → a substring; two matches are an **error with the candidates**, never a
+guess at the first one.
+
+### 10. System actions, without keybindings
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` (9) | Waits on pixels, windows, layers, text, dialogs and field values |
-| `hypr_events` | `recent` `wait` `send` (3) | Event stream with field filters; a timeout is an answer, not an error |
+| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `volume-unmute` `volume-toggle` `mic-status` `mic-mute` `mic-unmute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (54) | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — **your keybindings are never read**. `capabilities` names every program still missing |
+| `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | Reads *your* Hyprland config, bindings and scripts, and can run one binding |
+| `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | Launch through the compositor (window rules apply) or push a notification |
+| `hypr_bar` | `status` `toggle` `reload` (3) | Reads bar layers and module labels; hiding and reloading is signal-driven |
+| `hypr_lock` | `status` `lock` `clear` (3) | `clear` only clears a **crashed** lockscreen, never a live one |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
+
+### 11. Observe and wait
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` (9) | Waits on pixels, windows, layers, text, dialogs and field values; a timeout is an answer, not an error |
+| `hypr_events` | `recent` `wait` `send` (3) | Event stream with field filters; a timeout returns `matched:false`, never an error |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | Reports what this machine supports: accessibility content, browser bridge, OCR; `relaunch` with `a11y:true` adds the switch a CEF/Gecko stack needs |
 
-### 10. Layout and monitor
+### 12. Layout and monitor
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
 | `hypr_layout` | `state` `set` `message` `scroll` `help` (5) | Per-workspace or global layout, live layout messages, scrolling-tape navigation |
 | `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` (5) | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
+| `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (13) | 400+ options, window / workspace / layer / monitor rules, runtime binds, 44 animations — all undoable |
 
-### 11. Escape hatches
+### 13. Escape hatches
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (13) | 400+ options, window / workspace / layer / monitor rules, runtime binds — all undoable |
 | `hypr_lua` | — | Runs a Lua function body inside Hyprland's own persistent state |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | Built-in reference, no guessing at dispatchers |
 
----
+**Reduce the dispatch table, not the safety.** `hypr_act` has 54 actions and `hypr_window` 29; every
+one is a `hl.dsp` entry that Hyprland itself exposes, so a model can reach the same dispatch a keybinding would.
 
 ## Install
 

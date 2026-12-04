@@ -2,6 +2,45 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.5.1
+
+只改文档，不动代码。把两处和源码不一致的地方改对，并把三份说明重写成能和源码逐条对上的版本。
+
+### 修正：README 的分组错了
+
+`hypr_record`、`hypr_bookmarks`、`hypr_history`、`hypr_firefox` 被放在「没有树的时候：像素」这一组里，
+可它们都不是像素。`hypr_record` 还在「录屏」和「系统操作」两处各出现一次。现在按功能重排成 13 组：
+
+| 组 | 工具 |
+| --- | --- |
+| 读屏 | `hypr_read` |
+| 动手 | `hypr_input` |
+| 知道有什么 | `hypr_state` `hypr_window` `hypr_workspace` |
+| 没有树的时候：像素 | `hypr_look` `hypr_capture` `hypr_pixel` `hypr_overview` |
+| Firefox 页面 | `hypr_browser` |
+| Firefox profile | `hypr_bookmarks` `hypr_history` `hypr_firefox` |
+| 其它工具箱的树 | `hypr_a11y` `hypr_tray` |
+| 录屏 | `hypr_record` |
+| 音频设备 | `hypr_act` 音频部分 |
+| 系统操作 | `hypr_act` `hypr_keys` `hypr_exec` `hypr_bar` `hypr_lock` `hypr_clipboard` |
+| 观察与等待 | `hypr_wait` `hypr_events` `hypr_app` |
+| 布局与显示器 | `hypr_layout` `hypr_monitor` |
+| 兜底手段 | `hypr_config` `hypr_lua` `hypr_help` |
+
+### 重写：README 与 market 的介绍
+
+- 每个工具的 **action 数**都从源码数出来（`hypr_act` 54 个、`hypr_window` 29 个、`hypr_browser` 25 个、
+  `hypr_a11y` 21 个……），不再手写一个会和源码对不上的数字；
+- 每个 action 后面写清它**真的做什么**；
+- 实测数据写进文档：录屏三种容器产出可播放文件、2.5 s 上限停在 2667 ms、Firefox profile 上 3610 次访问 /
+  1244 条表单 / 654 个 cookie；
+- market 两份补上漏掉的 6 个工具（`hypr_app` `hypr_wait` `hypr_events` `hypr_exec` `hypr_lua`
+  `hypr_help`），并新增「诚实的边界」一节：`snap` 被 0.57.2 静默忽略、只能列工作区规则、层表面点不了。
+
+### 顺带
+
+`market.en.md` / `market.zh.md` 现在 30 个工具全部提到，`gen-docs --check` 通过。
+
 ## 0.5.0
 
 这一版把「能看 Hyprland」扩到「能读整个 Firefox profile」，并修掉 5 个会**静默给错答案**的 bug。

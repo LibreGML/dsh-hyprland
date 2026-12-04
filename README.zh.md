@@ -13,108 +13,139 @@
 
 ---
 
-## 功能
+## 能力
 
-核心是一个循环：**读屏幕、对读到的东西动手、校验它落地**。其余按这个循环需要它的先后排列。
+核心只有一个循环：**读屏、对读到的内容动手、再验证是否真的生效**。其余工具按它多久会用到排序。
 
-### 1. 看懂屏幕
+30 个工具、每个 action 都是从源码数出来的。这里没有吹的东西：每一行都写清这个 action 真的做什么，
+做不到的会明说做不到。
 
-| 工具 | 动作 | 返回 |
+### 1. 读屏
+
+| 工具 | action | 返回 |
 | --- | --- | --- |
-| `hypr_read` | — | **一次调用**读出屏幕文字（阅读顺序）、可操作元素（id / 角色 / 名称 / 状态 / 矩形）与表格（表头 + 数据行）；优先走 DOM，退回 AT-SPI |
+| `hypr_read` | — | 一次调用拿到**可见文本**（阅读顺序）、**可操作元素**（id / role / label / state / rect）和**表格**（表头 + 行）；优先 DOM，回退 AT-SPI |
 
-### 2. 对读到的东西动手
+### 2. 对读到的内容动手
 
-| 工具 | 动作 | 保证 |
+| 工具 | action | 保证 |
 | --- | --- | --- |
-| `hypr_input` | `pointer` `key` `text` `scroll` (4) | 真实虚拟指针与键盘组合；`target` 按元素 id 点击，`expect` 等结果出现并回报 `verified`；`modifiers:["SUPER"]` 配 `kind:"drag"` 可拖动浮动窗口（误差 1 px 内） |
+| `hypr_input` | `pointer` `key` `text` `scroll`（4）| 真实的虚拟指针和键盘组合；`target` 按元素 id 点击，`expect` 等结果并返回 `verified`；`modifiers:["SUPER"]` + `kind:"drag"` 拖动浮动窗口（误差 1 px 内）|
 
-### 3. 知道有什么存在
+### 3. 知道有什么
 
-| 工具 | 动作 | 说明 |
+| 工具 | action | 说明 |
 | --- | --- | --- |
-| `hypr_state` | `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `layouts` `input` `pointer` `raw` | 读取按事件代数缓存，不靠定时器 |
-| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop` (29) | 坐标移动带缓动，且只对浮动窗口生效 |
-| `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` (8) | 特殊工作区使用 `special:名字` |
+| `hypr_state` | 段：`summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `animations` `workspacerules` `decorations` `globalshortcuts` `layouts` `input` `pointer` `instances` `raw` | 读缓存按**事件代数**失效，不是按定时器 |
+| `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop`（29）| 坐标移动是缓动的，且只作用于浮动窗口；`get_prop` 把 `set_prop` 写的读回来 |
+| `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id`（8）| 特殊（便签）工作区用 `special:名字` |
 
 ### 4. 没有树的时候：像素
 
-| 工具 | 动作 | 返回 |
+| 工具 | action | 返回 |
 | --- | --- | --- |
-| `hypr_look` | — | 带刻度网格、光标、标记、矩形与测距的放大视图，并给出「图像像素 → 逻辑坐标」的换算 |
-| `hypr_capture` | — | 截图并返回精确的 `frame` 与 `scale`，可直接把图像像素换算成点击坐标 |
-| `hypr_record` | `start` `stop` `status` (3) | 经 wf-recorder 录屏：`start` 开始并**指定输出**（否则 wf-recorder 会在 stdin 上问录哪个显示器），`stop` 发 SIGINT 并用 ffprobe 读回文件，`status` 查正在录的那个 |
-| `hypr_bookmarks` | `list` `search` `open` `profiles` (4) | 从 places.sqlite 读 Firefox 书签：`list` 返回文件夹与书签、`search` 按标题或 URL 匹配、`open` 直接打开；只读，写入会和运行中的 Firefox 冲突 |
-| `hypr_history` | `visits` `pages` `search` `open` `profiles` (5) | 从 places.sqlite 读 Firefox 历史：`visits` 按时间倒序返回访问记录、`pages` 按访问次数或 frecency 返回页面、`search` 按标题或站点匹配、`open` 直接打开；只读 |
-| `hypr_firefox` | `profile` `session` `formhistory` `prefs` `permissions` `cookies` `extensions` `favicons` `zoom` `certificates` (10) | 读 Firefox profile 的其余部分：当前打开的标签页（mozLz4）、表单历史、偏好设置、站点权限、Cookies（只有 `includeValues` 才带值）、扩展、网站图标、每站点缩放、证书覆盖；只读 |
-| `hypr_pixel` | — | 一点或一个区域的合成后颜色，一次最多 64 点，含模糊与透明度 |
-| `hypr_overview` | — | 把每个可见窗口拼成一张总览图，每格烧上类名、标题与几何 |
+| `hypr_look` | — | 放大截图 + **带标签的网格**、光标、标记、矩形框和测量；报告 **图像像素 → 逻辑坐标** 的映射 |
+| `hypr_capture` | — | 截图 + 精确的 `frame` 和 `scale`，把图像像素换算成点击坐标；超过 `capture.maxBytes` 报 `CAPTURE_TOO_LARGE` |
+| `hypr_pixel` | — | 某点或某个矩形内**合成后的颜色**，一次最多 64 个点，含模糊和透明度 |
+| `hypr_overview` | — | 所有可见窗口拼成**一张带标签的缩略图**：每格标注 class、标题和位置 |
 
-### 5. Firefox 里的页面
+`hypr_look`、`hypr_capture`、`hypr_overview` 会把图片附给模型；`save` 在插件缓存里留一份。
 
-| 工具 | 动作 | 保证 |
+### 5. Firefox 里的那个页面
+
+| 工具 | action | 保证 |
 | --- | --- | --- |
-| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt` (25) | Firefox 页面走 WebDriver BiDi：点击是真指针并用 DOM 变更校验，`fill` 用原生 setter 并读回 |
+| `hypr_browser` | `status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt`（25）| 走 WebDriver BiDi：点击是**真实指针动作**并用 DOM 变化验证，`fill` 用原生 setter 并**读回值**，`prompt` 处理原生弹窗（否则页面卡住）|
 
-### 6. 其他 toolkit 的树
+`enable` 会带 `--remote-debugging-port` 重启 Firefox，所以要 `confirm:true`。命名键按 **code point** 发送（`Enter` = `\uE007`）。
 
-| 工具 | 动作 | 说明 |
+### 6. Firefox profile 的其余部分
+
+直接读 profile 文件。Firefox **不会**把这些交给页面：content context 里 `window.Places` 和 `ChromeUtils` 是
+undefined，`about:` 页面也没法远程跳过去。每个数据库都**先复制再读**（Firefox 运行时是锁着的），而且全部
+**只读**：写入会和运行中的 Firefox 抢。**密码永远读不到**，因为 `logins.json` 是加密的。
+
+| 工具 | action | 返回 |
 | --- | --- | --- |
-| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait` (21) | GTK / Qt / Firefox 无障碍树：角色、名称、文本、精确矩形，以及页面内容是否可读 |
-| `hypr_tray` | `status` `menu` `click` (3) | 工具栏托管的托盘图标、它们的 dbusmenu 菜单项，以及按标签触发一项 |
+| `hypr_bookmarks` | `list` `search` `open` `profiles`（4）| `places.sqlite` 里的书签树：文件夹和数量、书签的文件夹路径和访问次数；`open` 还会返回 `navigatedTo`，也就是重定向之后真实的 URL |
+| `hypr_history` | `visits` `pages` `search` `open` `profiles`（5）| 访问记录（**微秒**时间戳，最新在前），`dedupe` 同一 URL 只留一条，`pages` 按访问次数或 `frecency` 排序，`since`/`until` 支持 `2h` 或 `2026-12-01` |
+| `hypr_firefox` | `profile` `session` `formhistory` `prefs` `permissions` `cookies` `extensions` `favicons` `zoom` `certificates`（10）| **当前打开的标签页**（`mozLz4`：8 字节 magic + 4 字节大小 + **LZ4 raw block**，纯 JS 解压）、表单历史、`prefs.js`（明文）、站点权限、cookies（**默认不带 value**，要 `includeValues:true`）、扩展、网站图标、每站点缩放、证书覆盖 |
 
-### 7. 系统动作，不用快捷键
+**一台真机上的实测**：3610 次访问 / 1705 个 URL、1244 条表单、368 条偏好、654 个 cookie、
+35 个扩展、1263 个网站图标、7 条缩放。
 
-| 工具 | 动作 | 说明 |
+`cookies` 默认不返回 value，因为 value 是凭据，`includeValues:true` 是你明确的授权。
+
+### 7. 其它工具箱的树
+
+| 工具 | action | 说明 |
 | --- | --- | --- |
-| `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `volume-unmute` `volume-toggle` `mic-status` `mic-mute` `mic-unmute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (54) | 每个动作都针对本机真实存在的后端实现（wpctl、pamixer、playerctl、brightnessctl、rfkill、swaync、awww），从不读取你的快捷键 |
-| `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | 读**你的** Hyprland 配置、绑定与脚本，并能执行某个绑定 |
-| `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | 经合成器启动应用（窗口规则生效）或推送通知 |
-| `hypr_bar` | `status` `toggle` `reload` (3) | 读状态栏层与模块文字；隐藏与重载通过信号完成 |
-| `hypr_lock` | `status` `lock` `clear` (3) | `clear` 只清崩溃残留，绝不清活着的锁屏 |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | Wayland 剪贴板与 cliphist 历史；`paste` 会等客户端读完再恢复剪贴板 |
+| `hypr_a11y` | `apps` `tree` `find` `text` `tables` `ensure` `inspect` `activate` `set-text` `type` `value` `select` `focus` `scroll-to` `links` `link-targets` `table` `document` `attributes` `hover` `wait`（21）| GTK / Qt / Firefox 的无障碍树：角色、标签、文本、精确矩形，以及这个页面的内容到底有没有发布出来。`apps` 会说明每个应用的工具箱和它需要的准确环境 |
+| `hypr_tray` | `status` `menu` `click`（3）| 状态栏托管的 tray 项、它们的 dbusmenu 菜单项，以及按 id 或标签触发一个 |
 
-### 8. 录屏与音频设备
+### 8. 录屏
 
-| 工具 | 动作 | 返回 |
+| 工具 | action | 返回 |
 | --- | --- | --- |
-| `hypr_record` | `start` `stop` `status` (3) | 经 **wf-recorder** 录屏：`start` 开始并**必须指定输出**；`stop` 发 SIGINT 并用 **ffprobe 读回**（编码 / 分辨率 / 帧率 / 时长 / 字节）；`status` 查正在录的那个 |
-| `hypr_act` | `audio-sinks` `audio-sources` `audio-set-default` `volume-*` `mic-*` | **列出、切换、按设备调音量**：wpctl 优先、pactl 兜底；`mute` 是三态（`false` 明确取消静音） |
+| `hypr_record` | `start` `stop` `status`（3）| 走 **wf-recorder**：`start` 开一个会话，**必须指明输出**；`stop` 发 SIGINT 并**用 ffprobe 读回文件**（编码 / 大小 / 帧率 / 时长 / 字节）；`status` 查正在录的那个 |
 
-**真机验证过的录制能力**
+- **三种容器**：`mp4` / `mkv` / `webm`；webm + VP9、mkv + H.264、mp4 + H.264 都产出**可播放**文件（`ffmpeg -f null -` 解码零错误）。
+- **编码器和容器匹配校验**：`webm` + `libx264` 在启动前就报 `INVALID_ARGUMENT`，并列出它能用的编码器。
+- **自动停止**：`record.maxDurationMs` 和 `record.maxBytes` 到点就停（实测 2.5 s → 2667 ms；400 KiB → 524336 bytes），`status` 会报 `autoStopped` + `stopReason` + `stopLimit`。
+- **录区域**：`-g 'x,y WxH'` 用逻辑坐标（400×300 逻辑 → 500×374 物理）。
+- **同时录音**：`audio:true` 产出 h264 + aac 双声道；`audioDevice` 不配 `audio` 会直接报错，而不是静默录出无声视频。
+- **不覆盖**：文件名精确到毫秒，同一秒内两次开始不会撞名。
 
-- **三种容器**：`mp4` / `mkv` / `webm`，实测 webm + VP9、mkv + H.264、mp4 + H.264 全部产出**可播放**文件（`ffmpeg -f null -` 解码零错误）。
-- **编码器与容器匹配校验**：`webm` + `libx264` 在启动前报 `INVALID_ARGUMENT` 并列出可用编码器。
-- **自动停止**：`record.maxDurationMs` 到点停、`record.maxBytes` 超限停（实测 2.5 s → 2667 ms；400 KiB → 524336 bytes），`status` 报 `autoStopped` + `stopReason` + `stopLimit`。
-- **区域录制**：`-g 'x,y WxH'` 按逻辑坐标（400×300 逻辑 → 500×374 物理）。
-- **音频同录**：`audio:true` → h264 + aac 2ch；`audioDevice` 不配 `audio` 直接报错。
-- **不覆盖**：毫秒级文件名，同一秒两次录制互不覆盖。
+### 9. 音频设备
 
-**音频设备**：`audio-sinks` / `audio-sources` 列出每个设备的 **id / name / 描述 / 音量 / 静音 / 是否默认**；选择器支持 id → name → 描述 → 子串，多命中**报错并列候选**，绝不猜第一个。
-### 9. 观察与等待
+`hypr_act` 覆盖声卡，不需要快捷键：`audio-sinks` / `audio-sources` 列出每个设备的 **id / 名字 / 描述 /
+音量 / 静音 / 是否默认**，`audio-set-default` 切换输出或输入。
 
-| 工具 | 动作 | 说明 |
+| action | 做什么 |
+| --- | --- |
+| `volume-status` `volume-up` `volume-down` `volume-set` | wpctl 或 pactl 的音量，夹在 0-100 |
+| `volume-mute` `volume-unmute` `volume-toggle` | **三态**：`mute:true` 真的静音，`false` 真的取消静音（不是切换）|
+| `mic-status` `mic-mute` `mic-unmute` | 麦克风，同样的规则 |
+| `audio-sinks` `audio-sources` `audio-set-default` | 列出每个设备的音量和静音状态，并切换默认设备 |
+
+选择器按 id → 名字 → 描述 → 子串匹配；**匹配到两个就是报错并列出候选**，绝不猜第一个。
+
+### 10. 系统操作，不用快捷键
+
+| 工具 | action | 说明 |
 | --- | --- | --- |
-| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` (9) | 等画面稳定、窗口、层、文本、对话框与字段值 |
-| `hypr_events` | `recent` `wait` `send` (3) | 事件流与字段过滤；超时是正常答案，不是错误 |
-| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | 报告本机支持情况：无障碍内容、浏览器桥、OCR；`relaunch` 加 `a11y:true` 会补上 CEF/Gecko 栈需要的开关 |
+| `hypr_act` | `capabilities` `history` `undo` `volume-*`（11）`mic-*`（3）`media-*`（5）`brightness-*`（4）`kbd-brightness-*`（4）`airplane-*`（2）`touchpad-*`（4）`keyboard-layout*`（2）`dismiss-notification` `audio-*`（3）`notify` `notification-*`（2）`dnd-toggle` `wallpaper-*`（3）`color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot`（54）| 每个 action 都实现在这台机器上**真有的后端**上（wpctl、pamixer、playerctl、brightnessctl、rfkill、swaync、awww）——**从不读你的快捷键**。`capabilities` 会说明还缺哪些程序 |
+| `hypr_keys` | `configs` `list` `press` `scripts` `script`（5）| 读**你自己的** Hyprland 配置、键位和脚本，并能跑其中一个键位 |
+| `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op`（6）| 通过合成器启动（窗口规则会生效）或弹一条通知 |
+| `hypr_bar` | `status` `toggle` `reload`（3）| 读状态栏的层和模块标签；隐藏和重载靠信号 |
+| `hypr_lock` | `status` `lock` `clear`（3）| `clear` 只清**崩了**的锁屏，绝不清正在用的 |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types`（6）| Wayland 剪贴板和 cliphist 历史；`paste` 会一直占着剪贴板，直到客户端读完 |
 
-### 10. 布局与显示器
+### 11. 观察与等待
 
-| 工具 | 动作 | 说明 |
+| 工具 | action | 说明 |
 | --- | --- | --- |
-| `hypr_layout` | `state` `set` `message` `scroll` `help` (5) | 按工作区或全局设置布局、发送布局消息、沿滚动布局移动 |
-| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` (5) | 分辨率、位置、缩放、旋转、镜像、保留区、VRR、色彩管理 |
+| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value`（9）| 等像素、窗口、层、文本、弹窗和输入框的值；超时是答案，不是错误 |
+| `hypr_events` | `recent` `wait` `send`（3）| 事件流，可按字段过滤；超时返回 `matched:false`，不是错误 |
+| `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview`（6）| 报告这台机器支持什么：无障碍内容、浏览器桥、OCR；`relaunch` 加 `a11y:true` 会补上 CEF/Gecko 需要的开关 |
 
-### 11. 逃生通道
+### 12. 布局与显示器
 
-| 工具 | 动作 | 说明 |
+| 工具 | action | 说明 |
 | --- | --- | --- |
-| `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (13) | 400+ 选项、窗口 / 工作区 / 层 / 显示器规则、运行时绑定，全部可撤销 |
-| `hypr_lua` | — | 在 Hyprland 自己的常驻 Lua 状态里执行函数体 |
+| `hypr_layout` | `state` `set` `message` `scroll` `help`（5）| 按工作区或全局设布局、发送实时布局消息、在滚动式布局里移动 |
+| `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output`（5）| 模式、位置、缩放、旋转、镜像、预留区、VRR、色彩管理 |
+| `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap`（13）| 400+ 配置项、窗口 / 工作区 / 层 / 显示器规则、运行时键位、44 条动画——全部可撤销 |
+
+### 13. 兜底手段
+
+| 工具 | action | 说明 |
+| --- | --- | --- |
+| `hypr_lua` | — | 在 Hyprland 自己的持久状态里跑一段 Lua 函数体 |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | 内置参考文档，不用猜 dispatcher |
 
----
+**减少的是查找成本，不是安全。** `hypr_act` 有 54 个 action、`hypr_window` 有 29 个，每一个都是 Hyprland
+自己暴露的 `hl.dsp` 条目，所以模型能做到和按快捷键一样的事。
 
 ## 安装
 
