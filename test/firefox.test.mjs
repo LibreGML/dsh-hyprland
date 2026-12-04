@@ -1,0 +1,193 @@
+/**
+ * Firefox profile: LZ4, preferences and the readers that copy a database.
+ */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { deflateSync } from 'node:zlib'
+import { findProfiles } from '../lib/browser/bookmarks.js'
+import * as ff from '../lib/browser/firefox.js'
+
+const root = mkdtempSync(join(tmpdir(), 'dsh-ffx-'))
+const profileDir = join(root, '.config', 'mozilla', 'firefox', 'p.default-release')
+mkdirSync(profileDir, { recursive: true })
+const env = { ...process.env, HOME: root }
+const profile = { name: 'p.default-release', path: profileDir, database: join(profileDir, 'places.sqlite') }
+
+/** Build one mozLz4 buffer the same way Firefox writes it. */
+function mozLz4(text) {
+  const raw = Buffer.from(text, 'utf8')
+  // The block format: one literal-only sequence, then a 4-byte end marker.
+  const header = Buffer.alloc(4)
+  header.writeUInt32LE(raw.length, 0)
+  const token = raw.length < 15 ? raw.length << 4 : 0xf0
+  const extra = []
+  if (raw.length >= 15) {
+    let left = raw.length - 15
+    while (left >= 255) {
+      extra.push(255)
+      left -= 255
+    }
+    extra.push(left)
+  }
+  return Buffer.concat([Buffer.from('mozLz40\u0000', 'binary'), header, Buffer.from([token]), Buffer.from(extra), raw])
+}
+
+test('decompressMozLz4 reads a literal-only block', () => {
+  const short = mozLz4('hello')
+  assert.equal(ff.decompressMozLz4(short).toString('utf8'), 'hello')
+  // A literal run of 15 or more uses the extension bytes.
+  const long = mozLz4('x'.repeat(400))
+  assert.equal(ff.decompressMozLz4(long).toString('utf8').length, 400)
+})
+
+test('decompressMozLz4 reads a back-reference', () => {
+  // "ab" then a match of 4 at offset 2 gives "ababab".
+  const body = Buffer.from([0x22, 0x61, 0x62, 0x02, 0x00])
+  // The header is 8 magic bytes plus a 4-byte size, not 8: an 8-byte size left
+  // four zero bytes in the stream, which read as a back-reference of 0.
+  const raw = Buffer.alloc(4)
+  raw.writeUInt32LE(6, 0)
+  const buffer = Buffer.concat([Buffer.from('mozLz40\u0000', 'binary'), raw, body])
+  assert.equal(ff.decompressMozLz4(buffer).toString('utf8'), 'ababab')
+})
+
+test('a bad mozLz4 header or offset is a clear error', () => {
+  assert.throws(() => ff.decompressMozLz4(Buffer.from('not-lz4-at-all')), (error) => {
+    assert.equal(error.code, 'CAPTURE_FAILED')
+    assert.match(error.message, /magic/)
+    return true
+  })
+  // An offset larger than the output so far cannot be a back-reference.
+  const raw = Buffer.alloc(4)
+  raw.writeUInt32LE(6, 0)
+  const body = Buffer.from([0x02, 0x61, 0xff, 0xff])
+  const buffer = Buffer.concat([Buffer.from('mozLz40\u0000', 'binary'), raw, body])
+  assert.throws(() => ff.decompressMozLz4(buffer), (error) => {
+    assert.equal(error.code, 'CAPTURE_FAILED')
+    assert.match(error.message, /back-reference/)
+    return true
+  })
+})
+
+test('timestamps are microseconds, and times.json is milliseconds', () => {
+  assert.equal(ff.microToIso(1796349238550170), '2026-12-04T01:53:58.550Z')
+  assert.equal(ff.microToIso(null), null)
+  assert.equal(ff.microToIso(0), null)
+  writeFileSync(join(profileDir, 'times.json'), JSON.stringify({ created: 1795246399281, firstUse: 1795246400134 }))
+  const value = ff.readProfile(profile)
+  // Measured: times.json holds milliseconds, so it is multiplied once.
+  assert.equal(value.createdAt, '2026-11-21T07:33:19.281Z')
+  assert.equal(value.firstUsedAt, '2026-11-21T07:33:20.134Z')
+})
+
+test('a preference keeps its type, and a quote survives', () => {
+  // Measured: a string stays a string, so a homepage is not a number.
+  assert.equal(ff.parsePreference('"https://example.com/"'), 'https://example.com/')
+  assert.equal(ff.parsePreference('true'), true)
+  assert.equal(ff.parsePreference('false'), false)
+  assert.equal(ff.parsePreference('42'), 42)
+  assert.equal(ff.parsePreference('1.25'), 1.25)
+  // An escaped quote inside a value is the one that needs decoding.
+  assert.equal(ff.parsePreference('"a\\"b"'), 'a"b')
+})
+
+test('prefs.js is read, filtered and bounded', () => {
+  writeFileSync(join(profileDir, 'prefs.js'), [
+    '// Mozilla User Preferences',
+    'user_pref("browser.startup.homepage", "https://go.itab.link/");',
+    'user_pref("browser.download.dir", "/home/u/Downloads");',
+    'user_pref("browser.zoom.full", true);',
+    'user_pref("toolkit.telemetry.enabled", false);',
+    'user_pref("browser.zoom.siteSpecific", 1.25);',
+  ].join(String.fromCharCode(10)))
+  const all = ff.readPrefs(profile, { limit: 100 })
+  assert.equal(all.count, 5)
+  assert.equal(all.prefs['browser.startup.homepage'], 'https://go.itab.link/')
+  assert.equal(all.prefs['browser.zoom.full'], true)
+  assert.equal(all.prefs['browser.zoom.siteSpecific'], 1.25)
+  const filtered = ff.readPrefs(profile, { query: 'zoom' })
+  assert.equal(filtered.count, 2)
+  assert.equal(filtered.matched, 2)
+  const bounded = ff.readPrefs(profile, { limit: 2 })
+  assert.equal(bounded.count, 2)
+  // matched is every line that passed, not only the returned ones.
+  assert.equal(bounded.matched, 5)
+})
+
+test('a missing prefs.js is reported, never an empty object alone', () => {
+  const value = ff.readPrefs({ name: 'x', path: join(root, 'nowhere') })
+  assert.equal(value.available, false)
+  assert.equal(value.count, 0)
+})
+
+test('extensions.json lists the addons, and type filters them', () => {
+  writeFileSync(join(profileDir, 'extensions.json'), JSON.stringify({
+    addons: [
+      { id: 't@mozilla.org', type: 'theme', version: '1.1', active: false, defaultLocale: { name: 'Lagoon' } },
+      { id: 'e@x', type: 'extension', version: '2.0', active: true, defaultLocale: { name: 'uBlock' } },
+    ],
+  }))
+  const all = ff.readExtensions(profile)
+  assert.equal(all.count, 2)
+  assert.equal(all.addons[0].name, 'Lagoon')
+  assert.equal(all.addons[1].active, true)
+  const themes = ff.readExtensions(profile, { type: 'theme' })
+  assert.equal(themes.count, 1)
+  assert.equal(themes.addons[0].type, 'theme')
+})
+
+test('certificate overrides skip the comment lines', () => {
+  writeFileSync(join(profileDir, 'cert_override.txt'), [
+    '# PSM Certificate Override Settings file',
+    '# This is a generated file!  Do not edit.',
+    'host.example:443:' + String.fromCharCode(9) + 'OID.2.16.840.1.101.3.4.2.1' + String.fromCharCode(9) + 'AB:CD:EF',
+  ].join(String.fromCharCode(10)))
+  const value = ff.readCertificates(profile)
+  assert.equal(value.count, 1)
+  assert.equal(value.overrides[0].host, 'host.example:443')
+  assert.equal(value.overrides[0].fingerprint, 'AB:CD:EF')
+})
+
+test('the open tabs come from recovery.jsonlz4', () => {
+  const backups = join(profileDir, 'sessionstore-backups')
+  mkdirSync(backups, { recursive: true })
+  const session = {
+    windows: [{
+      selected: 1,
+      tabs: [
+        { entries: [{ url: 'https://a.example/', title: 'A' }], pinned: true },
+        { entries: [{ url: 'https://a.example/1', title: 'A1' }, { url: 'https://b.example/', title: 'B' }] },
+      ],
+    }],
+  }
+  writeFileSync(join(backups, 'recovery.jsonlz4'), mozLz4(JSON.stringify(session)))
+  const value = ff.readSession(profile)
+  assert.equal(value.count, 2)
+  assert.equal(value.windows.length, 1)
+  // The last entry is where a tab is, not the first.
+  assert.equal(value.tabs[1].url, 'https://b.example/')
+  assert.equal(value.tabs[1].title, 'B')
+  assert.equal(value.tabs[0].pinned, true)
+  assert.equal(value.active[0], 'https://b.example/')
+})
+
+test('a missing sessionstore says why, not an empty list', () => {
+  assert.throws(() => ff.readSession({ name: 'x', path: join(root, 'nowhere') }), (error) => {
+    assert.equal(error.code, 'NOT_SUPPORTED')
+    assert.match(error.message, /sessionstore/)
+    return true
+  })
+})
+
+test('the profile reports the files it actually has', () => {
+  const value = ff.readProfile(profile)
+  assert.equal(value.files.length, 9)
+  assert.equal(value.count, value.files.filter((file) => file.present).length)
+  assert.ok(value.files.some((file) => file.name === 'prefs.js' && file.present))
+})
+
+test.after(() => rmSync(root, { recursive: true, force: true }))

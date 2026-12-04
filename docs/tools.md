@@ -1,6 +1,6 @@
 # 工具参考
 
-> 29 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 30 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -19,6 +19,7 @@
 | [`hypr_config`](#hypr_config) | 11 | 13 | `lib/tools/config.js` |
 | [`hypr_events`](#hypr_events) | 3 | 7 | `lib/tools/events.js` |
 | [`hypr_exec`](#hypr_exec) | 6 | 12 | `lib/tools/exec.js` |
+| [`hypr_firefox`](#hypr_firefox) | 10 | 8 | `lib/tools/firefox.js` |
 | [`hypr_help`](#hypr_help) | — | 1 | `lib/tools/help.js` |
 | [`hypr_history`](#hypr_history) | 5 | 11 | `lib/tools/history.js` |
 | [`hypr_input`](#hypr_input) | 4 | 29 | `lib/tools/input.js` |
@@ -341,6 +342,24 @@
 | `index` | integer | — | — | open: which match to use (default 0). |
 | `profile` | string | — | — | The Firefox profile name or path; omitted uses the one Firefox used last. |
 | `maxResults` | integer | — | — | Maximum rows to return (default 50). |
+
+## `hypr_firefox`
+
+- **用途**：Read the rest of a Firefox profile: the tabs open right now, the form history, the preferences, site permissions, cookies, addons, stored icons, per-site zoom and certificate overrides.
+- **返回**：{ action, profile, count, matched, ... } — `profile` → { name, path, createdAt, firstUsedAt, files[{name,present}] }; `session` → { windows, tabs:[{url,title,pinned,hidden,lastAccessed,entries}], active }; `formhistory` → { entries:[{field,value,timesUsed,firstUsedAt,lastUsedAt}] }; `prefs` → { prefs:{name:value} }; `permissions` → { entries:[{origin,type,allow,denied,expires,changedAt}] }; `cookies` → { cookies:[{host,name,path,secure,httpOnly,sameSite,expiresAt,createdAt,lastAccessedAt,value?}] }; `extensions` → { addons:[{id,name,type,version,active,userDisabled,appDisabled}] }; `favicons` → { pages:[{pageUrl,iconUrl,width}] }; `zoom` → { sites:[{site,setting,value,changedAt}] }; `certificates` → { overrides:[{host,oid,fingerprint}] }
+- **相关配置**：browser.profile
+- **源码**：`lib/tools/firefox.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `profile` `session` `formhistory` `prefs` `permissions` `cookies` …(10) | What to read. |
+| `profile` | string | — | — | The Firefox profile name or path; omitted uses the one Firefox used last. |
+| `query` | string | — | — | formhistory / prefs / permissions / favicons: keep the entries whose name or value contains this text. |
+| `field` | string | — | — | formhistory: keep one field name, e.g. email or searchbar-history. |
+| `host` | string | — | — | cookies: keep one site, e.g. github.com. |
+| `type` | string | — | — | extensions: keep one addon type, e.g. theme or extension. |
+| `includeValues` | boolean | — | — | cookies: include the cookie value, which is a credential (default false). |
+| `maxResults` | integer | — | — | Maximum rows to return (default per action). |
 
 ## `hypr_bookmarks`
 

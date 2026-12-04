@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **380** 个导出，来自 **83** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **394** 个导出，来自 **85** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -88,6 +88,7 @@
 | `createConfigTool` | `lib/tools/config.js` |
 | `createEventsTool` | `lib/tools/events.js` |
 | `createExecTool` | `lib/tools/exec.js` |
+| `createFirefoxTool` | `lib/tools/firefox.js` |
 | `createHelpTool` | `lib/tools/help.js` |
 | `createHistoryTool` | `lib/tools/history.js` |
 | `createInputTool` | `lib/tools/input.js` |
@@ -109,6 +110,7 @@
 | `decodeClipboardEntry` | `lib/core/clipboard.js` |
 | `decodeLz4Block` | `lib/browser/sessionstore.js` |
 | `decodeMozLz4` | `lib/browser/sessionstore.js` |
+| `decompressMozLz4` | `lib/browser/firefox.js` |
 | `DEFAULT_MAX_CAPTURE_BYTES` | `lib/core/config.js` |
 | `defaultRecordingDir` | `lib/desktop/record.js` |
 | `DEPENDENCIES` | `lib/core/dependency.js` |
@@ -201,6 +203,7 @@
 | `matchWindow` | `lib/a11y.js` |
 | `media` | `lib/desktop/act.js` |
 | `mediaStatus` | `lib/desktop/act.js` |
+| `microToIso` | `lib/browser/firefox.js` |
 | `missingDependencies` | `lib/core/dependency.js` |
 | `monitorLogicalBox` | `lib/hypr/state.js` |
 | `MUTATIONS_SOURCE` | `lib/browser/dom.js` |
@@ -229,6 +232,7 @@
 | `parsePactlShort` | `lib/desktop/audio.js` |
 | `parsePamixer` | `lib/desktop/act.js` |
 | `parsePixel` | `lib/desktop/pixel.js` |
+| `parsePreference` | `lib/browser/firefox.js` |
 | `parseReply` | `lib/hypr/lua.js` |
 | `parseRfkill` | `lib/desktop/act.js` |
 | `parseWpctlInspect` | `lib/desktop/audio.js` |
@@ -258,20 +262,29 @@
 | `readBars` | `lib/desktop/shell.js` |
 | `readBinds` | `lib/hypr/state.js` |
 | `readBookmarks` | `lib/browser/bookmarks.js` |
+| `readCertificates` | `lib/browser/firefox.js` |
 | `readClipboard` | `lib/hypr/text.js` |
 | `readClipboardHistory` | `lib/core/clipboard.js` |
 | `readConfigErrors` | `lib/hypr/state.js` |
+| `readCookies` | `lib/browser/firefox.js` |
 | `readCursorPos` | `lib/hypr/state.js` |
 | `readDecorations` | `lib/hypr/state.js` |
 | `readDescriptions` | `lib/hypr/state.js` |
 | `readDevices` | `lib/hypr/state.js` |
+| `readExtensions` | `lib/browser/firefox.js` |
+| `readFavicons` | `lib/browser/firefox.js` |
+| `readFormHistory` | `lib/browser/firefox.js` |
 | `readGlobalShortcuts` | `lib/hypr/state.js` |
 | `readKeybinds` | `lib/desktop/keys.js` |
 | `readLayers` | `lib/hypr/state.js` |
 | `readMonitors` | `lib/hypr/state.js` |
 | `readOption` | `lib/hypr/state.js` |
 | `readPages` | `lib/browser/history.js` |
+| `readPermissions` | `lib/browser/firefox.js` |
 | `readPlugins` | `lib/hypr/state.js` |
+| `readPrefs` | `lib/browser/firefox.js` |
+| `readProfile` | `lib/browser/firefox.js` |
+| `readSession` | `lib/browser/firefox.js` |
 | `readStatus` | `lib/hypr/state.js` |
 | `readSubmap` | `lib/hypr/state.js` |
 | `readTabs` | `lib/browser/sessionstore.js` |
@@ -283,6 +296,7 @@
 | `readWindows` | `lib/hypr/state.js` |
 | `readWorkspaceRules` | `lib/hypr/state.js` |
 | `readWorkspaces` | `lib/hypr/state.js` |
+| `readZoom` | `lib/browser/firefox.js` |
 | `record` | `lib/hypr/ledger.js` |
 | `recordingArgs` | `lib/desktop/record.js` |
 | `recordingPath` | `lib/desktop/record.js` |
@@ -398,6 +412,7 @@
 - `lib/browser/activate.js` → `status` `enable`
 - `lib/browser/bookmarks.js` → `findProfiles` `queryDatabase` `copyProfile` `chooseProfile` `readBookmarks`
 - `lib/browser/dom.js` → `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE`
+- `lib/browser/firefox.js` → `decompressMozLz4` `microToIso` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates`
 - `lib/browser/history.js` → `readVisits` `readPages`
 - `lib/browser/session.js` → `BrowserSession`
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`
@@ -451,6 +466,7 @@
 - `lib/tools/config.js` → `createConfigTool`
 - `lib/tools/events.js` → `createEventsTool`
 - `lib/tools/exec.js` → `createExecTool`
+- `lib/tools/firefox.js` → `createFirefoxTool`
 - `lib/tools/help.js` → `createHelpTool`
 - `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
 - `lib/tools/history.js` → `createHistoryTool`

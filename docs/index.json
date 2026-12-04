@@ -156,6 +156,30 @@
    "imports": []
   },
   {
+   "path": "lib/browser/firefox.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/firefox",
+   "exports": [
+    "decompressMozLz4",
+    "microToIso",
+    "readProfile",
+    "readSession",
+    "readFormHistory",
+    "readPrefs",
+    "parsePreference",
+    "readPermissions",
+    "readCookies",
+    "readExtensions",
+    "readFavicons",
+    "readZoom",
+    "readCertificates"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./bookmarks.js"
+   ]
+  },
+  {
    "path": "lib/browser/history.js",
    "layer": "browser",
    "purpose": "dsh-hyprland/browser/history",
@@ -827,6 +851,7 @@
     "./tools/record.js",
     "./tools/bookmarks.js",
     "./tools/history.js",
+    "./tools/firefox.js",
     "./tools/input.js",
     "./tools/layout.js",
     "./tools/look.js",
@@ -1058,6 +1083,20 @@
     "../hypr/lua.js",
     "../core/errors.js",
     "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/firefox.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/firefox",
+   "exports": [
+    "createFirefoxTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js",
+    "../browser/bookmarks.js",
+    "../browser/firefox.js"
    ]
   },
   {
@@ -2725,6 +2764,83 @@
    "errors": [
     "HYPRLAND_ACTION_FAILED",
     "INTERNAL",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_firefox",
+   "description": "Read the rest of a Firefox profile: the tabs open right now, the form history, the preferences, site permissions, cookies, addons, stored icons, per-site zoom and certificate overrides. Firefox publishes none of this to a page (window.Places and ChromeUtils are undefined in content context and about: pages cannot be navigated to remotely), so the profile files are the only way in, copied first because they are locked while Firefox runs. Read only: a write would race with the running Firefox and could lose data. A password is never readable, because logins.json is encrypted. \"cookies\" leaves out the value unless includeValues is true, because a value is a credential.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "profile",
+      "session",
+      "formhistory",
+      "prefs",
+      "permissions",
+      "cookies",
+      "extensions",
+      "favicons",
+      "zoom",
+      "certificates"
+     ],
+     "description": "What to read."
+    },
+    {
+     "name": "profile",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The Firefox profile name or path; omitted uses the one Firefox used last."
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "formhistory / prefs / permissions / favicons: keep the entries whose name or value contains this text."
+    },
+    {
+     "name": "field",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "formhistory: keep one field name, e.g. email or searchbar-history."
+    },
+    {
+     "name": "host",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "cookies: keep one site, e.g. github.com."
+    },
+    {
+     "name": "type",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "extensions: keep one addon type, e.g. theme or extension."
+    },
+    {
+     "name": "includeValues",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "cookies: include the cookie value, which is a credential (default false)."
+    },
+    {
+     "name": "maxResults",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "Maximum rows to return (default per action)."
+    }
+   ],
+   "module": "lib/tools/firefox.js",
+   "errors": [
     "INVALID_ARGUMENT"
    ]
   },

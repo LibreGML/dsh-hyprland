@@ -4,14 +4,14 @@
 
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-29-informational?style=flat-square)](#capabilities)
+[![Tools](https://img.shields.io/badge/TOOLS-30-informational?style=flat-square)](#capabilities)
 [![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
 coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
-before the pointer moves. 29 tools, no keybindings required, no side effects on your desktop config.
+before the pointer moves. 30 tools, no keybindings required, no side effects on your desktop config.
 
 ---
 
@@ -49,6 +49,7 @@ ordered by how soon that loop needs it.
 | `hypr_record` | `start` `stop` `status` (3) | Record the screen through wf-recorder: `start` opens a session and names its output (wf-recorder otherwise asks on stdin which monitor), `stop` sends SIGINT and reads the file back with ffprobe, `status` reports the running one |
 | `hypr_bookmarks` | `list` `search` `open` `profiles` (4) | Read the Firefox profile's bookmarks from places.sqlite: `list` returns the folders and bookmarks, `search` matches a title or URL, `open` navigates to one; reading only, because a write would race with the running Firefox |
 | `hypr_history` | `visits` `pages` `search` `open` `profiles` (5) | Read the Firefox profile's history from places.sqlite: `visits` returns the visit log newest first, `pages` the URLs by visit count or frecency, `search` matches a title or host, `open` navigates to one; read only |
+| `hypr_firefox` | `profile` `session` `formhistory` `prefs` `permissions` `cookies` `extensions` `favicons` `zoom` `certificates` (10) | Read the rest of the Firefox profile: the tabs open right now (mozLz4), the form history, the preferences, site permissions, cookies (values only with `includeValues`), addons, stored icons, per-site zoom and certificate overrides; read only |
 | `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
 | `hypr_overview` | — | Every visible window as one contact sheet, each cell labelled with class, title and geometry |
 
@@ -122,13 +123,13 @@ ordered by how soon that loop needs it.
 
 > **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
 > the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
-> instead of registering 29 tools that can only fail.
+> instead of registering 30 tools that can only fail.
 
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```
 
-Restart `dsh web`. The 29 tools and the `hyprland-control` skill appear in every new session.
+Restart `dsh web`. The 30 tools and the `hyprland-control` skill appear in every new session.
 
 **Requirements**
 
@@ -270,7 +271,7 @@ lib/a11y/      resident AT-SPI bridge (python), typelib load, sessions, actions,
 lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
 lib/safety/    destructive-action and bulk-select classification
 lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel, tray
-lib/tools/     the 29 tool definitions
+lib/tools/     the 30 tool definitions
 lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
 lib/service.js composition root · lib/index.js plugin entry
 ```

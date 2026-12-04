@@ -14,7 +14,7 @@ test('apply registers the full tool set with valid definitions', async () => {
     llm: undefined,
   }
   apply(ctx, { instance: 'nonexistent', runtimeDir: '/nonexistent', viewer: { enabled: false } })
-  assert.equal(tools.size, 29)
+  assert.equal(tools.size, 30)
   for (const definition of tools.values()) {
     assert.equal(typeof definition.name, 'string')
     assert.ok(definition.description.length > 20)
@@ -55,6 +55,7 @@ test('apply registers the full tool set with valid definitions', async () => {
     'hypr_record',
     'hypr_bookmarks',
     'hypr_history',
+    'hypr_firefox',
   ]
   assert.equal(tools.size, expected.length)
   for (const name of expected) assert.ok(tools.has(name), name + " is missing")

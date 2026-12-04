@@ -14,7 +14,7 @@
 | `BROWSER_NOT_ATTACHED` | 尚未连接到 Firefox 页面 | `lib/browser/transport.js` | 先 `hypr_browser { action: "attach" }` 或 `"enable"` |
 | `BROWSER_TIMEOUT` | 页面无应答或等待超时 | `lib/browser/transport.js` | 调大 `browser.timeoutMs`，或等页面稳定 |
 | `BROWSER_UNAVAILABLE` | 调试端口没有应答 | `lib/browser/transport.js` | Firefox 没带 `--remote-debugging-port`；用 `enable` 重启 |
-| `CAPTURE_FAILED` | 截图失败 | `lib/browser/bookmarks.js` `lib/desktop/act.js` `lib/desktop/capture.js` …(8) | grim 不存在、区域无效或合成器拒绝 |
+| `CAPTURE_FAILED` | 截图失败 | `lib/browser/bookmarks.js` `lib/browser/firefox.js` `lib/desktop/act.js` …(9) | grim 不存在、区域无效或合成器拒绝 |
 | `CAPTURE_TOO_LARGE` | 截图超过 `capture.maxBytes` | `lib/desktop/capture.js` | 调大 `capture.maxBytes`、调小 `capture.scale`，或只截一个区域 |
 | `DRY_RUN` | `dryRun` 下拒绝执行写操作 | `lib/service.js` `lib/tools/lua.js` | 关掉 `dryRun` 再执行 |
 | `EVENTS_DISCONNECTED` | 事件流断开且未重连 | `lib/hypr/events.js` | S2 socket 关闭；正在重连，或实例已退出 |
@@ -28,8 +28,8 @@
 | `INPUT_FAILED` | 输入注入失败 | `lib/tools/clipboard.js` `lib/tools/input.js` `lib/wayland/wire.js` | Wayland 协议层返回失败；消息带原因 |
 | `INPUT_UNAVAILABLE` | 没有可用的输入通道 | `lib/desktop/act.js` `lib/desktop/audio.js` `lib/desktop/tray.js` …(6) | `input.enabled` 为 false，或 virtual pointer / AT-SPI 不可用 |
 | `INTERNAL` | 插件内部错误 | `lib/desktop/act.js` `lib/desktop/shell.js` `lib/hypr/client.js` …(6) | 上述都不匹配；带消息与堆栈报 issue |
-| `INVALID_ARGUMENT` | 参数不合法或缺失 | `lib/a11y/session.js` `lib/browser/bookmarks.js` `lib/browser/session.js` …(42) | 按 [tools.md](./tools.md) 的参数表修正；这是最常见的错误 |
-| `NOT_SUPPORTED` | 缺少必需的外部程序（`grim` / `wf-recorder` / `wl-copy` / `ffprobe` / `slurp` / `playerctl` / `brightnessctl` / `rfkill` / `awww` / `wofi` / `fuzzel` …） | `lib/browser/bookmarks.js` `lib/core/dependency.js` `lib/desktop/act.js` …(9) | 例如 Qt 应用没有导出无障碍、某个键位没有对应编码 |
+| `INVALID_ARGUMENT` | 参数不合法或缺失 | `lib/a11y/session.js` `lib/browser/bookmarks.js` `lib/browser/session.js` …(43) | 按 [tools.md](./tools.md) 的参数表修正；这是最常见的错误 |
+| `NOT_SUPPORTED` | 缺少必需的外部程序（`grim` / `wf-recorder` / `wl-copy` / `ffprobe` / `slurp` / `playerctl` / `brightnessctl` / `rfkill` / `awww` / `wofi` / `fuzzel` …） | `lib/browser/bookmarks.js` `lib/browser/firefox.js` `lib/core/dependency.js` …(10) | 例如 Qt 应用没有导出无障碍、某个键位没有对应编码 |
 | `STALE_ELEMENT` | 元素 id 已失效 | `lib/browser/session.js` | 控件已不在页面；重新 `hypr_browser { action: "find" }` 或 `hypr_read` 取新 id |
 | `WINDOW_NOT_FOUND` | 按选择器找不到窗口 | `lib/desktop/act.js` `lib/desktop/look.js` `lib/desktop/tray.js` …(8) | 选择器不匹配任何窗口；先用 `hypr_state` 或 `hypr_window` 列出 |
 
