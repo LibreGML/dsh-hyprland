@@ -32,3 +32,25 @@ test('an unknown capture format is reported as a schema issue', () => {
   assert.ok(Array.isArray(result.issues))
   assert.match(result.issues[0].message, /capture\.format/)
 })
+
+
+test('a config path that does not exist is refused, not null', async () => {
+  // Measured: hyprctl answers "no such option" while hl.get_config answers
+  // nil, so a typo came back as { value: null } and looked like a real value.
+  const { configGet } = await import('../lib/hypr/rules.js')
+  const { REPLY_MARKER } = await import('../lib/hypr/lua.js')
+  // runLua asks with "/repl <code>" and reads the reply after REPLY_MARKER,
+  // then configGet confirms the null with a plain "getoption".
+  const client = {
+    async request(command) {
+      // The reply is the prints, then the marker, then the plugin payload.
+      if (command.startsWith('/repl')) return REPLY_MARKER + JSON.stringify({ ok: true, value: null })
+      return 'no such option'
+    },
+  }
+  await assert.rejects(() => configGet(client, 'no.such.option', {}), (error) => {
+    assert.equal(error.code, 'INVALID_ARGUMENT')
+    assert.match(error.message, /No config option matched/)
+    return true
+  })
+})

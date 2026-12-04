@@ -760,6 +760,7 @@
     "configSetMany"
    ],
    "imports": [
+    "../core/errors.js",
     "./lua.js",
     "./ledger.js"
    ]
