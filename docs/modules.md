@@ -20,7 +20,7 @@
 | `browser` | `lib/browser/` | Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
 | `safety` | `lib/safety/` | 危险动作与批量选择分类 | core |
 | `desktop` | `lib/desktop/` | 领域能力：act / keys / shell / capture / look / overview / pixel | core, hypr, a11y, browser, safety |
-| `tools` | `lib/tools/` | 27 个工具的 schema 与执行入口 | core, desktop, browser, safety |
+| `tools` | `lib/tools/` | 28 个工具的 schema 与执行入口 | core, desktop, browser, safety |
 | `root` | `lib/` | 插件入口与跨域读模型 | 本层之下全部 |
 
 依赖方向单向：`core → hypr / wayland / a11y / browser / safety → desktop → tools → root`。
@@ -102,6 +102,7 @@
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
 | `lib/browser/activate.js` | `status` `enable` | `../core/errors.js` `./sessionstore.js` `./transport.js` |
+| `lib/browser/bookmarks.js` | `findProfiles` `chooseProfile` `readBookmarks` | `../core/errors.js` `../core/dependency.js` `../desktop/act.js` |
 | `lib/browser/dom.js` | `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE` | — |
 | `lib/browser/session.js` | `BrowserSession` | `../core/errors.js` `./dom.js` `./transport.js` |
 | `lib/browser/sessionstore.js` | `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile` | — |
@@ -137,6 +138,7 @@
 | `lib/tools/act.js` | `createActTool` | `../desktop/act.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/app.js` | `createAppTool` | `../a11y/session.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/bar.js` | `createBarTool` | `../desktop/shell.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/bookmarks.js` | `createBookmarksTool` | `../core/errors.js` `./helpers.js` `../browser/bookmarks.js` |
 | `lib/tools/browser.js` | `createBrowserTool` | `../browser/activate.js` `../core/action-log.js` `../browser/dom.js` `../browser/session.js` `../core/errors.js` `../safety/risk.js` `./helpers.js` |
 | `lib/tools/capture.js` | `createCaptureTool` | `../core/errors.js` `../core/dependency.js` `./helpers.js` |
 | `lib/tools/clipboard.js` | `createClipboardTool` | `../hypr/text.js` `../core/clipboard.js` `../core/errors.js` `./helpers.js` |
@@ -168,7 +170,7 @@
 | --- | --- | --- |
 | `lib/a11y.js` | `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `onlyActive` | `./core/errors.js` `./a11y/client.js` `./a11y/session.js` |
 | `lib/help.js` | `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP` | — |
-| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/record.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/tray.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
+| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/record.js` `./tools/bookmarks.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/tray.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
 | `lib/read.js` | `readWindow` | `./a11y.js` `./core/errors.js` `./browser/dom.js` `./safety/risk.js` |
 | `lib/service.js` | `HyprlandService` | `./desktop/capture.js` `./desktop/record.js` `./core/config.js` `./core/errors.js` `./hypr/client.js` `./hypr/events.js` `./hypr/instance.js` `./hypr/lua.js` `./hypr/state.js` `./core/action-log.js` `./browser/session.js` `./core/registry.js` `./core/state-cache.js` `./wayland/virtual-pointer.js` |
 | `lib/skill.js` | `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill` | — |

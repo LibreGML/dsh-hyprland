@@ -13,6 +13,7 @@ Author: 葛墨林 · Blog https://libregml.github.io · Configuration reference 
 - `hypr_pixel` — the composited colour at points or over a rectangle, up to 64 points in one capture
 - `hypr_capture` — a screenshot with the exact `frame` and `scale` that maps a pixel to a click
 - `hypr_record` — record the screen through wf-recorder: `mp4`/`mkv`/`webm`, a monitor or a region, audio alongside; `record.maxDurationMs`/`maxBytes` stop it and say which limit fired; ffprobe reads the codec, size, fps and duration back
+- `hypr_bookmarks` — read the Firefox profile's bookmarks from `places.sqlite` (folders, titles, URLs, visit counts), search by folder or title, and open one; read only, never a write
 
 **Acting**
 - `hypr_input` — pointer move/click/drag/scroll, key combinations, Chinese text, a cursor parked in a screen corner and a key handed to a submap; click by element id, wait for the expected text and report `verified`

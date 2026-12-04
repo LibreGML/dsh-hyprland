@@ -1,6 +1,6 @@
 # 工具参考
 
-> 27 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 28 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -12,6 +12,7 @@
 | [`hypr_act`](#hypr_act) | 54 | 28 | `lib/tools/act.js` |
 | [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
+| [`hypr_bookmarks`](#hypr_bookmarks) | 4 | 7 | `lib/tools/bookmarks.js` |
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
 | [`hypr_capture`](#hypr_capture) | — | 11 | `lib/tools/capture.js` |
 | [`hypr_clipboard`](#hypr_clipboard) | 6 | 7 | `lib/tools/clipboard.js` |
@@ -318,6 +319,23 @@
 | `accept` | boolean | — | — | prompt: accept (default true) or dismiss the native dialog. |
 | `timeoutMs` | integer | — | — | Deadline in milliseconds (default 8000). |
 | `full` | boolean | — | — | Return the whole page instead of the filtered view. |
+
+## `hypr_bookmarks`
+
+- **用途**：Read the bookmarks of a Firefox profile from places.sqlite, and open one.
+- **返回**：{ action, profile, path, folders:[{id,title,count}], bookmarks:[{id,title,url,folder,folderPath,visitCount,lastVisitAt}], count, total }
+- **相关配置**：browser.profile
+- **源码**：`lib/tools/bookmarks.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `list` `search` `open` `profiles` | The bookmark operation. |
+| `folder` | string | — | — | list: keep one folder; a nested path such as menu or Linux文档 matches any ancestor. |
+| `query` | string | — | — | search: the text a title or URL has to contain. open: the bookmark to open. |
+| `url` | string | — | — | open: an exact URL instead of a query. |
+| `index` | integer | — | — | open / search: which match to use (default 0). |
+| `profile` | string | — | — | The Firefox profile name or path; omitted uses the one Firefox used last. |
+| `maxResults` | integer | — | — | Maximum bookmarks to return (default 200). |
 
 ## `hypr_capture`
 

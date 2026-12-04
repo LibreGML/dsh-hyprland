@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **371** 个导出，来自 **79** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **375** 个导出，来自 **81** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -54,6 +54,7 @@
 | `characterPayload` | `lib/hypr/text.js` |
 | `choose` | `lib/a11y/actions.js` |
 | `chooseElement` | `lib/browser/dom.js` |
+| `chooseProfile` | `lib/browser/bookmarks.js` |
 | `clamp` | `lib/tools/helpers.js` |
 | `clampPercent` | `lib/desktop/act.js` |
 | `classify` | `lib/safety/risk.js` |
@@ -79,6 +80,7 @@
 | `createActTool` | `lib/tools/act.js` |
 | `createAppTool` | `lib/tools/app.js` |
 | `createBarTool` | `lib/tools/bar.js` |
+| `createBookmarksTool` | `lib/tools/bookmarks.js` |
 | `createBrowserTool` | `lib/tools/browser.js` |
 | `createCaptureTool` | `lib/tools/capture.js` |
 | `createClipboardTool` | `lib/tools/clipboard.js` |
@@ -135,6 +137,7 @@
 | `findLauncher` | `lib/desktop/act.js` |
 | `findProcesses` | `lib/a11y/session.js` |
 | `findProfile` | `lib/browser/sessionstore.js` |
+| `findProfiles` | `lib/browser/bookmarks.js` |
 | `fixed` | `lib/wayland/wire.js` |
 | `flattenMenu` | `lib/desktop/tray.js` |
 | `focus` | `lib/a11y/actions.js` |
@@ -251,6 +254,7 @@
 | `readAnimations` | `lib/hypr/state.js` |
 | `readBars` | `lib/desktop/shell.js` |
 | `readBinds` | `lib/hypr/state.js` |
+| `readBookmarks` | `lib/browser/bookmarks.js` |
 | `readClipboard` | `lib/hypr/text.js` |
 | `readClipboardHistory` | `lib/core/clipboard.js` |
 | `readConfigErrors` | `lib/hypr/state.js` |
@@ -387,6 +391,7 @@
 - `lib/a11y/session.js` → `TOOLKIT_ENV` `toolkitKey` `busAddress` `isEnabled` `setEnabled` `applications` `needsFor` `findProcesses` `relaunch`
 - `lib/a11y/webview.js` → `probeInspector`
 - `lib/browser/activate.js` → `status` `enable`
+- `lib/browser/bookmarks.js` → `findProfiles` `chooseProfile` `readBookmarks`
 - `lib/browser/dom.js` → `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE`
 - `lib/browser/session.js` → `BrowserSession`
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`
@@ -433,6 +438,7 @@
 - `lib/tools/act.js` → `createActTool`
 - `lib/tools/app.js` → `createAppTool`
 - `lib/tools/bar.js` → `createBarTool`
+- `lib/tools/bookmarks.js` → `createBookmarksTool`
 - `lib/tools/browser.js` → `createBrowserTool`
 - `lib/tools/capture.js` → `createCaptureTool`
 - `lib/tools/clipboard.js` → `createClipboardTool`

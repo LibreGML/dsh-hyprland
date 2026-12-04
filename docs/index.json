@@ -119,6 +119,21 @@
    ]
   },
   {
+   "path": "lib/browser/bookmarks.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/bookmarks",
+   "exports": [
+    "findProfiles",
+    "chooseProfile",
+    "readBookmarks"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/dependency.js",
+    "../desktop/act.js"
+   ]
+  },
+  {
    "path": "lib/browser/dom.js",
    "layer": "browser",
    "purpose": "dsh-hyprland/browser/dom",
@@ -795,6 +810,7 @@
     "./tools/exec.js",
     "./tools/help.js",
     "./tools/record.js",
+    "./tools/bookmarks.js",
     "./tools/input.js",
     "./tools/layout.js",
     "./tools/look.js",
@@ -929,6 +945,19 @@
     "../desktop/shell.js",
     "../core/errors.js",
     "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/bookmarks.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/bookmarks",
+   "exports": [
+    "createBookmarksTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js",
+    "../browser/bookmarks.js"
    ]
   },
   {
@@ -1932,6 +1961,70 @@
     }
    ],
    "module": "lib/tools/bar.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
+   "name": "hypr_bookmarks",
+   "description": "Read the bookmarks of a Firefox profile from places.sqlite, and open one. Firefox publishes bookmarks to a page over nothing: window.Places and ChromeUtils are undefined in content context and about:bookmarks cannot be navigated to remotely, so the profile database is the only way in. The database is copied first, because it is locked while Firefox runs. \"list\" returns the folders and bookmarks, \"search\" matches a title or URL, and \"open\" navigates to one through hypr_browser. Reading only: a write would race with the running Firefox.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "list",
+      "search",
+      "open",
+      "profiles"
+     ],
+     "description": "The bookmark operation."
+    },
+    {
+     "name": "folder",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "list: keep one folder; a nested path such as menu or Linux文档 matches any ancestor."
+    },
+    {
+     "name": "query",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "search: the text a title or URL has to contain. open: the bookmark to open."
+    },
+    {
+     "name": "url",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "open: an exact URL instead of a query."
+    },
+    {
+     "name": "index",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "open / search: which match to use (default 0)."
+    },
+    {
+     "name": "profile",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The Firefox profile name or path; omitted uses the one Firefox used last."
+    },
+    {
+     "name": "maxResults",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "Maximum bookmarks to return (default 200)."
+    }
+   ],
+   "module": "lib/tools/bookmarks.js",
    "errors": [
     "INVALID_ARGUMENT"
    ]
