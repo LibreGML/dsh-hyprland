@@ -56,3 +56,15 @@ test('hover moves the pointer without pressing a button', () => {
   assert.ok(!/pointerDown/.test(body), 'hover presses a button')
   assert.match(body, /scrollTo\(/, 'hover does not scroll the element into view')
 })
+
+test('a protocol failure is a HyprlandError with a code in the message', async () => {
+  // Measured: a plain Error left guard() unable to prefix the code, so the
+  // model saw "Could not start a browser session" where every other tool
+  // says "BROWSER_FAILED: ...".
+  const { protocolError } = await import('../lib/browser/transport.js')
+  const { formatError } = await import('../lib/core/errors.js')
+  const error = protocolError('Could not start a browser session.', 'BROWSER_FAILED')
+  assert.equal(error.name, 'HyprlandError')
+  assert.equal(error.code, 'BROWSER_FAILED')
+  assert.equal(formatError(error), 'BROWSER_FAILED: Could not start a browser session.')
+})

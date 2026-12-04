@@ -226,6 +226,7 @@
    "layer": "browser",
    "purpose": "dsh-hyprland/browser/transport",
    "exports": [
+    "protocolError",
     "deserialize",
     "BidiTransport",
     "probe"

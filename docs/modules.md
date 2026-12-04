@@ -108,7 +108,7 @@
 | `lib/browser/history.js` | `readVisits` `readPages` | `../core/errors.js` `./bookmarks.js` |
 | `lib/browser/session.js` | `BrowserSession` | `../core/errors.js` `./dom.js` `./transport.js` |
 | `lib/browser/sessionstore.js` | `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile` | — |
-| `lib/browser/transport.js` | `deserialize` `BidiTransport` `probe` | `../core/errors.js` |
+| `lib/browser/transport.js` | `protocolError` `deserialize` `BidiTransport` `probe` | `../core/errors.js` |
 
 ### `safety`
 

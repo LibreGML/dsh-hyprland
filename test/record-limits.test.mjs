@@ -8,6 +8,24 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startRecording, stopRecording, recordingStatus, closeRecording } from '../lib/desktop/record.js'
 
+/**
+ * Poll until the status matches, or return the last one after the deadline.
+ *
+ * A fixed sleep made both limit tests flaky: 1200 ms was enough when the file
+ * ran alone and too short while the whole suite competed for the CPU, so the
+ * recording had not finished its stop handshake and 'ended' was undefined.
+ */
+async function waitForStatus(service, predicate, timeoutMs = 20000) {
+  const deadline = Date.now() + timeoutMs
+  let last = recordingStatus(service)
+  while (!predicate(last)) {
+    if (Date.now() > deadline) return last
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    last = recordingStatus(service)
+  }
+  return last
+}
+
 const root = mkdtempSync(join(tmpdir(), 'dsh-limits-'))
 const bin = join(root, 'bin')
 mkdirSync(bin)
@@ -37,9 +55,8 @@ test('record.maxDurationMs stops the recording by itself', async () => {
   const running = recordingStatus(service)
   assert.equal(running.recording, true)
   assert.equal(running.limits.maxDurationMs, 600)
-  // Wait past the limit plus the stop handshake.
-  await new Promise((resolve) => setTimeout(resolve, 1200))
-  const ended = recordingStatus(service)
+  // Poll instead of sleeping a fixed 1200 ms.
+  const ended = await waitForStatus(service, (status) => status.ended === true)
   assert.equal(ended.recording, false, 'the limit did not stop the recording')
   assert.equal(ended.ended, true)
   assert.equal(ended.autoStopped, true)
@@ -53,8 +70,7 @@ test('record.maxBytes stops the recording by itself', async () => {
   const service = make({ maxBytes: 400, recordWarnMs: 1000 })
   const path = join(root, 'bytes.mp4')
   await startRecording(service, { path }, undefined)
-  await new Promise((resolve) => setTimeout(resolve, 1600))
-  const ended = recordingStatus(service)
+  const ended = await waitForStatus(service, (status) => status.ended === true)
   assert.equal(ended.recording, false, 'the byte limit did not stop the recording')
   assert.equal(ended.autoStopped, true)
   assert.equal(ended.stopReason, 'bytes')

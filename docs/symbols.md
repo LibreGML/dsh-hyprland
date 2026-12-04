@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **396** 个导出，来自 **85** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **397** 个导出，来自 **85** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -252,6 +252,7 @@
 | `probeInspector` | `lib/a11y/webview.js` |
 | `probeRecording` | `lib/desktop/record.js` |
 | `profileTabs` | `lib/browser/sessionstore.js` |
+| `protocolError` | `lib/browser/transport.js` |
 | `pruneCaptures` | `lib/desktop/capture.js` |
 | `queryDatabase` | `lib/browser/bookmarks.js` |
 | `radioStatus` | `lib/desktop/act.js` |
@@ -418,7 +419,7 @@
 - `lib/browser/history.js` → `readVisits` `readPages`
 - `lib/browser/session.js` → `BrowserSession`
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`
-- `lib/browser/transport.js` → `deserialize` `BidiTransport` `probe`
+- `lib/browser/transport.js` → `protocolError` `deserialize` `BidiTransport` `probe`
 - `lib/core/action-log.js` → `ActionLog` `snapshotPage` `snapshotContext`
 - `lib/core/app-stack.js` → `STACK` `CHANNEL` `stackOf` `channelReadsTree` `channelHint`
 - `lib/core/change-feed.js` → `ChangeFeed`
