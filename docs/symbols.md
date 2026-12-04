@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **395** 个导出，来自 **85** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **396** 个导出，来自 **85** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -222,6 +222,7 @@
 | `OBSERVER_SOURCE` | `lib/browser/dom.js` |
 | `onlyActive` | `lib/a11y.js` |
 | `optionalBoolean` | `lib/tools/helpers.js` |
+| `optionalInteger` | `lib/tools/helpers.js` |
 | `OUTPUT_SCHEMA` | `lib/tools/helpers.js` |
 | `overview` | `lib/desktop/overview.js` |
 | `parseAwww` | `lib/desktop/act.js` |
@@ -469,7 +470,7 @@
 - `lib/tools/exec.js` → `createExecTool`
 - `lib/tools/firefox.js` → `createFirefoxTool`
 - `lib/tools/help.js` → `createHelpTool`
-- `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
+- `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalInteger` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
 - `lib/tools/history.js` → `createHistoryTool`
 - `lib/tools/input.js` → `createInputTool` `actOnElement` `waitForText`
 - `lib/tools/keys.js` → `isDestructive` `createKeysTool` `mapHyprlang`

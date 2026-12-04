@@ -177,6 +177,7 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../tools/helpers.js",
     "./bookmarks.js"
    ]
   },
@@ -276,7 +277,9 @@
     "readClipboardHistory",
     "decodeClipboardEntry"
    ],
-   "imports": []
+   "imports": [
+    "./errors.js"
+   ]
   },
   {
    "path": "lib/core/config.js",
@@ -1127,6 +1130,7 @@
     "guard",
     "requireString",
     "optionalBoolean",
+    "optionalInteger",
     "clamp",
     "rectangle",
     "captureAndAttach",

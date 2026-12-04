@@ -55,7 +55,7 @@
 | `lib/core/action-log.js` | `ActionLog` `snapshotPage` `snapshotContext` | — |
 | `lib/core/app-stack.js` | `STACK` `CHANNEL` `stackOf` `channelReadsTree` `channelHint` | — |
 | `lib/core/change-feed.js` | `ChangeFeed` | — |
-| `lib/core/clipboard.js` | `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` | — |
+| `lib/core/clipboard.js` | `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` | `./errors.js` |
 | `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |
 | `lib/core/dependency.js` | `DEPENDENCIES` `dependencyMessage` `failMissing` `hasProgram` `missingDependencies` | `./errors.js` |
 | `lib/core/device-note.js` | `noteDeviceState` `knownDeviceState` `knownDevices` | — |
@@ -104,7 +104,7 @@
 | `lib/browser/activate.js` | `status` `enable` | `../core/errors.js` `./sessionstore.js` `./transport.js` |
 | `lib/browser/bookmarks.js` | `findProfiles` `queryDatabase` `copyProfile` `chooseProfile` `readBookmarks` | `../core/errors.js` `../core/dependency.js` `../desktop/act.js` |
 | `lib/browser/dom.js` | `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE` | — |
-| `lib/browser/firefox.js` | `decompressMozLz4` `microToIso` `clampLimit` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates` | `../core/errors.js` `./bookmarks.js` |
+| `lib/browser/firefox.js` | `decompressMozLz4` `microToIso` `clampLimit` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates` | `../core/errors.js` `../tools/helpers.js` `./bookmarks.js` |
 | `lib/browser/history.js` | `readVisits` `readPages` | `../core/errors.js` `./bookmarks.js` |
 | `lib/browser/session.js` | `BrowserSession` | `../core/errors.js` `./dom.js` `./transport.js` |
 | `lib/browser/sessionstore.js` | `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile` | — |
@@ -149,7 +149,7 @@
 | `lib/tools/exec.js` | `createExecTool` | `../hypr/lua.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/firefox.js` | `createFirefoxTool` | `../core/errors.js` `./helpers.js` `../browser/bookmarks.js` `../browser/firefox.js` |
 | `lib/tools/help.js` | `createHelpTool` | `./helpers.js` `../help.js` |
-| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget` | `../core/errors.js` |
+| `lib/tools/helpers.js` | `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `optionalInteger` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget` | `../core/errors.js` |
 | `lib/tools/history.js` | `createHistoryTool` | `../core/errors.js` `./helpers.js` `../browser/bookmarks.js` `../browser/history.js` |
 | `lib/tools/input.js` | `createInputTool` `actOnElement` `waitForText` | `../core/errors.js` `../hypr/text.js` `../a11y/actions.js` `../safety/risk.js` `./helpers.js` |
 | `lib/tools/keys.js` | `isDestructive` `createKeysTool` `mapHyprlang` | `../desktop/keys.js` `../core/errors.js` `./helpers.js` |

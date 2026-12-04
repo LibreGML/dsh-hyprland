@@ -11,6 +11,7 @@ import { deflateSync } from 'node:zlib'
 import { findProfiles } from '../lib/browser/bookmarks.js'
 import * as ff from '../lib/browser/firefox.js'
 import * as state from '../lib/hypr/state.js'
+import * as helpers from '../lib/tools/helpers.js'
 
 const root = mkdtempSync(join(tmpdir(), 'dsh-ffx-'))
 const profileDir = join(root, '.config', 'mozilla', 'firefox', 'p.default-release')
@@ -198,11 +199,24 @@ test('a row limit of 0 means the default, and a negative one is refused', () => 
   assert.equal(ff.clampLimit(0, 200), 200)
   assert.equal(ff.clampLimit(undefined, 200), 200)
   assert.equal(ff.clampLimit(null, 200), 200)
-  assert.equal(ff.clampLimit('abc', 200), 200)
+  // A value that is not a number at all is refused too: returning the default
+  // hid the mistake, which is what every integer argument does now.
+  assert.throws(() => ff.clampLimit('abc', 200), (error) => {
+    assert.equal(error.code, 'INVALID_ARGUMENT')
+    assert.match(error.message, /must be a number/)
+    return true
+  })
   assert.equal(ff.clampLimit(5, 200), 5)
   assert.equal(ff.clampLimit('7', 200), 7)
   assert.equal(ff.clampLimit(999999, 200), 100000)
-  assert.equal(ff.clampLimit(3.7, 200), 4)
+  // A row count is a whole number: 3.7 used to round to 4, which guessed what
+  // the caller meant, so it is refused now that every integer argument shares
+  // optionalInteger.
+  assert.throws(() => ff.clampLimit(3.7, 200), (error) => {
+    assert.equal(error.code, 'INVALID_ARGUMENT')
+    assert.match(error.message, /whole number/)
+    return true
+  })
   assert.throws(() => ff.clampLimit(-5, 200), (error) => {
     assert.equal(error.code, 'INVALID_ARGUMENT')
     assert.match(error.message, /maxResults/)
@@ -252,6 +266,32 @@ test('workspace rules are normalized, and windowrules cannot be listed', async (
   assert.equal(value.rules[1].enabled, false)
   assert.equal(value.rules[1].onCreatedEmpty, 'kitty')
   assert.equal(value.rules[0].onCreatedEmpty, null)
+})
+test('a signal and a timeout are integers, and a bad one is refused', () => {
+  // Measured: signal:'abc' became Number('abc') and Hyprland read NaN as 0,
+  // refusing "Invalid signal number 0" instead of naming the argument.
+  assert.equal(helpers.optionalInteger(undefined, 15, 'signal'), 15)
+  assert.equal(helpers.optionalInteger(0, 15, 'signal'), 15)
+  assert.equal(helpers.optionalInteger(9, 15, 'signal'), 9)
+  assert.equal(helpers.optionalInteger('9', 15, 'signal'), 9)
+  assert.equal(helpers.optionalInteger(99, 15, 'signal', 64), 64)
+  assert.throws(() => helpers.optionalInteger('abc', 15, 'signal'), (error) => {
+    assert.equal(error.code, 'INVALID_ARGUMENT')
+    assert.match(error.message, /"signal" must be a number/)
+    return true
+  })
+  assert.throws(() => helpers.optionalInteger(1.5, 15, 'signal'), (error) => {
+    assert.match(error.message, /whole number/)
+    return true
+  })
+  // Measured: timeoutMs:-1 became the 100 ms floor, so a negative value is
+  // refused rather than quietly waiting far less than the caller asked for.
+  assert.throws(() => helpers.optionalInteger(-1, 5000, 'timeoutMs'), (error) => {
+    assert.equal(error.code, 'INVALID_ARGUMENT')
+    assert.match(error.message, /"timeoutMs" must be positive, not -1/)
+    return true
+  })
+  assert.equal(helpers.optionalInteger(2000, 5000, 'timeoutMs', 60000), 2000)
 })
 
 test.after(() => rmSync(root, { recursive: true, force: true }))
