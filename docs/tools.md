@@ -1,6 +1,6 @@
 # 工具参考
 
-> 28 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 29 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -20,6 +20,7 @@
 | [`hypr_events`](#hypr_events) | 3 | 7 | `lib/tools/events.js` |
 | [`hypr_exec`](#hypr_exec) | 6 | 12 | `lib/tools/exec.js` |
 | [`hypr_help`](#hypr_help) | — | 1 | `lib/tools/help.js` |
+| [`hypr_history`](#hypr_history) | 5 | 11 | `lib/tools/history.js` |
 | [`hypr_input`](#hypr_input) | 4 | 29 | `lib/tools/input.js` |
 | [`hypr_keys`](#hypr_keys) | 5 | 8 | `lib/tools/keys.js` |
 | [`hypr_layout`](#hypr_layout) | 5 | 7 | `lib/tools/layout.js` |
@@ -319,6 +320,27 @@
 | `accept` | boolean | — | — | prompt: accept (default true) or dismiss the native dialog. |
 | `timeoutMs` | integer | — | — | Deadline in milliseconds (default 8000). |
 | `full` | boolean | — | — | Return the whole page instead of the filtered view. |
+
+## `hypr_history`
+
+- **用途**：Read the history of a Firefox profile from places.sqlite, and open one page.
+- **返回**：{ action, profile, visits:[{id,url,title,host,visitedAt,transition,visitCount,frecency}], pages:[{id,url,title,host,visitCount,typed,frecency,lastVisitAt}], count, matched, truncated }
+- **相关配置**：browser.profile
+- **源码**：`lib/tools/history.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `visits` `pages` `search` `open` `profiles` | The history operation. |
+| `query` | string | — | — | search: the text a title, URL or host has to contain. open: the page to open. |
+| `url` | string | — | — | open: an exact URL instead of a query. |
+| `host` | string | — | — | pages / search: keep one site, e.g. github.com (www. is ignored). |
+| `since` | string | — | — | visits: only visits at or after this time, e.g. 2026-12-01 or 2h. |
+| `until` | string | — | — | visits: only visits at or before this time. |
+| `order` | string | — | `visits` `frecency` | pages: sort by visit count (default) or by frecency, which is what the address bar ranks by. |
+| `dedupe` | boolean | — | — | visits: keep only the newest visit per URL (default false, one row per visit). |
+| `index` | integer | — | — | open: which match to use (default 0). |
+| `profile` | string | — | — | The Firefox profile name or path; omitted uses the one Firefox used last. |
+| `maxResults` | integer | — | — | Maximum rows to return (default 50). |
 
 ## `hypr_bookmarks`
 

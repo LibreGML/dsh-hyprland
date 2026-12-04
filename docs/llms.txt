@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-> Hyprland computer-use plugin for DeepSeek Harness. **28 tools**, no keybinds, Linux only.
+> Hyprland computer-use plugin for DeepSeek Harness. **29 tools**, no keybinds, Linux only.
 > This is the entry point for an assistant: every answer starts here, then one file.
 
 ## 30-second orientation
@@ -25,7 +25,7 @@ Only `grim`, `slurp` and the clipboard helpers (\`wl-copy\`/\`wl-paste\`) are sp
 It refuses to load where Hyprland is not the compositor, and the bundle declares
 `dsh.bundle.platforms: ["linux"]`.
 
-## The 28 tools
+## The 29 tools
 
 Grouped by what they answer. Every tool name is a link into [docs/tools.md](docs/tools.md).
 
@@ -42,6 +42,7 @@ Grouped by what they answer. Every tool name is a link into [docs/tools.md](docs
 | [`hypr_capture`](docs/tools.md#hypr_capture) | — | a screenshot plus the exact frame and scale it was taken at |
 | [`hypr_record`](docs/tools.md#hypr_record) | start stop status | record the screen through wf-recorder, and read the file back with ffprobe |
 | [`hypr_bookmarks`](docs/tools.md#hypr_bookmarks) | list search open profiles | the Firefox profile's bookmarks from places.sqlite, and open one |
+| [`hypr_history`](docs/tools.md#hypr_history) | visits pages search open profiles | the Firefox profile's history from places.sqlite, and open one page |
 | [`hypr_events`](docs/tools.md#hypr_events) | 2 | recent compositor events, or wait for one |
 
 ### Act: change the desktop

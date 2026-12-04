@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **375** 个导出，来自 **81** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **380** 个导出，来自 **83** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -76,6 +76,7 @@
 | `configSet` | `lib/hypr/rules.js` |
 | `configSetMany` | `lib/hypr/rules.js` |
 | `COORDINATE_HELP` | `lib/help.js` |
+| `copyProfile` | `lib/browser/bookmarks.js` |
 | `createA11yTool` | `lib/tools/a11y.js` |
 | `createActTool` | `lib/tools/act.js` |
 | `createAppTool` | `lib/tools/app.js` |
@@ -88,6 +89,7 @@
 | `createEventsTool` | `lib/tools/events.js` |
 | `createExecTool` | `lib/tools/exec.js` |
 | `createHelpTool` | `lib/tools/help.js` |
+| `createHistoryTool` | `lib/tools/history.js` |
 | `createInputTool` | `lib/tools/input.js` |
 | `createKeysTool` | `lib/tools/keys.js` |
 | `createLayoutTool` | `lib/tools/layout.js` |
@@ -245,6 +247,7 @@
 | `probeRecording` | `lib/desktop/record.js` |
 | `profileTabs` | `lib/browser/sessionstore.js` |
 | `pruneCaptures` | `lib/desktop/capture.js` |
+| `queryDatabase` | `lib/browser/bookmarks.js` |
 | `radioStatus` | `lib/desktop/act.js` |
 | `randomWallpaper` | `lib/desktop/act.js` |
 | `READ_SOURCE` | `lib/browser/dom.js` |
@@ -267,6 +270,7 @@
 | `readLayers` | `lib/hypr/state.js` |
 | `readMonitors` | `lib/hypr/state.js` |
 | `readOption` | `lib/hypr/state.js` |
+| `readPages` | `lib/browser/history.js` |
 | `readPlugins` | `lib/hypr/state.js` |
 | `readStatus` | `lib/hypr/state.js` |
 | `readSubmap` | `lib/hypr/state.js` |
@@ -274,6 +278,7 @@
 | `readTrayMenu` | `lib/desktop/tray.js` |
 | `readU32` | `lib/wayland/wire.js` |
 | `readVersion` | `lib/hypr/state.js` |
+| `readVisits` | `lib/browser/history.js` |
 | `readWindow` | `lib/read.js` |
 | `readWindows` | `lib/hypr/state.js` |
 | `readWorkspaceRules` | `lib/hypr/state.js` |
@@ -391,8 +396,9 @@
 - `lib/a11y/session.js` → `TOOLKIT_ENV` `toolkitKey` `busAddress` `isEnabled` `setEnabled` `applications` `needsFor` `findProcesses` `relaunch`
 - `lib/a11y/webview.js` → `probeInspector`
 - `lib/browser/activate.js` → `status` `enable`
-- `lib/browser/bookmarks.js` → `findProfiles` `chooseProfile` `readBookmarks`
+- `lib/browser/bookmarks.js` → `findProfiles` `queryDatabase` `copyProfile` `chooseProfile` `readBookmarks`
 - `lib/browser/dom.js` → `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE`
+- `lib/browser/history.js` → `readVisits` `readPages`
 - `lib/browser/session.js` → `BrowserSession`
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`
 - `lib/browser/transport.js` → `deserialize` `BidiTransport` `probe`
@@ -447,6 +453,7 @@
 - `lib/tools/exec.js` → `createExecTool`
 - `lib/tools/help.js` → `createHelpTool`
 - `lib/tools/helpers.js` → `WINDOW_SELECTOR` `SCREENSHOT_FLAG` `RECT` `toolParameters` `OUTPUT_SCHEMA` `renderValue` `toLossless` `guard` `requireString` `optionalBoolean` `clamp` `rectangle` `captureAndAttach` `imageInputActive` `shouldAttach` `lockedWarning` `windowFilter` `regionImpliesTarget`
+- `lib/tools/history.js` → `createHistoryTool`
 - `lib/tools/input.js` → `createInputTool` `actOnElement` `waitForText`
 - `lib/tools/keys.js` → `isDestructive` `createKeysTool` `mapHyprlang`
 - `lib/tools/layout.js` → `createLayoutTool`

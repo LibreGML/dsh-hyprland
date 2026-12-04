@@ -3,13 +3,13 @@
 **面向 DeepSeek Harness 的 Hyprland 电脑操作插件。**
 
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-28-informational?style=flat-square)](#功能)
+[![Tools](https://img.shields.io/badge/TOOLS-29-informational?style=flat-square)](#功能)
 [![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#验证)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 把屏幕读成**文字与元素**而不是像素，按**元素身份**点击而不是坐标，通过 WebDriver BiDi 直接驱动
-**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。28 个工具，不依赖任何快捷键，不改动你的桌面配置。
+**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。29 个工具，不依赖任何快捷键，不改动你的桌面配置。
 
 ---
 
@@ -45,6 +45,7 @@
 | `hypr_capture` | — | 截图并返回精确的 `frame` 与 `scale`，可直接把图像像素换算成点击坐标 |
 | `hypr_record` | `start` `stop` `status` (3) | 经 wf-recorder 录屏：`start` 开始并**指定输出**（否则 wf-recorder 会在 stdin 上问录哪个显示器），`stop` 发 SIGINT 并用 ffprobe 读回文件，`status` 查正在录的那个 |
 | `hypr_bookmarks` | `list` `search` `open` `profiles` (4) | 从 places.sqlite 读 Firefox 书签：`list` 返回文件夹与书签、`search` 按标题或 URL 匹配、`open` 直接打开；只读，写入会和运行中的 Firefox 冲突 |
+| `hypr_history` | `visits` `pages` `search` `open` `profiles` (5) | 从 places.sqlite 读 Firefox 历史：`visits` 按时间倒序返回访问记录、`pages` 按访问次数或 frecency 返回页面、`search` 按标题或站点匹配、`open` 直接打开；只读 |
 | `hypr_pixel` | — | 一点或一个区域的合成后颜色，一次最多 64 点，含模糊与透明度 |
 | `hypr_overview` | — | 把每个可见窗口拼成一张总览图，每格烧上类名、标题与几何 |
 
@@ -120,7 +121,7 @@
 dsh plugin --profile web add dsh-hyprland
 ```
 
-重启 `dsh web` 后，每个新会话都会出现这 28 个工具与 `hyprland-control` 技能。
+重启 `dsh web` 后，每个新会话都会出现这 29 个工具与 `hyprland-control` 技能。
 
 **环境要求**
 
@@ -259,7 +260,7 @@ lib/a11y/      常驻 AT-SPI 桥（python）、会话、动作
 lib/browser/   Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用
 lib/safety/    危险动作与批量选择分类
 lib/desktop/   领域能力：act、keys、shell、capture、look、overview、pixel
-lib/tools/     28 个工具定义
+lib/tools/     29 个工具定义
 lib/read.js    跨域读模型（DOM 优先、AT-SPI 兜底）
 lib/service.js 组合根 · lib/index.js 插件入口
 ```

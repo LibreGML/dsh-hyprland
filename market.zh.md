@@ -14,6 +14,7 @@
 - `hypr_capture` — 截图并报告 `frame` 与 `scale`，像素坐标可直接换算成点击坐标
 - `hypr_record` — 经 wf-recorder 录屏：`mp4`/`mkv`/`webm` 三种容器、显示器或区域、可同录音频；`record.maxDurationMs`/`maxBytes` 到点自动停并说明原因；停止后用 ffprobe 读回编码/分辨率/帧率/时长
 - `hypr_bookmarks` — 从 `places.sqlite` 读 Firefox 书签（文件夹、标题、URL、访问次数），可按文件夹或标题搜索并直接打开；只读，不写入
+- `hypr_history` — 从 `places.sqlite` 读 Firefox 历史：访问记录（时间倒序、可去重）、页面（按访问次数或 `frecency`）、按标题/站点搜索，并可打开；只读
 
 **操作**
 - `hypr_input` — 虚拟指针点按拖拽滚动、键盘组合键、中文文本输入、把光标移到屏幕角落、把按键交给子映射；可按元素 id 点击并等待预期文本出现，返回 `verified`
