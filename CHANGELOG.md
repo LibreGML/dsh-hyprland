@@ -2,6 +2,68 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.5.0
+
+这一版把「能看 Hyprland」扩到「能读整个 Firefox profile」，并修掉 5 个会**静默给错答案**的 bug。
+
+### 新增：Firefox 历史 `hypr_history`
+
+从 `places.sqlite` 读历史，5 个 action。实测这台机器上 **3610 次访问 / 1705 个 URL**。
+
+- `visits` 访问记录，最新在前，`dedupe` 同一 URL 只留最新一次；
+- `pages` 按访问次数或 `frecency`（地址栏真实的排序）返回页面；
+- `search` 按标题、URL 或站点匹配；`open` 直接打开；`profiles` 列出 profile。
+- `since` / `until` 支持 `2h`、`2026-12-01` 两种写法。
+
+### 新增：Firefox profile 的其余部分 `hypr_firefox`
+
+10 个 action，全部实测有真实数据：
+
+| action | 这台机器的实测 |
+| --- | --- |
+| `session` | **当前打开的标签页**（`mozLz4`：8 字节 magic + 4 字节大小 + **LZ4 raw block**）|
+| `formhistory` | **1244 条**，`searchbar-history` → `fcitx5 kagami`、`hyprland` |
+| `prefs` | **368 条**，主页 `https://go.itab.link/` |
+| `permissions` | **225 条**站点权限 |
+| `cookies` | **654 个**（默认**不带 value**：实测里面有 `dsh-auth-` 这类 token）|
+| `extensions` | **35 个**，其中 15 个 theme |
+| `favicons` | **1263 个**页面图标 |
+| `zoom` | **7 条**每站点缩放 |
+| `certificates` | 证书覆盖（实测 host 末尾有冒号，已去掉）|
+| `profile` | 创建时间 + 9 个文件的清单 |
+
+**纯 JS 解 LZ4**：`lz4` CLI 报 `Error 44: Unrecognized header`（它要 frame header，Firefox 用 raw block），所以自己写了 40 行块解压，处理字面量与回溯、坏的 magic 与越界 offset。
+
+**只读**：每个数据库都是复制后再读，写会和运行中的 Firefox 冲突。密码读不到——`logins.json` 是加密的。
+
+### 新增：动画与工作区规则
+
+`hypr_config` 加 `animations`（**44 条动画，14 条被覆盖**）和 `rules-list`（现有工作区规则）。实测 `hyprctl` 对 `windowrules` / `layerrules` 都回 `unknown request`，所以只能列工作区规则。
+
+### 5 个静默给错答案的 bug
+
+| bug | 之前（实测） | 现在 |
+| --- | --- | --- |
+| 截图并发**互相覆盖** | 10 次并发只有 **6 个唯一文件** | 独占创建 + 递增后缀，**10/10** |
+| 配置项拼错返回 null | `{value: null}`，看不出写错了 | `INVALID_ARGUMENT`（用 `hyprctl getoption` 二次确认，不误报真实项）|
+| `maxResults:-1` | **静默返回 1 条** | `INVALID_ARGUMENT` |
+| `timeoutMs:-1` | **静默 100 ms** | `INVALID_ARGUMENT` |
+| `framerate:-1` | **静默按 60 fps 录** | `INVALID_ARGUMENT` |
+
+前三个和后面两个是同一个根因：`Number(x) || 默认` 加 `Math.max(最小值, ...)`，对**负数**和**非数字**的处理不一致。现在统一走 `optionalInteger()`：0 和缺省用默认，其余非正整数一律报错。
+
+### 其它修复
+
+- `hypr_browser` 的错误缺 code 前缀（唯一一个），现在是 `BROWSER_FAILED: ...`；
+- `hypr_tray` 不传 item 时报 `Menu "undefined"`，现在报真实项名；
+- `look rectangles: [null]` / `pixel points: [null]` 抛裸 `TypeError`，现在报 `INVALID_ARGUMENT`；
+- `bookmarks` / `history` 的 `open` 报告**重定向后的最终 URL**（实测 `wiki.hyprland.org` 会跳到 `wiki.hypr.land`）；
+- 录制上限测试从固定 `sleep` 改成轮询，全量并行时不再偶发失败。
+
+### 诚实说明
+
+`hl.dsp.window.snap` 存在但**在 0.57.2 上被静默忽略**：已有窗口、新窗口、加 `float`、`hyprctl keyword windowrule`——五条路径实测都没让窗口动一下。所以 `hypr_window` **没有** snap action，文档也写明了原因，而不是提供一个“假装成功”的 action。
+
 ## 0.4.0
 
 这一版把「能看」变成「能录、能听、能真的操作网页」。三个全新的能力面，加上 30 多个实测确认的 bug 修复。
