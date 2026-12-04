@@ -566,6 +566,7 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../tools/helpers.js",
     "../core/dependency.js",
     "./act.js"
    ]
