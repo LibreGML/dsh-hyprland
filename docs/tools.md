@@ -339,7 +339,7 @@
 | `until` | string | — | — | visits: only visits at or before this time. |
 | `order` | string | — | `visits` `frecency` | pages: sort by visit count (default) or by frecency, which is what the address bar ranks by. |
 | `dedupe` | boolean | — | — | visits: keep only the newest visit per URL (default false, one row per visit). |
-| `index` | integer | — | — | open: which match to use (default 0). |
+| `index` | integer | — | — | open: which match to use (default 0); search returns every match, so it ignores index. |
 | `profile` | string | — | — | The Firefox profile name or path; omitted uses the one Firefox used last. |
 | `maxResults` | integer | — | — | Maximum rows to return (default 50). |
 
@@ -364,7 +364,7 @@
 ## `hypr_bookmarks`
 
 - **用途**：Read the bookmarks of a Firefox profile from places.sqlite, and open one.
-- **返回**：{ action, profile, path, folders:[{id,title,count}], bookmarks:[{id,title,url,folder,folderPath,visitCount,lastVisitAt}], count, total }
+- **返回**：{ action, profile, path, folders:[{id,title,count}], bookmarks:[{id,title,url,folder,folderPath,visitCount,lastVisitAt}], count, total, truncated, matches, navigatedTo }
 - **相关配置**：browser.profile
 - **源码**：`lib/tools/bookmarks.js`
 
@@ -374,7 +374,7 @@
 | `folder` | string | — | — | list: keep one folder; a nested path such as menu or Linux文档 matches any ancestor. |
 | `query` | string | — | — | search: the text a title or URL has to contain. open: the bookmark to open. |
 | `url` | string | — | — | open: an exact URL instead of a query. |
-| `index` | integer | — | — | open / search: which match to use (default 0). |
+| `index` | integer | — | — | open: which match to use (default 0); search returns every match, so it ignores index. |
 | `profile` | string | — | — | The Firefox profile name or path; omitted uses the one Firefox used last. |
 | `maxResults` | integer | — | — | Maximum bookmarks to return (default 200). |
 
@@ -421,7 +421,7 @@
 
 - **用途**：Read and change Hyprland configuration at runtime.
 - **action**：`get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap`
-- **返回**：{ path, value } / { options[] } / { rules[] } / { animations[] } / { binds[] } / { errors[] }
+- **返回**：{ path, value } / { options[], count } / { rules[], count } / { animations[], count, overridden } / { binds[] } / { errors[] } / { applied, value, errors }
 - **相关配置**：dryRun
 - **源码**：`lib/tools/config.js`
 

@@ -2077,7 +2077,7 @@
      "type": "integer",
      "required": false,
      "values": [],
-     "description": "open / search: which match to use (default 0)."
+     "description": "open: which match to use (default 0); search returns every match, so it ignores index."
     },
     {
      "name": "profile",
@@ -2946,7 +2946,7 @@
      "type": "integer",
      "required": false,
      "values": [],
-     "description": "open: which match to use (default 0)."
+     "description": "open: which match to use (default 0); search returns every match, so it ignores index."
     },
     {
      "name": "profile",
