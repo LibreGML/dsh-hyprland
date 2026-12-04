@@ -162,6 +162,7 @@
    "exports": [
     "decompressMozLz4",
     "microToIso",
+    "clampLimit",
     "readProfile",
     "readSession",
     "readFormHistory",

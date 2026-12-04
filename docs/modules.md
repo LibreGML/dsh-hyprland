@@ -104,7 +104,7 @@
 | `lib/browser/activate.js` | `status` `enable` | `../core/errors.js` `./sessionstore.js` `./transport.js` |
 | `lib/browser/bookmarks.js` | `findProfiles` `queryDatabase` `copyProfile` `chooseProfile` `readBookmarks` | `../core/errors.js` `../core/dependency.js` `../desktop/act.js` |
 | `lib/browser/dom.js` | `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE` | — |
-| `lib/browser/firefox.js` | `decompressMozLz4` `microToIso` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates` | `../core/errors.js` `./bookmarks.js` |
+| `lib/browser/firefox.js` | `decompressMozLz4` `microToIso` `clampLimit` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates` | `../core/errors.js` `./bookmarks.js` |
 | `lib/browser/history.js` | `readVisits` `readPages` | `../core/errors.js` `./bookmarks.js` |
 | `lib/browser/session.js` | `BrowserSession` | `../core/errors.js` `./dom.js` `./transport.js` |
 | `lib/browser/sessionstore.js` | `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile` | — |

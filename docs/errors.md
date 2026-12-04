@@ -28,7 +28,7 @@
 | `INPUT_FAILED` | 输入注入失败 | `lib/tools/clipboard.js` `lib/tools/input.js` `lib/wayland/wire.js` | Wayland 协议层返回失败；消息带原因 |
 | `INPUT_UNAVAILABLE` | 没有可用的输入通道 | `lib/desktop/act.js` `lib/desktop/audio.js` `lib/desktop/tray.js` …(6) | `input.enabled` 为 false，或 virtual pointer / AT-SPI 不可用 |
 | `INTERNAL` | 插件内部错误 | `lib/desktop/act.js` `lib/desktop/shell.js` `lib/hypr/client.js` …(6) | 上述都不匹配；带消息与堆栈报 issue |
-| `INVALID_ARGUMENT` | 参数不合法或缺失 | `lib/a11y/session.js` `lib/browser/bookmarks.js` `lib/browser/session.js` …(43) | 按 [tools.md](./tools.md) 的参数表修正；这是最常见的错误 |
+| `INVALID_ARGUMENT` | 参数不合法或缺失 | `lib/a11y/session.js` `lib/browser/bookmarks.js` `lib/browser/firefox.js` …(44) | 按 [tools.md](./tools.md) 的参数表修正；这是最常见的错误 |
 | `NOT_SUPPORTED` | 缺少必需的外部程序（`grim` / `wf-recorder` / `wl-copy` / `ffprobe` / `slurp` / `playerctl` / `brightnessctl` / `rfkill` / `awww` / `wofi` / `fuzzel` …） | `lib/browser/bookmarks.js` `lib/browser/firefox.js` `lib/core/dependency.js` …(10) | 例如 Qt 应用没有导出无障碍、某个键位没有对应编码 |
 | `STALE_ELEMENT` | 元素 id 已失效 | `lib/browser/session.js` | 控件已不在页面；重新 `hypr_browser { action: "find" }` 或 `hypr_read` 取新 id |
 | `WINDOW_NOT_FOUND` | 按选择器找不到窗口 | `lib/desktop/act.js` `lib/desktop/look.js` `lib/desktop/tray.js` …(8) | 选择器不匹配任何窗口；先用 `hypr_state` 或 `hypr_window` 列出 |

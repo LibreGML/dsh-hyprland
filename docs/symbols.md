@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **394** 个导出，来自 **85** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **395** 个导出，来自 **85** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -56,6 +56,7 @@
 | `chooseElement` | `lib/browser/dom.js` |
 | `chooseProfile` | `lib/browser/bookmarks.js` |
 | `clamp` | `lib/tools/helpers.js` |
+| `clampLimit` | `lib/browser/firefox.js` |
 | `clampPercent` | `lib/desktop/act.js` |
 | `classify` | `lib/safety/risk.js` |
 | `cleanActionError` | `lib/hypr/errors.js` |
@@ -412,7 +413,7 @@
 - `lib/browser/activate.js` → `status` `enable`
 - `lib/browser/bookmarks.js` → `findProfiles` `queryDatabase` `copyProfile` `chooseProfile` `readBookmarks`
 - `lib/browser/dom.js` → `INTERACTIVE_ROLES` `DESCRIBE_SOURCE` `DESCRIBE_DECLARATION` `toElement` `matchesQuery` `pickElements` `chooseElement` `FILL_SOURCE` `READ_SOURCE` `SCROLL_INTO_VIEW_SOURCE` `OBSERVER_SOURCE` `MUTATIONS_SOURCE`
-- `lib/browser/firefox.js` → `decompressMozLz4` `microToIso` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates`
+- `lib/browser/firefox.js` → `decompressMozLz4` `microToIso` `clampLimit` `readProfile` `readSession` `readFormHistory` `readPrefs` `parsePreference` `readPermissions` `readCookies` `readExtensions` `readFavicons` `readZoom` `readCertificates`
 - `lib/browser/history.js` → `readVisits` `readPages`
 - `lib/browser/session.js` → `BrowserSession`
 - `lib/browser/sessionstore.js` → `decodeLz4Block` `decodeMozLz4` `sessionFiles` `readTabs` `profileTabs` `findProfile`

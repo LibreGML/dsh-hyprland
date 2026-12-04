@@ -190,4 +190,23 @@ test('the profile reports the files it actually has', () => {
   assert.ok(value.files.some((file) => file.name === 'prefs.js' && file.present))
 })
 
+
+test('a row limit of 0 means the default, and a negative one is refused', () => {
+  // Measured: limit:0 returned the default while limit:-5 clamped to 1, so the
+  // two numbers disagreed about what an unusable limit means.
+  assert.equal(ff.clampLimit(0, 200), 200)
+  assert.equal(ff.clampLimit(undefined, 200), 200)
+  assert.equal(ff.clampLimit(null, 200), 200)
+  assert.equal(ff.clampLimit('abc', 200), 200)
+  assert.equal(ff.clampLimit(5, 200), 5)
+  assert.equal(ff.clampLimit('7', 200), 7)
+  assert.equal(ff.clampLimit(999999, 200), 100000)
+  assert.equal(ff.clampLimit(3.7, 200), 4)
+  assert.throws(() => ff.clampLimit(-5, 200), (error) => {
+    assert.equal(error.code, 'INVALID_ARGUMENT')
+    assert.match(error.message, /maxResults/)
+    return true
+  })
+})
+
 test.after(() => rmSync(root, { recursive: true, force: true }))
