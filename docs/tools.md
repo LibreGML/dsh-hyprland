@@ -16,7 +16,7 @@
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
 | [`hypr_capture`](#hypr_capture) | — | 11 | `lib/tools/capture.js` |
 | [`hypr_clipboard`](#hypr_clipboard) | 6 | 7 | `lib/tools/clipboard.js` |
-| [`hypr_config`](#hypr_config) | 11 | 13 | `lib/tools/config.js` |
+| [`hypr_config`](#hypr_config) | 13 | 13 | `lib/tools/config.js` |
 | [`hypr_events`](#hypr_events) | 3 | 7 | `lib/tools/events.js` |
 | [`hypr_exec`](#hypr_exec) | 6 | 12 | `lib/tools/exec.js` |
 | [`hypr_firefox`](#hypr_firefox) | 10 | 8 | `lib/tools/firefox.js` |
@@ -420,20 +420,20 @@
 ## `hypr_config`
 
 - **用途**：Read and change Hyprland configuration at runtime.
-- **action**：`get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` `global` `submap`
-- **返回**：{ path, value } / { options[] } / { rules[] } / { binds[] } / { errors[] }
+- **action**：`get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap`
+- **返回**：{ path, value } / { options[] } / { rules[] } / { animations[] } / { binds[] } / { errors[] }
 - **相关配置**：dryRun
 - **源码**：`lib/tools/config.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `get` `set` `describe` `rules` `bind` `unbind` …(11) |  |
+| `action` | string | 是 | `get` `set` `describe` `rules` `rules-list` `animations` …(13) |  |
 | `path` | string | — | — | Dotted config path for get/set, e.g. general.gaps_in; global: the shortcut name ("app:name"); submap: the submap name (empty leaves it). |
 | `value` | — | — | — | New value for "set" (number, string, boolean, table or gradient). |
 | `values` | — | — | — | Nested config table for "set" (applied in one call). |
 | `query` | string | — | — | Substring filter for "describe". |
 | `limit` | integer | — | — | Maximum describe results (default 30). |
-| `kind` | string | — | `window` `workspace` `layer` `monitor` | Rule kind for "rules". |
+| `kind` | string | — | `window` `workspace` `layer` `monitor` | Rule kind for "rules". rules-list lists the workspace rules Hyprland holds now, which is the only kind it can list. |
 | `rule` | — | — | — | Rule table: window {match={...}, ...effects}, workspace {workspace=..., ...}, layer, monitor. |
 | `keys` | string | — | — | Key combination for bind/unbind, e.g. "SUPER+SHIFT+T". |
 | `dispatcher` | string | — | — | Dispatcher path below hl.dsp, e.g. "exec_cmd", "window.close", "focus". |

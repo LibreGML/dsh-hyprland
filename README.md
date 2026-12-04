@@ -113,7 +113,7 @@ ordered by how soon that loop needs it.
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (11) | 400+ options, window / workspace / layer / monitor rules, runtime binds — all undoable |
+| `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (13) | 400+ options, window / workspace / layer / monitor rules, runtime binds — all undoable |
 | `hypr_lua` | — | Runs a Lua function body inside Hyprland's own persistent state |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | Built-in reference, no guessing at dispatchers |
 

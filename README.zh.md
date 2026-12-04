@@ -110,7 +110,7 @@
 
 | 工具 | 动作 | 说明 |
 | --- | --- | --- |
-| `hypr_config` | `get` `set` `describe` `rules` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (11) | 400+ 选项、窗口 / 工作区 / 层 / 显示器规则、运行时绑定，全部可撤销 |
+| `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (13) | 400+ 选项、窗口 / 工作区 / 层 / 显示器规则、运行时绑定，全部可撤销 |
 | `hypr_lua` | — | 在 Hyprland 自己的常驻 Lua 状态里执行函数体 |
 | `hypr_help` | `all` `computer` `pointer` `coordinates` `dispatchers` `rules` `events` `selectors` `layouts` | 内置参考文档，不用猜 dispatcher |
 

@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process'
 import { deflateSync } from 'node:zlib'
 import { findProfiles } from '../lib/browser/bookmarks.js'
 import * as ff from '../lib/browser/firefox.js'
+import * as state from '../lib/hypr/state.js'
 
 const root = mkdtempSync(join(tmpdir(), 'dsh-ffx-'))
 const profileDir = join(root, '.config', 'mozilla', 'firefox', 'p.default-release')
@@ -207,6 +208,50 @@ test('a row limit of 0 means the default, and a negative one is refused', () => 
     assert.match(error.message, /maxResults/)
     return true
   })
+})
+
+test('the animation reply is flattened and sorted', async () => {
+  // Measured: hyprctl answers one array per leaf, so 44 animations arrived as
+  // [[{...},{...}]] and a caller reading .animations got undefined.
+  const groups = [
+    [
+      { name: 'windows', enabled: true, overridden: true, speed: 6, bezier: 'wind', style: 'slide' },
+      { name: 'border', enabled: false, overridden: false, speed: 1, bezier: '', style: '' },
+    ],
+    [{ name: 'fade', enabled: true, overridden: false, speed: 3, bezier: 'smoothOut', style: '' }],
+  ]
+  const fake = { async json() { return groups } }
+  const value = await state.readAnimations(fake, {})
+  assert.equal(value.count, 3)
+  assert.equal(value.overridden, 1)
+  // The leaves are sorted by name so the order is stable.
+  assert.deepEqual(value.animations.map((a) => a.name), ['border', 'fade', 'windows'])
+  const windows = value.animations.find((a) => a.name === 'windows')
+  assert.equal(windows.speed, 6)
+  assert.equal(windows.bezier, 'wind')
+  assert.equal(windows.style, 'slide')
+  assert.equal(value.animations.find((a) => a.name === 'border').enabled, false)
+})
+
+test('workspace rules are normalized, and windowrules cannot be listed', async () => {
+  // Measured: hyprctl answers "unknown request" for windowrules and
+  // layerrules on 0.57.2, so only workspace rules are read.
+  const fake = {
+    async json(command) {
+      assert.equal(command, 'j/workspacerules')
+      return [
+        { workspaceString: 'special:S-term', enabled: true, persistent: true },
+        { workspaceString: '2', enabled: false, persistent: false, onCreatedEmpty: 'kitty' },
+      ]
+    },
+  }
+  const value = await state.readWorkspaceRules(fake, {})
+  assert.equal(value.count, 2)
+  assert.equal(value.rules[0].workspace, 'special:S-term')
+  assert.equal(value.rules[0].persistent, true)
+  assert.equal(value.rules[1].enabled, false)
+  assert.equal(value.rules[1].onCreatedEmpty, 'kitty')
+  assert.equal(value.rules[0].onCreatedEmpty, null)
 })
 
 test.after(() => rmSync(root, { recursive: true, force: true }))

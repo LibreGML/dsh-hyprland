@@ -2483,6 +2483,8 @@
       "set",
       "describe",
       "rules",
+      "rules-list",
+      "animations",
       "bind",
       "unbind",
       "binds",
@@ -2538,7 +2540,7 @@
       "layer",
       "monitor"
      ],
-     "description": "Rule kind for \"rules\"."
+     "description": "Rule kind for \"rules\". rules-list lists the workspace rules Hyprland holds now, which is the only kind it can list."
     },
     {
      "name": "rule",
