@@ -1,17 +1,22 @@
 {
   "name": "dsh-hyprland",
-  "version": "0.5.1",
-  "description": "Computer-use plugin for Hyprland inside DeepSeek Harness: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state. 30 tools, no keybinds.",
+  "version": "0.6.0",
+  "description": "Computer-use plugin for Hyprland inside DeepSeek Harness: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state. 32 tools, no keybinds.",
   "license": "GPL-3.0-only",
   "type": "module",
   "main": "lib/index.js",
+  "bin": {
+    "dsh-hyprland-mcp": "./bin/dsh-hyprland-mcp.js"
+  },
   "exports": {
     ".": "./lib/index.js",
+    "./mcp": "./lib/mcp/server.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "bin",
     "scripts",
     "test",
     "locale",
@@ -63,11 +68,12 @@
   "scripts": {
     "docs": "node scripts/gen-docs.mjs",
     "docs:check": "node scripts/gen-docs.mjs --check",
-    "test": "node --test --test-force-exit 'test/*.test.mjs'",
+    "test": "node --test --test-force-exit 'test/*.test.mjs' 'test/fuzz/*.test.mjs' 'test/facts/*.test.mjs'",
     "test:perf": "node --test --test-force-exit test/perf/",
     "smoke": "node scripts/smoke.mjs",
     "acceptance": "node scripts/acceptance.mjs --yes",
-    "verify": "bash scripts/live-verify.sh"
+    "verify": "bash scripts/live-verify.sh",
+    "verify:new": "node scripts/system-snapshot-verify.mjs"
   },
   "author": {
     "name": "葛墨林",

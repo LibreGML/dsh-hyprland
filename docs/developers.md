@@ -97,6 +97,9 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 | `record.maxBytes` | 0 | 0–64G | 0 表示不限，超过报 `CAPTURE_TOO_LARGE` |
 | `record.stopTimeoutMs` | 10000 | 1000–60000 | SIGINT 后等待时长，超时升级 SIGTERM→SIGKILL |
 | `record.recordWarnMs` | 5000 | 1000–60000 | 轮询输出文件大小的间隔 |
+| `snapshot.dir` | 插件缓存 | 路径 | 空表示 `<cache>/dsh-hyprland/snapshots`，与 ledger、captures 同根 |
+| `snapshot.max` | 20 | 1–200 | 保留的快照文件数，超出时先删损坏的、再删最旧的 |
+| `snapshot.restoreTimeoutMs` | 10000 | 1000–120000 | 恢复每个窗口的超时（ms） |
 | `perf.stateCacheMs` | 150 | 0–5000 | 状态缓存窗口（ms） |
 | `perf.captureCacheMs` | 200 | 0–5000 | 截图缓存窗口（ms） |
 | `perf.rssWarnMb` | 120 | 32–4096 | 内存预警（MiB） |

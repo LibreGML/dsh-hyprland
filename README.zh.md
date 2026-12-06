@@ -3,13 +3,13 @@
 **面向 DeepSeek Harness 的 Hyprland 电脑操作插件。**
 
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-30-informational?style=flat-square)](#功能)
+[![Tools](https://img.shields.io/badge/TOOLS-32-informational?style=flat-square)](#功能)
 [![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#验证)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 把屏幕读成**文字与元素**而不是像素，按**元素身份**点击而不是坐标，通过 WebDriver BiDi 直接驱动
-**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。30 个工具，不依赖任何快捷键，不改动你的桌面配置。
+**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。32 个工具，不依赖任何快捷键，不改动你的桌面配置。
 
 ---
 
@@ -17,7 +17,7 @@
 
 核心只有一个循环：**读屏、对读到的内容动手、再验证是否真的生效**。其余工具按它多久会用到排序。
 
-30 个工具、每个 action 都是从源码数出来的。这里没有吹的东西：每一行都写清这个 action 真的做什么，
+32 个工具、每个 action 都是从源码数出来的。这里没有吹的东西：每一行都写清这个 action 真的做什么，
 做不到的会明说做不到。
 
 ### 1. 读屏
@@ -39,6 +39,8 @@
 | `hypr_state` | 段：`summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `animations` `workspacerules` `decorations` `globalshortcuts` `layouts` `input` `pointer` `instances` `raw` | 读缓存按**事件代数**失效，不是按定时器 |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop`（29）| 坐标移动是缓动的，且只作用于浮动窗口；`get_prop` 把 `set_prop` 写的读回来 |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id`（8）| 特殊（便签）工作区用 `special:名字` |
+| `hypr_snapshot` | `capture` `list` `diff` `restore` `delete`（5）| 记住窗口在哪并放回去；只重排**仍存在**的窗口，绝不重开已关闭的应用 |
+| `hypr_system` | `capabilities` `battery` `load` `memory` `thermal` `disk` `uptime` `processes`（8）| 电池、负载、内存、温度、磁盘、运行时长与最重进程，全部读 `/proc` 与 `/sys`，不装任何程序 |
 
 ### 4. 没有树的时候：像素
 
@@ -153,7 +155,7 @@ undefined，`about:` 页面也没法远程跳过去。每个数据库都**先复
 dsh plugin --profile web add dsh-hyprland
 ```
 
-重启 `dsh web` 后，每个新会话都会出现这 30 个工具与 `hyprland-control` 技能。
+重启 `dsh web` 后，每个新会话都会出现这 32 个工具与 `hyprland-control` 技能。
 
 **环境要求**
 
@@ -292,7 +294,7 @@ lib/a11y/      常驻 AT-SPI 桥（python）、会话、动作
 lib/browser/   Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用
 lib/safety/    危险动作与批量选择分类
 lib/desktop/   领域能力：act、keys、shell、capture、look、overview、pixel
-lib/tools/     30 个工具定义
+lib/tools/     32 个工具定义
 lib/read.js    跨域读模型（DOM 优先、AT-SPI 兜底）
 lib/service.js 组合根 · lib/index.js 插件入口
 ```

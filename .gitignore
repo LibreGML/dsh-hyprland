@@ -8,3 +8,7 @@ __pycache__/
 *.tgz
 .DS_Store
 *.swp
+test/tmp/
+.fuzz/
+.factcheck/
+.scratch/

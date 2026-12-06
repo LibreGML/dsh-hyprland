@@ -34,6 +34,33 @@ function clearObsSentinels() {
   }
 }
 
+/**
+ * The processes the application that `command` names is running as.
+ *
+ * OBS, clash-verge and a few others hold a single-instance lock: a second
+ * process exits at once, so the instance this test spawns is not the one on the
+ * desktop and the accessibility bus never lists it. A running instance is the
+ * application to read, and spawning another one would test nothing.
+ * @param {string} command
+ * @returns {number[]}
+ */
+function runningPids(command) {
+  const name = String(command).split('/').pop()
+  try {
+    // The process name is matched, not the whole command line: a command line
+    // match also found the shell that was running this very check, which made
+    // every case believe its application was already open.
+    const listing = spawnSync('pgrep', ['-x', name], { encoding: 'utf8', timeout: 5000 })
+    return String(listing.stdout ?? '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /^\d+$/.test(line))
+      .map(Number)
+  } catch {
+    return []
+  }
+}
+
 const CASES = [
   { name: 'obs', command: 'obs', env: { QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' }, stack: STACK.QT_WIDGETS, minNodes: 300, role: 'panel' },
   { name: 'wpsoffice', command: '/usr/bin/wps', env: { QT_LINUX_ACCESSIBILITY_ALWAYS_ON: '1' }, stack: STACK.QT_WIDGETS, minNodes: 30 },
@@ -63,8 +90,18 @@ print(json.dumps(bridge.op_tree({'app': '` + app + String.raw`', 'depth': 10, 'm
 }
 
 for (const scenario of CASES) {
-  test(scenario.name + ' is read through its own stack', async () => {
+  test(scenario.name + ' is read through its own stack', async (ctx) => {
     if (scenario.stack === STACK.QT_WIDGETS && scenario.name === 'obs') clearObsSentinels()
+    // An instance the user already started cannot be replaced: the single
+    // instance lock makes a second process exit at once, so the bus lists
+    // neither, and killing the user's own application to run a check is not
+    // this test's business. The case says so and skips, instead of failing on
+    // a machine where the application was simply already open (clash-verge had
+    // been running since yesterday).
+    if (runningPids(scenario.command).length > 0) {
+      ctx.skip(scenario.name + ' is already running with its single-instance lock, so this check cannot launch its own instance')
+      return
+    }
     const child = spawn(scenario.command, [], {
       stdio: 'ignore',
       detached: true,

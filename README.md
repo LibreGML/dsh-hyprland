@@ -4,14 +4,14 @@
 
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-30-informational?style=flat-square)](#capabilities)
+[![Tools](https://img.shields.io/badge/TOOLS-32-informational?style=flat-square)](#capabilities)
 [![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
 coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
-before the pointer moves. 30 tools, no keybindings required, no side effects on your desktop config.
+before the pointer moves. 32 tools, no keybindings required, no side effects on your desktop config.
 
 ---
 
@@ -20,7 +20,7 @@ before the pointer moves. 30 tools, no keybindings required, no side effects on 
 The core is one loop: **read the screen, act on what you read, verify it landed**. Everything else is
 ordered by how soon that loop needs it.
 
-All 30 tools, every action counted from the source. Nothing here is aspirational: each row names what the
+All 32 tools, every action counted from the source. Nothing here is aspirational: each row names what the
 action actually does, and the ones that cannot work say so.
 
 ### 1. Read the screen
@@ -42,6 +42,8 @@ action actually does, and the ones that cannot work say so.
 | `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `animations` `workspacerules` `decorations` `globalshortcuts` `layouts` `input` `pointer` `instances` `raw` | Reads are cached against event generations, not a timer |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop` (29) | Coordinate moves are eased and only apply to floating windows; `get_prop` reads back what `set_prop` wrote |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` (8) | Special (scratchpad) workspaces use `special:name` |
+| `hypr_snapshot` | `capture` `list` `diff` `restore` `delete` (5) | Saves where the windows are and puts them back; only windows that still exist, never a reopened application |
+| `hypr_system` | `capabilities` `battery` `load` `memory` `thermal` `disk` `uptime` `processes` (8) | Battery, load, memory, temperature, disk, uptime and the heaviest processes, all read from `/proc` and `/sys`: no program is installed |
 
 ### 4. When there is no tree: pixels
 
@@ -131,7 +133,7 @@ guess at the first one.
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
-| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` (9) | Waits on pixels, windows, layers, text, dialogs and field values; a timeout is an answer, not an error |
+| `hypr_wait` | `settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` `element` (10) | Waits on pixels, windows, layers, text, dialogs and field values; a timeout is an answer, not an error |
 | `hypr_events` | `recent` `wait` `send` (3) | Event stream with field filters; a timeout returns `matched:false`, never an error |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | Reports what this machine supports: accessibility content, browser bridge, OCR; `relaunch` with `a11y:true` adds the switch a CEF/Gecko stack needs |
 
@@ -157,13 +159,13 @@ one is a `hl.dsp` entry that Hyprland itself exposes, so a model can reach the s
 
 > **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
 > the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
-> instead of registering 30 tools that can only fail.
+> instead of registering 32 tools that can only fail.
 
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```
 
-Restart `dsh web`. The 30 tools and the `hyprland-control` skill appear in every new session.
+Restart `dsh web`. The 32 tools and the `hyprland-control` skill appear in every new session.
 
 **Requirements**
 
@@ -305,7 +307,7 @@ lib/a11y/      resident AT-SPI bridge (python), typelib load, sessions, actions,
 lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
 lib/safety/    destructive-action and bulk-select classification
 lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel, tray
-lib/tools/     the 30 tool definitions
+lib/tools/     the 32 tool definitions
 lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
 lib/service.js composition root · lib/index.js plugin entry
 ```

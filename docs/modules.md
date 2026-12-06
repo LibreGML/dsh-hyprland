@@ -20,7 +20,7 @@
 | `browser` | `lib/browser/` | Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
 | `safety` | `lib/safety/` | 危险动作与批量选择分类 | core |
 | `desktop` | `lib/desktop/` | 领域能力：act / keys / shell / capture / look / overview / pixel | core, hypr, a11y, browser, safety |
-| `tools` | `lib/tools/` | 30 个工具的 schema 与执行入口 | core, desktop, browser, safety |
+| `tools` | `lib/tools/` | 32 个工具的 schema 与执行入口 | core, desktop, browser, safety |
 | `root` | `lib/` | 插件入口与跨域读模型 | 本层之下全部 |
 
 依赖方向单向：`core → hypr / wayland / a11y / browser / safety → desktop → tools → root`。
@@ -62,6 +62,7 @@
 | `lib/core/errors.js` | `Code` `HyprlandError` `fail` `formatError` | — |
 | `lib/core/index.js` | 副作用注册 | `./errors.js` `./config.js` `./state-cache.js` `./change-feed.js` `./registry.js` `./action-log.js` `./clipboard.js` `./device-note.js` |
 | `lib/core/registry.js` | `ElementRegistry` | — |
+| `lib/core/snapshot-store.js` | `isSnapshotId` `snapshotPath` `saveSnapshot` `listSnapshots` `loadSnapshot` `latestSnapshot` `removeSnapshot` `pruneSnapshots` `LIMITS` | `./errors.js` `../desktop/snapshot.js` |
 | `lib/core/state-cache.js` | `StateCache` | — |
 
 ### `hypr`
@@ -92,8 +93,9 @@
 
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
-| `lib/a11y/actions.js` | `choose` `locate` `activate` `setText` `typeText` `hover` `value` `select` `focus` `scrollTo` `links` `table` `document` `attributes` `inspect` `waitFor` | `./client.js` |
+| `lib/a11y/actions.js` | `choose` `locate` `activate` `setText` `typeText` `hover` `value` `select` `focus` `scrollTo` `links` `table` `document` `attributes` `inspect` `waitFor` `waitElement` | `./client.js` `./element-match.js` |
 | `lib/a11y/client.js` | `A11yBridge` `bridgeFor` `closeBridges` | `../core/errors.js` |
+| `lib/a11y/element-match.js` | `WHICH` `stateOf` `valueText` `stateSignature` `matchesWhich` `describeElement` | — |
 | `lib/a11y/session.js` | `TOOLKIT_ENV` `toolkitKey` `busAddress` `isEnabled` `setEnabled` `applications` `needsFor` `findProcesses` `relaunch` | `../core/errors.js` `../hypr/ledger.js` `./client.js` |
 | `lib/a11y/webview.js` | `probeInspector` | — |
 
@@ -130,6 +132,7 @@
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/record.js` | `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` | `../core/errors.js` `../tools/helpers.js` `../core/dependency.js` `./act.js` |
 | `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
+| `lib/desktop/snapshot.js` | `SNAPSHOT_VERSION` `captureState` `matchWindow` `diff` `validateSnapshot` | — |
 | `lib/desktop/tray.js` | `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus` | `./act.js` `../core/errors.js` |
 
 ### `tools`
@@ -162,9 +165,12 @@
 | `lib/tools/pixel.js` | `createPixelTool` | `../desktop/pixel.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/read.js` | `createReadTool` | `../read.js` `./helpers.js` |
 | `lib/tools/record.js` | `createRecordTool` | `../core/errors.js` `./helpers.js` `../desktop/record.js` |
+| `lib/tools/registry.js` | `TOOL_FACTORIES` `createTools` | `./a11y.js` `./act.js` `./app.js` `./bar.js` `./bookmarks.js` `./browser.js` `./capture.js` `./clipboard.js` `./config.js` `./events.js` `./exec.js` `./firefox.js` `./help.js` `./history.js` `./input.js` `./keys.js` `./layout.js` `./lock.js` `./look.js` `./lua.js` `./monitor.js` `./overview.js` `./pixel.js` `./read.js` `./record.js` `./snapshot.js` `./state.js` `./system.js` `./tray.js` `./wait.js` `./window.js` `./workspace.js` |
+| `lib/tools/snapshot.js` | `ACTIONS` `DESCRIPTION` `snapshotDirectory` `createSnapshotTool` | `../core/config.js` `../core/errors.js` `../core/snapshot-store.js` `../desktop/snapshot.js` `../hypr/lua.js` `./helpers.js` |
 | `lib/tools/state.js` | `createStateTool` | `../core/errors.js` `./helpers.js` |
+| `lib/tools/system.js` | `ACTIONS` `DESCRIPTION` `createSystemTool` | `../core/errors.js` `./helpers.js` `../system/procfs.js` |
 | `lib/tools/tray.js` | `createTrayTool` | `../desktop/tray.js` `../core/errors.js` `./helpers.js` |
-| `lib/tools/wait.js` | `createWaitTool` | `../desktop/capture.js` `../hypr/instance.js` `../core/errors.js` `./helpers.js` |
+| `lib/tools/wait.js` | `createWaitTool` | `../a11y/actions.js` `../a11y/element-match.js` `../desktop/capture.js` `../hypr/instance.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/window.js` | `createWindowTool` | `../hypr/lua.js` `../hypr/errors.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/workspace.js` | `createWorkspaceTool` | `../hypr/lua.js` `../core/errors.js` `../hypr/errors.js` `./helpers.js` |
 
@@ -172,10 +178,12 @@
 
 | 模块 | 导出 | 依赖 |
 | --- | --- | --- |
-| `lib/a11y.js` | `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `onlyActive` | `./core/errors.js` `./a11y/client.js` `./a11y/session.js` |
+| `lib/a11y.js` | `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `clearTreeCache` `onlyActive` | `./core/errors.js` `./a11y/client.js` `./a11y/session.js` |
 | `lib/help.js` | `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP` | — |
-| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/a11y.js` `./tools/app.js` `./tools/act.js` `./tools/bar.js` `./tools/browser.js` `./tools/capture.js` `./tools/clipboard.js` `./tools/keys.js` `./tools/lock.js` `./tools/config.js` `./tools/events.js` `./tools/exec.js` `./tools/help.js` `./tools/record.js` `./tools/bookmarks.js` `./tools/history.js` `./tools/firefox.js` `./tools/input.js` `./tools/layout.js` `./tools/look.js` `./tools/overview.js` `./tools/pixel.js` `./tools/read.js` `./tools/lua.js` `./tools/monitor.js` `./tools/state.js` `./tools/tray.js` `./tools/window.js` `./tools/wait.js` `./tools/workspace.js` |
+| `lib/index.js` | `name` `inject` `hasHyprland` `apply` | `./core/config.js` `./service.js` `./skill.js` `./viewer.js` `./tools/registry.js` |
+| `lib/mcp/server.js` | `SUPPORTED_VERSIONS` `PROTOCOL_VERSION` `METHODS` `LEGACY_METHODS` `NOTIFICATIONS` `UNSUPPORTED_PROTOCOL_VERSION` `MISSING_REQUIRED_CLIENT_CAPABILITY` `VERSION_KEY` `CAPABILITIES_KEY` `CLIENT_INFO_KEY` `SERVER_INFO_KEY` `serverVersion` `structuredContentFor` `requestVersion` `createMcpServer` `serveStdio` | `../core/config.js` `../core/errors.js` `../service.js` `../tools/registry.js` |
 | `lib/read.js` | `readWindow` | `./a11y.js` `./core/errors.js` `./browser/dom.js` `./safety/risk.js` |
 | `lib/service.js` | `HyprlandService` | `./desktop/capture.js` `./desktop/record.js` `./core/config.js` `./core/errors.js` `./hypr/client.js` `./hypr/events.js` `./hypr/instance.js` `./hypr/lua.js` `./hypr/state.js` `./core/action-log.js` `./browser/session.js` `./core/registry.js` `./core/state-cache.js` `./wayland/virtual-pointer.js` |
 | `lib/skill.js` | `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill` | — |
+| `lib/system/procfs.js` | `nodeIo` `readBattery` `readLoad` `readMemory` `readThermal` `readDisk` `readUptime` `parseStat` `readProcesses` `probe` | — |
 | `lib/viewer.js` | `installViewer` | — |

@@ -366,7 +366,12 @@ def active_document(atspi_app, title):
             continue
         document_path = document_named(pane, wanted)
         if document_path is not None:
-            return pane, [frame_index, panel_index, index] + document_path
+            # The offsets lead to the pane the walk starts at, not to the
+            # document inside it: appending the document's own path made the
+            # prefix two hops too deep, so every entry of a scoped page
+            # carried a path that inspect could not resolve ("no node at index
+            # 0"), and a walk that starts at the pane already records it.
+            return pane, [frame_index, panel_index, index]
     return None
 
 
@@ -441,7 +446,30 @@ def channel_hint(stack, channel):
     return None
 
 
+def pump_main_context(rounds=8):
+    """Deliver the pending AT-SPI messages before the desktop is read.
+
+    AT-SPI rides the session bus, so an application that started or exited
+    reaches this worker as a D-Bus message that nothing delivers while the
+    worker sits in its read loop: a resident bridge therefore listed no
+    application at all (measured: [] where a one-shot script read ['waybar'],
+    and an application launched by a caller never appeared). A few iterations
+    of the default main context, without blocking, hand those messages over.
+    """
+    try:
+        from gi.repository import GLib
+
+        context = GLib.MainContext.default()
+        for _ in range(max(1, int(rounds))):
+            while context.pending():
+                context.iteration(False)
+        return True
+    except Exception:
+        return False
+
+
 def app_nodes(Atspi):
+    pump_main_context()
     desktop = Atspi.get_desktop(0)
     if desktop is None:
         return []
@@ -1386,6 +1414,7 @@ def op_attributes(args):
 
 
 def op_events(args):
+    ensure_event_listener()
     events = list(_STATE["events"])
     _STATE["events"].clear()
     return {"events": events}
@@ -1422,6 +1451,11 @@ def install_listener(Atspi, types):
 def op_subscribe(args):
     Atspi = load_atspi()
     types = args.get("types") or EVENT_TYPES
+    # An explicit subscription installs the listener with the types it was
+    # given; the default one is installed once, on demand, and a failure is
+    # reported instead of blocking the worker.
+    if list(types) == list(EVENT_TYPES):
+        return ensure_event_listener()
     return install_listener(Atspi, [str(kind) for kind in types])
 
 
@@ -1464,15 +1498,37 @@ OPERATIONS = {
 }
 
 
-def main():
-    load_atspi()
-    _STATE["listeners"].append(install_listener(_STATE["atspi"], EVENT_TYPES))
+def ensure_event_listener():
+    """Install the event listener once, on demand.
+
+    Installing it at start-up broke the worker: on this Atspi build the first
+    register() blocks (measured: no reply to any request afterwards, and every
+    reading of the desktop answered "[]"), so an agent that asked for events
+    lost the whole accessibility tree. It is installed when events are asked
+    for, and a failure is reported to that caller instead of taking the worker
+    down with it.
+    """
+    if _STATE.get("events_requested") is True:
+        return _STATE.get("events_state") or {"listening": False, "error": "no listener"}
+    _STATE["events_requested"] = True
+    result = install_listener(_STATE["atspi"], EVENT_TYPES)
+    state = result if isinstance(result, dict) else {"listening": False, "error": "no listener"}
+    _STATE["events_state"] = state
+
     # Any accessibility event can change a cached role/name/children, so the
     # node cache is dropped on the event rather than trusting a timeout.
     def _drop_cache(*_args):
         _STATE["nodes"].clear()
     _STATE["cache_clear"] = _drop_cache
-    emit({"ready": True, "pid": os.getpid(), "events": True})
+    return state
+
+
+def main():
+    load_atspi()
+    # The listener is installed when events are asked for: registering it here
+    # blocked every request on this Atspi build, so the worker never answered.
+    _STATE["events_requested"] = False
+    emit({"ready": True, "pid": os.getpid(), "events": _STATE.get("events_state") is not None})
     for line in sys.stdin:
         line = line.strip()
         if not line:

@@ -2,6 +2,230 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.6.0
+
+这一版加了 5 个能力，全部**不装任何程序、不要任何额外权限**：系统读数、会话快照、元素级等待、
+导航/加载等待，以及把这些工具通过 MCP 暴露出去。同时修掉 3 个会**静默给错答案**的 bug。
+
+### 新增：系统读数 `hypr_system`
+
+8 个 action：`capabilities` `battery` `load` `memory` `thermal` `disk` `uptime` `processes`。
+全部读 `/proc` 与 `/sys`，**零外部程序、零权限**。
+
+- **电池**：优先 `energy_now/energy_full`，其次 `charge_*`，再退到 `capacity`（并标 `estimated:true`）；
+  多电池按能量**加权**而不是取平均（实测 10% + 90% 的两块电池 → 82%，不是 50%）；
+- **内存**：优先 `MemAvailable`，老内核缺它时用 `free+buffers+cached` 兜底并标 `estimated:true`；
+- **温度**：`temp` 大于 1000 视为毫度，否则按整度（两种传感器实测都在同一规则下正确）；
+- **进程**：先只读 `stat` 拿到常驻内存并排序，只对返回的那几条读 `comm`/`cmdline`；
+  comm 里带空格和括号（`main (Thread-1)`）也能完整解析；
+- **读不到就是答案**：没有电池、没有温度区、容器缺 `/sys` 都返回 `available:false` + 原因，
+  数值缺失是 `null`，**永不产出 NaN**。
+
+### 新增：会话快照 `hypr_snapshot`
+
+5 个 action：`capture` `list` `diff` `restore` `delete`。
+
+- **只重排仍存在的窗口**：绝不重开已关闭的应用，也不恢复应用内部状态——compositor 够不到；
+- **匹配降级链**：`stableId` → `address` → `pid+class` → `class+title`，某一级命中多个就报
+  `ambiguous` 并列候选，**绝不取第一个**；
+- **逐项报告**：一个窗口关了不影响其它窗口被放回去，每项都报 `applied`/`reason`；
+- **文件安全**：id 必须先匹配 `snapshot-*.json` 才拼路径（`../` 一律拒绝）、`wx` 独占创建
+  （同一毫秒两次 capture 是两个文件）、超过 4 MiB 拒绝、损坏文件在 `list` 里标 `corrupt` 且不会被当作最新的。
+
+### 新增：元素级等待 `hypr_wait action:"element"`
+
+`which` 覆盖 `appear` `disappear` `enabled` `disabled` `checked` `unchecked` `focused` `unfocused`
+`expanded` `collapsed` `visible` `hidden` `value` `name` `state`。
+
+- 元素识别一次后**按 path 重读**（一次 inspect 1-3 ms），不再每轮遍历整棵树；
+- path 失效时下一轮重新定位，**不会一直等一个已经不存在的位置**；
+- 值匹配走元素自己的 value 接口（spin button 的 `current` 也能读到），不是全屏文本。
+
+### 新增：导航 / 加载等待 `hypr_browser wait`
+
+`mode` 加 `navigation` 与 `load`，走 `attach()` **已经在订阅**的
+`browsingContext.navigationStarted` / `load` / `domContentLoaded`，事件驱动、零轮询；
+其它标签页的事件不会误命中（Firefox 把每个标签页都发到同一个 socket）。
+
+### 新增：MCP server（对齐官方最新协议 `2026-07-28`）
+
+`bin/dsh-hyprland-mcp.js`（`npx dsh-hyprland-mcp`）把同一套工具用 stdio JSON-RPC 暴露给
+Cursor / Cline 等客户端。
+
+把官方仓库 `modelcontextprotocol/modelcontextprotocol` 拉到本地逐条比对后发现：**最新版是
+`2026-07-28`，不是 `2025-06-18`**，而后者是一次破坏性大改（SEP-2575 / SEP-2322 / SEP-2567）。
+现在**同时支持两个修订**，按客户端请求的版本分派，旧客户端不会被拒之门外：
+
+| 规范要求（2026-07-28） | 之前 | 现在 |
+| --- | --- | --- |
+| **移除 `initialize`/`notifications/initialized`**，MCP 改为无状态 | 强制握手，无状态客户端无法工作 | 每个请求在 `_meta` 里带 `io.modelcontextprotocol/protocolVersion` 与 `clientCapabilities`；`2025-06-18` 的 `initialize` 仍被接受 |
+| **`server/discover` 必须实现**（MUST） | 没有 | 返回 `supportedVersions` / `capabilities` / `instructions` / `serverInfo` |
+| 所有结果**必须**带 `resultType` | 没有 | 每个结果带 `resultType:"complete"` |
+| 未知版本 → `-32022` + `data:{supported,requested}` | 没有 | 实测 `"1900-01-01"` → `-32022` 并列出两个受支持版本 |
+| 移除 `ping` / `logging/setLevel` | 只能用 `ping` | `ping` 仍应答旧客户端；新客户端不需要它 |
+| 结果在 `_meta` 里带 `serverInfo`（SHOULD） | 没有 | 每个结果都带 |
+| 无 `_meta` 版本的请求 | 会当成未知版本拒绝 | 视为 `2025-06-18` 客户端（该版本只在 `initialize` 里报版本） |
+
+**实测**（真 bin 进程）：`server/discover` → `["2026-07-28","2025-11-25","2025-06-18"]`；
+无状态 `tools/list` 32 工具、`resultType:"complete"`、`serverInfo:0.6.0`；
+无状态 `tools/call` 带 `structuredContent`；`1900-01-01` → `-32022`；
+旧版 `initialize` → `2025-06-18` 仍正常；`kill` 在两个版本下都仍返回 `BLOCKED`。
+
+#### 再对照 TypeScript SDK 补齐：`ttlMs` / `cacheScope`
+
+把官方 `modelcontextprotocol/typescript-sdk` 也拉到本地后发现，**之前还有一处硬缺失**：
+
+- `ListToolsResult extends PaginatedResult, **CacheableResult**`、
+  `DiscoverResult extends **CacheableResult**`，而 `CacheableResult` 的
+  `ttlMs: number`（`@minimum 0`）与 `cacheScope: "public"|"private"` 是**必填**；
+- 我上一版 `tools/list` 与 `server/discover` 都没带这两个字段 —— 严格校验的客户端
+  会直接判为不符合 schema。
+
+按 SDK 的实现补齐（`cacheHints` 的默认行为）：
+
+| 结果 | 2026-07-28 | 2025-era |
+| --- | --- | --- |
+| `server/discover` | `ttlMs:0`、`cacheScope:"private"`（永远，因为 DiscoverResult 就是新版形状） | — |
+| `tools/list` | `ttlMs:0`、`cacheScope:"private"` | **不带**（SDK：*Responses to 2025-era requests are never affected*） |
+| `tools/call` | **不带**（CallToolResult 不是 CacheableResult，缓存一次会改变桌面的调用是错的） | — |
+
+**实测**：discover → `ttlMs:0 / private`；2026-07-28 `tools/list` → `0 / private`；
+2025-era `tools/list` → 两者都 `absent`；`tools/call` → 两者都 `absent`；
+`2025-11-25` → 被接受、32 工具。
+
+#### 逐条核查：符合 / 不适用
+
+对照 `2026-07-28` 的 Major 与 Minor changes 全部过一遍（`hypr_help` 也写进说明）：
+
+| 规范项 | 状态 |
+| --- | --- |
+| 无状态、去掉 `initialize`/`notifications/initialized` | ✅ 已实现（旧版握手保留兼容） |
+| `server/discover` **MUST** | ✅ 已实现 |
+| 所有结果带 `resultType` | ✅ `"complete"` |
+| `-32022` + `{supported,requested}` | ✅ 未知版本按此拒绝 |
+| `CacheableResult` 的 `ttlMs`/`cacheScope` | ✅ 见上表 |
+| `ServerCapabilities.extensions` | ✅ 返回 `{}` |
+| 移除 `ping` / `logging/setLevel` / `roots/list_changed` | ✅ `ping` 只应答旧客户端；后两者从未提供 |
+| `tools/list` 确定性顺序 | ✅ 固定数组顺序（利于 prompt cache） |
+| MRTR / `input_required` | ⚪ 不适用：本插件不向客户端请求输入（`confirm:true` 是工具参数校验，不是 MRTR） |
+| `subscriptions/listen`、`resources/*` | ⚪ 不适用：不提供 resources/prompts |
+| `Mcp-Method` / `Mcp-Name` 请求头 | ⚪ 不适用：属于 Streamable HTTP，本 server 只有 stdio |
+| `HeaderMismatchError` `-32020` | ⚪ 不适用：HTTP 传输专用 |
+| Roots / Sampling / Logging（deprecated） | ⚪ 从未提供 —— 不实现才是对的 |
+| HTTP+SSE transport（deprecated） | ⚪ 不提供，只有 stdio |
+| OpenTelemetry `_meta` 透传 | ⚪ 可选项（SHOULD 非 MUST），未实现 |
+
+**结论**：stdio 传输下 `tools` 能力的 `2026-07-28` 要求**已全部实现**，没有硬缺失；
+其余是 HTTP 传输、resources/prompts 或 deprecated 特性，本插件不涉及。
+
+#### 再加一层：用模糊测试找"看起来能用、实际不对"的地方
+
+只跑正向用例是找不到下面的缺陷的：它们都在**畸形输入**上才暴露。新增两组模糊测试
+（`test/fuzz/protocol-fuzz.test.mjs`、`test/fuzz/tools-fuzz.test.mjs`，纳入 `npm test`），
+覆盖 13 种畸形消息、11 种版本值、6 种 `_meta` 形状、100 个混合并发、30 个同工具并发、
+全部工具的 `output.render`、以及两个能力组的异常参数。找出并修掉 4 处：
+
+| 缺陷 | 之前（实测） | 现在 |
+| --- | --- | --- |
+| `_meta.protocolVersion` 传 `null`/`123`/`""` | 被当成"没有版本"→ 当 2025-era 接受 | 声明了却不是非空字符串 → `-32602` |
+| `_meta` 本身是字符串 | 同上，静默接受 | `-32602` |
+| `initialize`/`ping`/`tools/call` 的结果 | **没有 `resultType`**（规范 MUST 每个结果都有） | 全部带 `"complete"` |
+| `hypr_snapshot list` 的 `max: -1` | 静默夹到配置上限并删除文件 | `"max" must be positive` |
+| `hypr_wait settle` 的 `intervalMs: -5` | 静默抬到 40 ms，然后跑满整个超时 | 校验为正整数，否则明确报错 |
+
+**关键**：`intervalMs: -5` 会让一次"等像素稳定"从 5 秒超时变成**整整 5 秒满跑**，
+而调用方以为自己只是设错了采样间隔——这正是模糊测试才能抓到的"看起来成功了"。
+
+**验证**：单测 **507 项 / 506 通过 / 0 失败 / 1 跳过**；性能 8/8；两组模糊测试全部通过；
+真机验收 `all checks passed`。
+
+#### 文档事实审计：把文档钉在源码上
+
+`test/facts/docs-facts.test.mjs`（纳入 `npm test`）不是"生成一次再对比"，而是把文档里的
+每个事实**反查源码**：工具名必须存在、工具数必须相等、每个工具的 `action` 与参数必须与
+`toolParameters` 一致（不多不少）、`developers.md` 的每个配置路径必须在 `config.js` 里被读到、
+`errors.md` 的每个错误码必须真实抛出、每页工具清单必须覆盖全部工具。找出并修掉 3 处：
+
+| 文档错误 | 之前 | 现在 |
+| --- | --- | --- |
+| `market.en.md` / `market.zh.md` 的首行 | **30 tools**（源码 32） | 32 |
+| `hypr_record` / `hypr_bookmarks` / `hypr_history` / `hypr_firefox` 的 action 行 | **完全没有**（生成器只替换不插入） | 每个都列出，并让生成器在缺失时插入 |
+| 审计脚本自身 | 正则漏掉含数字的 `A11Y_UNAVAILABLE`（numeronym 里的 11） | 含 `0-9` |
+
+**关键**：生成器原来只 `replace` 已存在的 `- **action**：` 行，四个工具根本没有这一行，
+于是它们的 24 个 action 在文档里**一个都没出现**——而源码里全都在。这是"文档缺了一整块"
+而不是"写错一个数字"，只有反过来拿源码查文档才能发现。
+
+**验证**：单测 **510 项 / 509 通过 / 0 失败 / 1 跳过**；文档事实审计 **0 issue**；
+`gen-docs --check` 通过；性能 8/8；模糊测试全部通过。
+
+- 工具表抽到 `lib/tools/registry.js`，插件与 MCP **共用一份**，不可能一边有一边没有；
+- `initialize` / `ping` / `tools/list` / `tools/call`；半帧、通知、未知方法、坏 JSON 都有明确应答；
+- **安全不绕过**：`tools/call` 走同一个 `execute` 与 `guard`，破坏性控件仍要 `confirm:true`，
+  `safety.*` 照旧生效（实测 `kill` 在 MCP 侧仍返回 `BLOCKED`）。
+
+对照 [MCP 2025-06-18 规范](https://github.com/modelcontextprotocol/modelcontextprotocol)逐条对齐：
+
+| 规范要求 | 之前 | 现在 |
+| --- | --- | --- |
+| 声明 `outputSchema` 就**必须**返回 `structuredContent` | 32 个工具都声明了 schema，却只回 text（**违反 MUST**） | 每次都返回 `structuredContent`，且与 text 语义相同 |
+| 2025-06-18 **移除**了 JSON-RPC 批处理（PR #416） | 数组按"一条一回复"处理，等于保留了已删除的传输 | 返回 `-32600` 并说明这个版本不接受批处理 |
+| 收到 `notifications/cancelled` **应**停止且不发响应 | 未处理（长调用无法取消） | 按 request id 中止，**不发响应**，未知 id 忽略 |
+| 进度 `notifications/progress`（MAY） | 未实现 | 带 `_meta.progressToken` 时按采样次数上报，**只增不减** |
+| stdio 必须能**并发**处理（否则取消读不到） | 串行 `await`：取消排在长调用后面，**ping 也超时 5 秒** | 并发分发，实测取消后 progress 立即停止、ping 20 ms、后续调用正常 |
+
+**实测**（真 bin 进程）：`tools/list` 32 个工具 32 个带 `outputSchema`；`hypr_system` 的
+`structuredContent` 与 text 逐字段相等且符合 schema；取消后 progress 只多 1 条（取消前在飞的那次），
+被取消的调用**不发响应**，ping 在 20 ms 内返回。
+
+### 3 个静默给错答案的 bug
+
+| bug | 之前 | 现在 |
+|---|---|---|
+| `hypr_wait mode:"state"` 被当成 `appear` | 控件一直在屏上就报"已变化" | 比较控件自身 flags，没变就**超时** |
+| `hypr_wait action:"value"` 按全屏文本匹配 | 别处有这段文字就报"匹配" | 读元素真实值，字段没变就**不匹配** |
+| `hypr_snapshot restore` 用裸地址派发 | dispatcher 匹配不到就作用到**当前活动窗口** | 先严格解析成 `address:…`，窗口不在就报错 |
+
+### 顺带
+
+- `hypr_system` 的 reader 把文件系统当第一个参数，工具层一开始把 options 传了进去，
+  导致每个读数都答 "cannot read /proc"：已修，并加了"capabilities 说可用、读数就必须可用"的回归测试；
+- MCP server 在客户端关闭 stdin 后会**正常退出**（compositor 事件流会一直占着 handle）；
+- `dispose` 时事件流的 close 处理器会**重新排一个重连定时器**，请求仍在飞的 socket 也没销毁：
+  宿主进程退出前要等这些 handle，现已随释放一起清掉（新增 `test/shutdown.test.mjs` 5 项守住）；
+- 桥接在带 `title` 时返回的元素 path **多两层**（实测同一元素 8 位 vs 10 位），
+  于是 scoped 读（Firefox 活动标签页）里每个元素都无法 `inspect`，报 "no node at index 0"：
+  `active_document` 返回的 offsets 已到 pane 本身，却又并入了 document 自身路径；
+- `hypr_wait action:"element"` 原来用名字作 `app` 再带全 path，桥接的 `inspect` 要 `int(app)`，
+  于是每轮都失败并重新遍历整棵树：修好后**一次等待从 3054 ms / 24 轮降到 2 ms / 1 轮**，
+  8 并发 14 ms、16 并发 31 ms；path 失效时仍会回退到整树查找（新增 `test/a11y-path.test.mjs` 4 项）。
+
+### 常驻桥接：**所有 a11y 工具在真实使用中都是坏的**
+
+这是这一轮最重的一处，也是 490 项测试里一直漏掉的一处：
+
+- `bridge.py` 的 `main()` 一启动就 `install_listener()`，而在这个 Atspi 版本上
+  `listener.register()` 会**阻塞**（实测：之后任何请求都不再回应，at-spi 报
+  `AT-SPI: Adding match: Connection is closed`），并且反复启停还会把 at-spi 总线的
+  match 规则堆到把连接拖断（实测三次运行后 `Couldn't connect to accessibility bus`，
+  还留下 3 个 `at-spi2-registryd`）；
+- 后果是**常驻桥接一个应用都读不到**：实测 `apps` 返回 `[]`，而一次性 python 返回
+  `['waybar']`；于是 `hypr_a11y action:"apps"`、`hypr_app action:"status"` 一直是空，
+  而 `test/a11y-stack.test.mjs` 走一次性脚本所以一直是通过的——这正是缺陷藏住的原因；
+- 现在监听器**按需安装**（`ensure_event_listener`），失败只报告给要事件的调用方，
+  不拖垮 worker；实测 10 轮反复启停每轮都读到 9 个应用，总线不再退化。
+
+### 其它既有缺陷
+
+- `tree` 的缓存键**不含 `withRect`**：`withRect:false` 命中带几何的缓存，
+  于是"不要几何"的调用拿到了它没读过的 rect（`test/a11y-cache.test.mjs` 3 项守住）；
+- `snapshot.dir` 传非字符串被静默当成"空"，而 `capture.format` 会报 issue：现在一致；
+- `test/perf/a11y-perf.test.mjs` 的 `killObs()` 只发 SIGTERM 且只等 6 秒，
+  残留的 OBS 会让计时测量无法开始：现在超时后升级 SIGKILL；
+- `test/a11y-stack.test.mjs` 假设能自己启动 `clash-verge` / `wps` / `obs` / `thunar`，
+  但单实例锁会让第二个进程立即退出：现在检测到已在运行时**跳过并说明原因**，
+  绝不为了跑检查去杀掉用户自己的应用。
+
 ## 0.5.1
 
 只改文档，不动代码。把两处和源码不一致的地方改对，并把三份说明重写成能和源码逐条对上的版本。

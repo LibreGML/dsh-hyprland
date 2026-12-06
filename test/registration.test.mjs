@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { apply } from '../lib/index.js'
+import { TOOL_FACTORIES } from '../lib/tools/registry.js'
 
 test('apply registers the full tool set with valid definitions', async () => {
   const tools = new Map()
@@ -14,7 +15,9 @@ test('apply registers the full tool set with valid definitions', async () => {
     llm: undefined,
   }
   apply(ctx, { instance: 'nonexistent', runtimeDir: '/nonexistent', viewer: { enabled: false } })
-  assert.equal(tools.size, 30)
+  // The count is the registry's, not a number typed here: a tool added to the
+  // table is registered, and a factory that stopped being listed is caught.
+  assert.equal(tools.size, TOOL_FACTORIES.length)
   for (const definition of tools.values()) {
     assert.equal(typeof definition.name, 'string')
     assert.ok(definition.description.length > 20)
@@ -56,6 +59,8 @@ test('apply registers the full tool set with valid definitions', async () => {
     'hypr_bookmarks',
     'hypr_history',
     'hypr_firefox',
+    'hypr_system',
+    'hypr_snapshot',
   ]
   assert.equal(tools.size, expected.length)
   for (const name of expected) assert.ok(tools.has(name), name + " is missing")

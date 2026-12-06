@@ -14,24 +14,34 @@ function killObs() {
   } catch {
     /* nothing was running */
   }
-  // The single-instance lock is only released when the process is
-  // gone: spawning while the old one still exits made this test pass
-  // or fail with the same code, which is what a flaky test is. The
-  // wait is bounded, so a stuck process fails the test instead of
-  // hanging it.
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    try {
-      execFileSync('pgrep', ['-x', 'obs'], { stdio: 'ignore' })
-    } catch {
-      return
-    }
-    try {
-      execFileSync('sleep', ['0.1'], { stdio: 'ignore' })
-    } catch {
-      /* sleep is always there */
+  // The single-instance lock is only released when the process is gone:
+  // spawning while the old one still exits made this test pass or fail with
+  // the same code, which is what a flaky test is. OBS shows its crash dialog
+  // while it shuts down, so a bounded wait for SIGTERM is followed by a
+  // SIGKILL rather than a failure: a leftover from an earlier run must never
+  // be the reason a timer measurement cannot start.
+  for (const [signal, attempts] of [['SIGTERM', 60], ['SIGKILL', 100]]) {
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        execFileSync('pgrep', ['-x', 'obs'], { stdio: 'ignore' })
+      } catch {
+        return
+      }
+      if (attempt === 0) {
+        try {
+          execFileSync('pkill', [signal === 'SIGKILL' ? '-9' : '-TERM', '-x', 'obs'], { stdio: 'ignore' })
+        } catch {
+          /* it exited between the two calls */
+        }
+      }
+      try {
+        execFileSync('sleep', ['0.1'], { stdio: 'ignore' })
+      } catch {
+        /* sleep is always there */
+      }
     }
   }
-  throw new Error('obs did not stop, so this test cannot start a fresh one')
+  throw new Error('obs did not stop even after SIGKILL, so this test cannot start a fresh one')
 }
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'

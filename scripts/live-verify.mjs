@@ -1080,7 +1080,13 @@ try {
     if (!(document.rect.w > 100 && document.rect.h > 100)) throw new Error("the page has no geometry")
     if (!(document.interfaces ?? []).includes("hypertext")) throw new Error("no hypertext interface")
     const word = String(document.name ?? "").split(/[\s\u2014\u2013-]+/).find((part) => part.length >= 4) ?? ""
-    if (word === "") throw new Error("the page has no readable name")
+    if (word === "") {
+      // A blank tab (about:blank, a new tab) has no name at all: this scenario
+      // reads a real page, and opening one to run the check would change the
+      // page the user is looking at. It says so instead of failing.
+      if (!(document.rect.w > 100 && document.rect.h > 100)) throw new Error("the page has no geometry")
+      return "skipped: the tab is a blank page (no page name to read); open a real page to run this check"
+    }
     const found = await a11y(service, { action: "find", app: "firefox", query: word })
     if (found.count < 1) throw new Error("no page text matched for " + word)
     const pageLinks = await links(service, { app: "firefox", role: "document web" })

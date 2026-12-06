@@ -444,7 +444,16 @@ function toolsDoc() {
     if (!action || action.values.length === 0) continue
     const line = action.values.map((value) => '`' + value + '`').join(' ')
     const pattern = new RegExp('(## `' + tool.name + '`\\n\\n- \\*\\*用途\\*\\*：[^\\n]*\\n- \\*\\*action\\*\\*：)[^\\n]*')
-    text = text.replace(pattern, (match, head) => head + line)
+    if (pattern.test(text)) {
+      text = text.replace(pattern, (match, head) => head + line)
+      continue
+    }
+    // A tool whose section has no action line yet gets one: replacing a line
+    // that does not exist left hypr_record, hypr_bookmarks, hypr_history and
+    // hypr_firefox with no action vocabulary at all, while their actions exist
+    // in the source.
+    const head = new RegExp('(## `' + tool.name + '`\\n\\n- \\*\\*用途\\*\\*：[^\\n]*\\n)')
+    text = text.replace(head, (match, section) => section + '- **action**：' + line + '\\n')
   }
   return { path: 'docs/tools.md', text }
 }

@@ -1,6 +1,6 @@
 # 工具参考
 
-> 30 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 32 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -33,9 +33,11 @@
 | [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
 | [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
 | [`hypr_record`](#hypr_record) | 3 | 10 | `lib/tools/record.js` |
+| [`hypr_snapshot`](#hypr_snapshot) | 5 | 5 | `lib/tools/snapshot.js` |
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
+| [`hypr_system`](#hypr_system) | 8 | 4 | `lib/tools/system.js` |
 | [`hypr_tray`](#hypr_tray) | 3 | 5 | `lib/tools/tray.js` |
-| [`hypr_wait`](#hypr_wait) | 9 | 15 | `lib/tools/wait.js` |
+| [`hypr_wait`](#hypr_wait) | 10 | 16 | `lib/tools/wait.js` |
 | [`hypr_window`](#hypr_window) | 29 | 30 | `lib/tools/window.js` |
 | [`hypr_workspace`](#hypr_workspace) | 8 | 9 | `lib/tools/workspace.js` |
 
@@ -290,7 +292,7 @@
 
 ## `hypr_browser`
 
-- **用途**：Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: "status" reports whether the agent is reachable and where the profile is; "enable" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; "text" returns what the page says, and "tree"/"find" return the DOM elements with an id (tabs and frames are "tabs"); "click"/"fill"/"type"/"key"/"select-option"/"check"/"scroll"/"hover" act on one element and report whether anything changed; "wait" waits for text, an element state or an idle page; "prompt" answers a native alert/confirm/prompt, which stays open until it is accepted or dismissed.
+- **用途**：Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: "status" reports whether the agent is reachable and where the profile is; "enable" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; "text" returns what the page says, and "tree"/"find" return the DOM elements with an id (tabs and frames are "tabs"); "click"/"fill"/"type"/"key"/"select-option"/"check"/"scroll"/"hover" act on one element and report whether anything changed; "wait" waits for text, an element state, an idle page, a navigation to start or the page to finish loading; "prompt" answers a native alert/confirm/prompt, which stays open until it is accepted or dismissed.
 - **action**：`status` `enable` `attach` `detach` `tabs` `select` `tree` `text` `find` `tables` `click` `fill` `type` `key` `select-option` `check` `scroll` `hover` `wait` `evaluate` `open` `reload` `back` `forward` `prompt`
 - **返回**：{ action, sessionId, tabs[], url, title, lines[], elements[], verified, mutationsBefore, mutationsAfter, value }
 - **相关配置**：browser.*, safety.*
@@ -312,7 +314,7 @@
 | `text` | string | — | — | fill/type: the text to write. wait: the text to wait for. |
 | `value` | string | — | — | select-option: the option value or label. |
 | `key` | string | — | — | key: the key to press, e.g. Enter, Escape, Tab, Ctrl+S. |
-| `mode` | string | — | `appear` `disappear` `idle` `visible` `gone` | wait: what to wait for. |
+| `mode` | string | — | `appear` `disappear` `idle` `visible` `gone` `navigation` …(7) | wait: what to wait for; "navigation" for a new navigation to start, "load" for the page to finish loading. |
 | `deltaY` | number | — | — | scroll: vertical pixels (positive scrolls down). |
 | `deltaX` | number | — | — | scroll: horizontal pixels. |
 | `maxLines` | integer | — | — | Maximum text lines to return (default 120). |
@@ -325,7 +327,7 @@
 ## `hypr_history`
 
 - **用途**：Read the history of a Firefox profile from places.sqlite, and open one page.
-- **返回**：{ action, profile, visits:[{id,url,title,host,visitedAt,transition,visitCount,frecency}], pages:[{id,url,title,host,visitCount,typed,frecency,lastVisitAt}], count, matched, truncated }
+- **action**：`visits` `pages` `search` `open` `profiles`
 - **相关配置**：browser.profile
 - **源码**：`lib/tools/history.js`
 
@@ -346,7 +348,7 @@
 ## `hypr_firefox`
 
 - **用途**：Read the rest of a Firefox profile: the tabs open right now, the form history, the preferences, site permissions, cookies, addons, stored icons, per-site zoom and certificate overrides.
-- **返回**：{ action, profile, count, matched, ... } — `profile` → { name, path, createdAt, firstUsedAt, files[{name,present}] }; `session` → { windows, tabs:[{url,title,pinned,hidden,lastAccessed,entries}], active }; `formhistory` → { entries:[{field,value,timesUsed,firstUsedAt,lastUsedAt}] }; `prefs` → { prefs:{name:value} }; `permissions` → { entries:[{origin,type,allow,denied,expires,changedAt}] }; `cookies` → { cookies:[{host,name,path,secure,httpOnly,sameSite,expiresAt,createdAt,lastAccessedAt,value?}] }; `extensions` → { addons:[{id,name,type,version,active,userDisabled,appDisabled}] }; `favicons` → { pages:[{pageUrl,iconUrl,width}] }; `zoom` → { sites:[{site,setting,value,changedAt}] }; `certificates` → { overrides:[{host,oid,fingerprint}] }
+- **action**：`profile` `session` `formhistory` `prefs` `permissions` `cookies` `extensions` `favicons` `zoom` `certificates`
 - **相关配置**：browser.profile
 - **源码**：`lib/tools/firefox.js`
 
@@ -364,7 +366,7 @@
 ## `hypr_bookmarks`
 
 - **用途**：Read the bookmarks of a Firefox profile from places.sqlite, and open one.
-- **返回**：{ action, profile, path, folders:[{id,title,count}], bookmarks:[{id,title,url,folder,folderPath,visitCount,lastVisitAt}], count, total, truncated, matches, navigatedTo }
+- **action**：`list` `search` `open` `profiles`
 - **相关配置**：browser.profile
 - **源码**：`lib/tools/bookmarks.js`
 
@@ -709,7 +711,7 @@
 ## `hypr_record`
 
 - **用途**：Record the Hyprland screen through wf-recorder, as a session that stops itself at record.maxDurationMs or record.maxBytes and says which limit fired.
-- **返回**：{ action, recording, pid, path, format, target, monitor, audio, startedAt } / { action, recording:false, path, bytes, durationMs, complete, video:{codec,width,height,fps}, audio:{codec,channels} } / { action, recording }
+- **action**：`start` `stop` `status`
 - **相关配置**：record.*
 - **源码**：`lib/tools/record.js`
 
@@ -782,15 +784,15 @@ Items without a dbusmenu answer `hasMenu:false` instead of failing.
 
 ## `hypr_wait`
 
-- **用途**：Wait without polling by hand: "settle" captures the screen (or one region) repeatedly and resolves once the pixels stop changing, which is what a rendering application or an animation needs; "window" waits for a window selector to appear and returns it; "gone" waits for it to disappear; "layer"/"layer-gone" wait for a layer surface such as rofi, wofi or fuzzel, which are launchers rather than windows.
-- **action**：`settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value`
+- **用途**：Wait without polling by hand: "settle" captures the screen (or one region) repeatedly and resolves once the pixels stop changing, which is what a rendering application or an animation needs; "window" waits for a window selector to appear and returns it; "gone" waits for it to disappear; "layer"/"layer-gone" wait for a layer surface such as rofi, wofi or fuzzel, which are launchers rather than windows; "element" waits for one control to appear, disappear, become enabled, checked, focused, expanded, visible, to read back a value or to change state at all (which:"state" compares the control\'s own flags, not whether some text is on screen); "text"/"a11y" wait for text.
+- **action**：`settle` `window` `gone` `layer` `layer-gone` `a11y` `text` `modal` `value` `element`
 - **返回**：{ matched, elapsedMs, observed } / image block for `settle`
 - **相关配置**：perf.stateCacheMs
 - **源码**：`lib/tools/wait.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `settle` `window` `gone` `layer` `layer-gone` `a11y` …(9) |  |
+| `action` | string | 是 | `settle` `window` `gone` `layer` `layer-gone` `a11y` …(10) |  |
 | `monitor` | string | — | — | settle: monitor name (default focused monitor). |
 | `region` | object | 是 | — | settle: logical rectangle to watch instead of the whole monitor. |
 | `window` | string | — | — | window/gone: window selector to wait for. |
@@ -799,7 +801,8 @@ Items without a dbusmenu answer `hasMenu:false` instead of failing.
 | `role` | string | — | — | a11y: role substring, e.g. button or document web. |
 | `query` | string | — | — | a11y: text or /regex/ matched against role, name and text. |
 | `text` | string | — | — | text/value: the literal text to wait for (or the value a field must read back). |
-| `mode` | string | — | `appear` `disappear` `gone` `state` | a11y: what to wait for (default appear). |
+| `mode` | string | — | `appear` `disappear` `gone` `state` | a11y: what to wait for (default appear); "state" waits for an element state change. |
+| `which` | string | — | `appear` `disappear` `enabled` `disabled` `checked` `unchecked` …(15) | element: the state to wait for (appear, enabled, checked, focused, value, name, ...). |
 | `target` | string | — | — | value: element id from hypr_read. |
 | `value` | string | — | — | value: the text the element must read back. |
 | `timeoutMs` | integer | — | — | Deadline in milliseconds (default 5000, max 60000). |
@@ -867,3 +870,44 @@ Items without a dbusmenu answer `hasMenu:false` instead of failing.
 | `id` | integer | — | — | New numeric id (change_id). |
 | `screenshot` | — | — | — |  |
 
+
+## `hypr_system`
+
+- **用途**：Read the machine itself: battery percentage and remaining time, load average, memory and swap, thermal zones, disk usage, uptime and the boot time, and the heaviest processes.
+- **action**：`capabilities` `battery` `load` `memory` `thermal` `disk` `uptime` `processes`
+- **返回**：the action's own reading; `capabilities` → `{ available, unavailable }`
+- **相关配置**：—
+- **源码**：`lib/tools/system.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `capabilities` `battery` `load` `memory` `thermal` `disk` …(8) | The reading to take. |
+| `path` | string | — | — | disk: the mount point to measure (default "/"). |
+| `limit` | integer | — | — | processes: how many to return, 1-500 (default 50). |
+| `filter` | string | — | — | processes: keep only processes whose command or name contains this text. |
+
+Every reading is a read of `/proc` or `/sys`: nothing is installed and nothing is
+granted. A machine that has no battery or no thermal zone answers
+`available:false` with the reason instead of failing, and a value that cannot be
+read is `null`, never `NaN`.
+
+## `hypr_snapshot`
+
+- **用途**：Save where the windows are and put them back later: "capture" writes the workspace, monitor, floating state, pin, fullscreen and position of every window that exists; "diff" reports what differs from a snapshot; "restore" applies that difference one window at a time and reports each result; "list" and "delete" manage the files.
+- **action**：`capture` `list` `diff` `restore` `delete`
+- **返回**：`capture` → `{ id, path, windows, monitors }`; `diff`/`restore` → `{ changes, unchanged, missing, ambiguous }`
+- **相关配置**：snapshot.dir, snapshot.max, snapshot.restoreTimeoutMs
+- **源码**：`lib/tools/snapshot.js`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `capture` `list` `diff` `restore` `delete` | The snapshot operation. |
+| `id` | string | — | — | The snapshot id from action "list"; omitted uses the newest one. |
+| `max` | integer | — | — | list: keep at most this many files, deleting the oldest (default 20). |
+| `dry` | boolean | — | — | restore: report the plan without moving any window. |
+| `label` | string | — | — | capture: a note stored with the snapshot. |
+
+A snapshot only rearranges windows that still exist: it never reopens a closed
+window and never restores what an application holds inside itself, because the
+compositor cannot reach either. A window that is gone is reported as `missing`
+and the rest are still placed, one dispatch at a time.

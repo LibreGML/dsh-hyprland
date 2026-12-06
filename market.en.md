@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-**30 tools that drive a Hyprland desktop like a person at the keyboard** — and, without a keybinding,
+**32 tools that drive a Hyprland desktop like a person at the keyboard** — and, without a keybinding,
 read the screen, click by element identity, inject real pointer and keyboard input, record the screen, switch
 audio devices, drive Firefox pages, **read the whole Firefox profile (open tabs, form history, cookies)**,
 arrange windows, sample pixels, and refuse a destructive control before it is clicked.
@@ -107,6 +107,12 @@ Firefox publishes none of this to a page — `window.Places` and `ChromeUtils` a
 ## The desktop itself
 
 - **`hypr_state`** — monitors, workspaces, windows, focus, devices, binds, layers, submap, cursor, 44 animations
+- **`hypr_snapshot`** — 5 actions: save where the windows are, diff against a snapshot, and put them back one
+  window at a time; it only rearranges windows that still exist, because the compositor cannot reopen a closed
+  application
+- **`hypr_system`** — 8 actions: battery percentage and remaining time, load average, memory and swap, thermal
+  zones, disk usage, uptime, and the heaviest processes, all read from `/proc` and `/sys`; nothing is installed
+  and nothing is granted, and a desktop with no battery answers `available:false` with the reason
   (14 overridden), workspace rules, decorations, global shortcuts; **reads cached against event generations, not a timer**
   (measured: a new window showed up immediately, a closed one disappeared immediately).
 - **`hypr_window`** — 29 actions: focus, close, float, fullscreen (and read its state), pin, pseudo-tile, centre,

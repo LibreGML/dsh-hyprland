@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **397** 个导出，来自 **85** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **454** 个导出，来自 **93** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -16,6 +16,8 @@
 | `actionFailureCode` | `lib/hypr/errors.js` |
 | `ActionLog` | `lib/core/action-log.js` |
 | `ACTIONS` | `lib/desktop/act.js` |
+| `ACTIONS` | `lib/tools/snapshot.js` |
+| `ACTIONS` | `lib/tools/system.js` |
 | `activate` | `lib/a11y/actions.js` |
 | `actOnElement` | `lib/tools/input.js` |
 | `applications` | `lib/a11y/session.js` |
@@ -39,10 +41,12 @@
 | `BUTTONS` | `lib/wayland/virtual-pointer.js` |
 | `cacheDir` | `lib/core/config.js` |
 | `capabilities` | `lib/desktop/act.js` |
+| `CAPABILITIES_KEY` | `lib/mcp/server.js` |
 | `capture` | `lib/desktop/capture.js` |
 | `captureAndAttach` | `lib/tools/helpers.js` |
 | `captureDir` | `lib/core/config.js` |
 | `captureEnv` | `lib/desktop/capture.js` |
+| `captureState` | `lib/desktop/snapshot.js` |
 | `CAUTION_PATTERNS` | `lib/safety/risk.js` |
 | `changeAudioVolume` | `lib/desktop/audio.js` |
 | `changeBrightness` | `lib/desktop/act.js` |
@@ -63,7 +67,9 @@
 | `cleanLuaError` | `lib/hypr/lua.js` |
 | `clearCrashedLock` | `lib/desktop/shell.js` |
 | `clearDrag` | `lib/hypr/text.js` |
+| `clearTreeCache` | `lib/a11y.js` |
 | `clickTrayMenu` | `lib/desktop/tray.js` |
+| `CLIENT_INFO_KEY` | `lib/mcp/server.js` |
 | `clipboardTypes` | `lib/core/clipboard.js` |
 | `closeBridges` | `lib/a11y/client.js` |
 | `closeRecording` | `lib/desktop/record.js` |
@@ -98,12 +104,16 @@
 | `createLockTool` | `lib/tools/lock.js` |
 | `createLookTool` | `lib/tools/look.js` |
 | `createLuaTool` | `lib/tools/lua.js` |
+| `createMcpServer` | `lib/mcp/server.js` |
 | `createMonitorTool` | `lib/tools/monitor.js` |
 | `createOverviewTool` | `lib/tools/overview.js` |
 | `createPixelTool` | `lib/tools/pixel.js` |
 | `createReadTool` | `lib/tools/read.js` |
 | `createRecordTool` | `lib/tools/record.js` |
+| `createSnapshotTool` | `lib/tools/snapshot.js` |
 | `createStateTool` | `lib/tools/state.js` |
+| `createSystemTool` | `lib/tools/system.js` |
+| `createTools` | `lib/tools/registry.js` |
 | `createTrayTool` | `lib/tools/tray.js` |
 | `createWaitTool` | `lib/tools/wait.js` |
 | `createWindowTool` | `lib/tools/window.js` |
@@ -119,8 +129,12 @@
 | `describe` | `lib/desktop/keys.js` |
 | `DESCRIBE_DECLARATION` | `lib/browser/dom.js` |
 | `DESCRIBE_SOURCE` | `lib/browser/dom.js` |
+| `describeElement` | `lib/a11y/element-match.js` |
+| `DESCRIPTION` | `lib/tools/snapshot.js` |
+| `DESCRIPTION` | `lib/tools/system.js` |
 | `deserialize` | `lib/browser/transport.js` |
 | `DESTRUCTIVE_PATTERNS` | `lib/safety/risk.js` |
+| `diff` | `lib/desktop/snapshot.js` |
 | `discoverConfigs` | `lib/desktop/keys.js` |
 | `discoverInstance` | `lib/hypr/instance.js` |
 | `dispatch` | `lib/hypr/dispatch.js` |
@@ -173,22 +187,28 @@
 | `isDestructiveScript` | `lib/desktop/keys.js` |
 | `isEnabled` | `lib/a11y/session.js` |
 | `isOnScreen` | `lib/a11y.js` |
+| `isSnapshotId` | `lib/core/snapshot-store.js` |
 | `isTerminalClass` | `lib/hypr/text.js` |
 | `isTransposed` | `lib/hypr/state.js` |
 | `knownDevices` | `lib/core/device-note.js` |
 | `knownDeviceState` | `lib/core/device-note.js` |
+| `latestSnapshot` | `lib/core/snapshot-store.js` |
 | `launcher` | `lib/desktop/act.js` |
 | `LAUNCHER_NAMES` | `lib/desktop/act.js` |
 | `LAYOUT_HELP` | `lib/help.js` |
 | `layoutBox` | `lib/hypr/state.js` |
 | `LAYOUTS` | `lib/help.js` |
+| `LEGACY_METHODS` | `lib/mcp/server.js` |
+| `LIMITS` | `lib/core/snapshot-store.js` |
 | `links` | `lib/a11y/actions.js` |
 | `linkTargets` | `lib/a11y.js` |
 | `list` | `lib/hypr/ledger.js` |
 | `listAudioDevices` | `lib/desktop/audio.js` |
 | `listInstances` | `lib/hypr/instance.js` |
 | `listScripts` | `lib/desktop/keys.js` |
+| `listSnapshots` | `lib/core/snapshot-store.js` |
 | `listTrayItems` | `lib/desktop/tray.js` |
+| `loadSnapshot` | `lib/core/snapshot-store.js` |
 | `locate` | `lib/a11y/actions.js` |
 | `lockedWarning` | `lib/tools/helpers.js` |
 | `lockSession` | `lib/desktop/shell.js` |
@@ -200,22 +220,28 @@
 | `mapPoint` | `lib/desktop/look.js` |
 | `matchesAny` | `lib/safety/risk.js` |
 | `matchesQuery` | `lib/browser/dom.js` |
+| `matchesWhich` | `lib/a11y/element-match.js` |
 | `matchLayer` | `lib/a11y.js` |
 | `matchWindow` | `lib/a11y.js` |
+| `matchWindow` | `lib/desktop/snapshot.js` |
 | `media` | `lib/desktop/act.js` |
 | `mediaStatus` | `lib/desktop/act.js` |
+| `METHODS` | `lib/mcp/server.js` |
 | `microToIso` | `lib/browser/firefox.js` |
+| `MISSING_REQUIRED_CLIENT_CAPABILITY` | `lib/mcp/server.js` |
 | `missingDependencies` | `lib/core/dependency.js` |
 | `monitorLogicalBox` | `lib/hypr/state.js` |
 | `MUTATIONS_SOURCE` | `lib/browser/dom.js` |
 | `name` | `lib/index.js` |
 | `needsFor` | `lib/a11y/session.js` |
+| `nodeIo` | `lib/system/procfs.js` |
 | `normalizeConfig` | `lib/core/config.js` |
 | `normalizeMonitor` | `lib/hypr/state.js` |
 | `normalizeWindow` | `lib/hypr/state.js` |
 | `normalizeWorkspace` | `lib/hypr/state.js` |
 | `NOTCH` | `lib/wayland/virtual-pointer.js` |
 | `noteDeviceState` | `lib/core/device-note.js` |
+| `NOTIFICATIONS` | `lib/mcp/server.js` |
 | `notificationStatus` | `lib/desktop/act.js` |
 | `notify` | `lib/desktop/act.js` |
 | `number` | `lib/desktop/act.js` |
@@ -237,6 +263,7 @@
 | `parsePreference` | `lib/browser/firefox.js` |
 | `parseReply` | `lib/hypr/lua.js` |
 | `parseRfkill` | `lib/desktop/act.js` |
+| `parseStat` | `lib/system/procfs.js` |
 | `parseWpctlInspect` | `lib/desktop/audio.js` |
 | `parseWpctlList` | `lib/desktop/audio.js` |
 | `parseWpctlVolume` | `lib/desktop/act.js` |
@@ -249,11 +276,14 @@
 | `preamble` | `lib/desktop/keys.js` |
 | `pressKeys` | `lib/hypr/text.js` |
 | `probe` | `lib/browser/transport.js` |
+| `probe` | `lib/system/procfs.js` |
 | `probeInspector` | `lib/a11y/webview.js` |
 | `probeRecording` | `lib/desktop/record.js` |
 | `profileTabs` | `lib/browser/sessionstore.js` |
+| `PROTOCOL_VERSION` | `lib/mcp/server.js` |
 | `protocolError` | `lib/browser/transport.js` |
 | `pruneCaptures` | `lib/desktop/capture.js` |
+| `pruneSnapshots` | `lib/core/snapshot-store.js` |
 | `queryDatabase` | `lib/browser/bookmarks.js` |
 | `radioStatus` | `lib/desktop/act.js` |
 | `randomWallpaper` | `lib/desktop/act.js` |
@@ -263,6 +293,7 @@
 | `readAllTrayMenus` | `lib/desktop/tray.js` |
 | `readAnimations` | `lib/hypr/state.js` |
 | `readBars` | `lib/desktop/shell.js` |
+| `readBattery` | `lib/system/procfs.js` |
 | `readBinds` | `lib/hypr/state.js` |
 | `readBookmarks` | `lib/browser/bookmarks.js` |
 | `readCertificates` | `lib/browser/firefox.js` |
@@ -274,25 +305,31 @@
 | `readDecorations` | `lib/hypr/state.js` |
 | `readDescriptions` | `lib/hypr/state.js` |
 | `readDevices` | `lib/hypr/state.js` |
+| `readDisk` | `lib/system/procfs.js` |
 | `readExtensions` | `lib/browser/firefox.js` |
 | `readFavicons` | `lib/browser/firefox.js` |
 | `readFormHistory` | `lib/browser/firefox.js` |
 | `readGlobalShortcuts` | `lib/hypr/state.js` |
 | `readKeybinds` | `lib/desktop/keys.js` |
 | `readLayers` | `lib/hypr/state.js` |
+| `readLoad` | `lib/system/procfs.js` |
+| `readMemory` | `lib/system/procfs.js` |
 | `readMonitors` | `lib/hypr/state.js` |
 | `readOption` | `lib/hypr/state.js` |
 | `readPages` | `lib/browser/history.js` |
 | `readPermissions` | `lib/browser/firefox.js` |
 | `readPlugins` | `lib/hypr/state.js` |
 | `readPrefs` | `lib/browser/firefox.js` |
+| `readProcesses` | `lib/system/procfs.js` |
 | `readProfile` | `lib/browser/firefox.js` |
 | `readSession` | `lib/browser/firefox.js` |
 | `readStatus` | `lib/hypr/state.js` |
 | `readSubmap` | `lib/hypr/state.js` |
 | `readTabs` | `lib/browser/sessionstore.js` |
+| `readThermal` | `lib/system/procfs.js` |
 | `readTrayMenu` | `lib/desktop/tray.js` |
 | `readU32` | `lib/wayland/wire.js` |
+| `readUptime` | `lib/system/procfs.js` |
 | `readVersion` | `lib/hypr/state.js` |
 | `readVisits` | `lib/browser/history.js` |
 | `readWindow` | `lib/read.js` |
@@ -312,8 +349,10 @@
 | `registerSkill` | `lib/skill.js` |
 | `relaunch` | `lib/a11y/session.js` |
 | `removeBind` | `lib/hypr/rules.js` |
+| `removeSnapshot` | `lib/core/snapshot-store.js` |
 | `renderValue` | `lib/tools/helpers.js` |
 | `REPLY_MARKER` | `lib/hypr/lua.js` |
+| `requestVersion` | `lib/mcp/server.js` |
 | `requireString` | `lib/tools/helpers.js` |
 | `resolveAudioDevice` | `lib/desktop/audio.js` |
 | `resolveAxis` | `lib/wayland/virtual-pointer.js` |
@@ -332,12 +371,16 @@
 | `samplePixel` | `lib/desktop/pixel.js` |
 | `samplePixels` | `lib/desktop/pixel.js` |
 | `saveCapture` | `lib/desktop/capture.js` |
+| `saveSnapshot` | `lib/core/snapshot-store.js` |
 | `screenshot` | `lib/desktop/act.js` |
 | `SCREENSHOT_FLAG` | `lib/tools/helpers.js` |
 | `SCROLL_INTO_VIEW_SOURCE` | `lib/browser/dom.js` |
 | `scrollTo` | `lib/a11y/actions.js` |
 | `select` | `lib/a11y/actions.js` |
 | `SELECTOR_HELP` | `lib/help.js` |
+| `SERVER_INFO_KEY` | `lib/mcp/server.js` |
+| `serverVersion` | `lib/mcp/server.js` |
+| `serveStdio` | `lib/mcp/server.js` |
 | `sessionFiles` | `lib/browser/sessionstore.js` |
 | `setDefaultAudioDevice` | `lib/desktop/audio.js` |
 | `setEnabled` | `lib/a11y/session.js` |
@@ -351,8 +394,11 @@
 | `SKILL_NAME` | `lib/skill.js` |
 | `SKILL_WHEN_TO_USE` | `lib/skill.js` |
 | `sleep` | `lib/desktop/act.js` |
+| `SNAPSHOT_VERSION` | `lib/desktop/snapshot.js` |
 | `snapshotContext` | `lib/core/action-log.js` |
+| `snapshotDirectory` | `lib/tools/snapshot.js` |
 | `snapshotPage` | `lib/core/action-log.js` |
+| `snapshotPath` | `lib/core/snapshot-store.js` |
 | `socketExists` | `lib/hypr/instance.js` |
 | `splitArguments` | `lib/desktop/keys.js` |
 | `splitItem` | `lib/desktop/tray.js` |
@@ -360,8 +406,12 @@
 | `stackOf` | `lib/core/app-stack.js` |
 | `startRecording` | `lib/desktop/record.js` |
 | `StateCache` | `lib/core/state-cache.js` |
+| `stateOf` | `lib/a11y/element-match.js` |
+| `stateSignature` | `lib/a11y/element-match.js` |
 | `status` | `lib/browser/activate.js` |
 | `stopRecording` | `lib/desktop/record.js` |
+| `structuredContentFor` | `lib/mcp/server.js` |
+| `SUPPORTED_VERSIONS` | `lib/mcp/server.js` |
 | `table` | `lib/a11y/actions.js` |
 | `tables` | `lib/a11y.js` |
 | `targetFrame` | `lib/desktop/look.js` |
@@ -373,6 +423,7 @@
 | `toggleMic` | `lib/desktop/act.js` |
 | `toggleNotificationPanel` | `lib/desktop/act.js` |
 | `toLossless` | `lib/tools/helpers.js` |
+| `TOOL_FACTORIES` | `lib/tools/registry.js` |
 | `TOOLKIT_ENV` | `lib/a11y/session.js` |
 | `toolkitKey` | `lib/a11y/session.js` |
 | `toolParameters` | `lib/tools/helpers.js` |
@@ -381,16 +432,22 @@
 | `typeAscii` | `lib/hypr/text.js` |
 | `typeText` | `lib/a11y/actions.js` |
 | `typeText` | `lib/hypr/text.js` |
+| `UNSUPPORTED_PROTOCOL_VERSION` | `lib/mcp/server.js` |
 | `unwrapVariant` | `lib/desktop/tray.js` |
+| `validateSnapshot` | `lib/desktop/snapshot.js` |
 | `value` | `lib/a11y/actions.js` |
+| `valueText` | `lib/a11y/element-match.js` |
+| `VERSION_KEY` | `lib/mcp/server.js` |
 | `VirtualPointer` | `lib/wayland/virtual-pointer.js` |
 | `volumeStatus` | `lib/desktop/act.js` |
+| `waitElement` | `lib/a11y/actions.js` |
 | `waitFor` | `lib/a11y/actions.js` |
 | `waitForText` | `lib/tools/input.js` |
 | `wallpaperStatus` | `lib/desktop/act.js` |
 | `WaylandConnection` | `lib/wayland/wire.js` |
 | `waylandEnv` | `lib/hypr/text.js` |
 | `which` | `lib/desktop/act.js` |
+| `WHICH` | `lib/a11y/element-match.js` |
 | `WINDOW_SELECTOR` | `lib/tools/helpers.js` |
 | `windowFilter` | `lib/tools/helpers.js` |
 | `withBarsHidden` | `lib/desktop/shell.js` |
@@ -407,9 +464,10 @@
 
 ## 按文件
 
-- `lib/a11y.js` → `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `onlyActive`
-- `lib/a11y/actions.js` → `choose` `locate` `activate` `setText` `typeText` `hover` `value` `select` `focus` `scrollTo` `links` `table` `document` `attributes` `inspect` `waitFor`
+- `lib/a11y.js` → `matchLayer` `isOnScreen` `matchWindow` `absolutize` `linkTargets` `text` `tables` `ensure` `a11y` `clearTreeCache` `onlyActive`
+- `lib/a11y/actions.js` → `choose` `locate` `activate` `setText` `typeText` `hover` `value` `select` `focus` `scrollTo` `links` `table` `document` `attributes` `inspect` `waitFor` `waitElement`
 - `lib/a11y/client.js` → `A11yBridge` `bridgeFor` `closeBridges`
+- `lib/a11y/element-match.js` → `WHICH` `stateOf` `valueText` `stateSignature` `matchesWhich` `describeElement`
 - `lib/a11y/session.js` → `TOOLKIT_ENV` `toolkitKey` `busAddress` `isEnabled` `setEnabled` `applications` `needsFor` `findProcesses` `relaunch`
 - `lib/a11y/webview.js` → `probeInspector`
 - `lib/browser/activate.js` → `status` `enable`
@@ -429,6 +487,7 @@
 - `lib/core/device-note.js` → `noteDeviceState` `knownDeviceState` `knownDevices`
 - `lib/core/errors.js` → `Code` `HyprlandError` `fail` `formatError`
 - `lib/core/registry.js` → `ElementRegistry`
+- `lib/core/snapshot-store.js` → `isSnapshotId` `snapshotPath` `saveSnapshot` `listSnapshots` `loadSnapshot` `latestSnapshot` `removeSnapshot` `pruneSnapshots` `LIMITS`
 - `lib/core/state-cache.js` → `StateCache`
 - `lib/desktop/act.js` → `sleep` `run` `which` `number` `parseWpctlVolume` `parsePamixer` `parseBrightness` `parseRfkill` `parseAwww` `clampPercent` `ACTIONS` `capabilities` `volumeStatus` `changeVolume` `toggleMic` `mediaStatus` `media` `brightnessStatus` `changeBrightness` `radioStatus` `toggleAirplane` `touchpads` `touchpadStatus` `setTouchpad` `notify` `notificationStatus` `toggleNotificationPanel` `toggleDnd` `wallpaperStatus` `setWallpaper` `randomWallpaper` `colorPick` `screenshot` `LAUNCHER_NAMES` `findLauncher` `launcher` `zoomToggle` `power` `act`
 - `lib/desktop/audio.js` → `parseWpctlList` `parseWpctlInspect` `parseWpctlVolumeLine` `parsePactlShort` `parsePactlDetail` `audioBackend` `listAudioDevices` `resolveAudioDevice` `setDefaultAudioDevice` `audioStatus` `changeAudioVolume`
@@ -439,6 +498,7 @@
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
 - `lib/desktop/record.js` → `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording`
 - `lib/desktop/shell.js` → `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession`
+- `lib/desktop/snapshot.js` → `SNAPSHOT_VERSION` `captureState` `matchWindow` `diff` `validateSnapshot`
 - `lib/desktop/tray.js` → `splitItem` `listTrayItems` `unwrapVariant` `flattenMenu` `readTrayMenu` `clickTrayMenu` `readAllTrayMenus`
 - `lib/help.js` → `LAYOUTS` `COORDINATE_HELP` `DISPATCHER_HELP` `RULES_HELP` `EVENT_HELP` `SELECTOR_HELP` `LAYOUT_HELP` `COMPUTER_HELP` `POINTER_HELP` `HELP`
 - `lib/hypr/client.js` → `HyprClient` `abortedError`
@@ -454,10 +514,12 @@
 - `lib/hypr/state.js` → `isTransposed` `monitorLogicalBox` `layoutBox` `normalizeMonitor` `normalizeWorkspace` `normalizeWindow` `readVersion` `readMonitors` `readWorkspaces` `readWindows` `readActiveWindow` `readActiveWorkspace` `readLayers` `readDevices` `readBinds` `readSubmap` `readCursorPos` `readConfigErrors` `readPlugins` `readDescriptions` `readAnimations` `readWorkspaceRules` `readDecorations` `readGlobalShortcuts` `readStatus` `readOption` `filterWindows`
 - `lib/hypr/text.js` → `parseKeyCombo` `characterPayload` `encodeText` `pressKeys` `typeAscii` `waylandEnv` `readClipboard` `writeClipboard` `pasteClipboard` `isTerminalClass` `typeText` `clearDrag`
 - `lib/index.js` → `name` `inject` `hasHyprland` `apply`
+- `lib/mcp/server.js` → `SUPPORTED_VERSIONS` `PROTOCOL_VERSION` `METHODS` `LEGACY_METHODS` `NOTIFICATIONS` `UNSUPPORTED_PROTOCOL_VERSION` `MISSING_REQUIRED_CLIENT_CAPABILITY` `VERSION_KEY` `CAPABILITIES_KEY` `CLIENT_INFO_KEY` `SERVER_INFO_KEY` `serverVersion` `structuredContentFor` `requestVersion` `createMcpServer` `serveStdio`
 - `lib/read.js` → `readWindow`
 - `lib/safety/risk.js` → `DESTRUCTIVE_PATTERNS` `CAUTION_PATTERNS` `BULK_PATTERNS` `matchesAny` `classify` `guard`
 - `lib/service.js` → `HyprlandService`
 - `lib/skill.js` → `SKILL_NAME` `SKILL_DESCRIPTION` `SKILL_WHEN_TO_USE` `SKILL_CONTENT` `registerSkill`
+- `lib/system/procfs.js` → `nodeIo` `readBattery` `readLoad` `readMemory` `readThermal` `readDisk` `readUptime` `parseStat` `readProcesses` `probe`
 - `lib/tools/a11y.js` → `createA11yTool`
 - `lib/tools/act.js` → `createActTool`
 - `lib/tools/app.js` → `createAppTool`
@@ -484,7 +546,10 @@
 - `lib/tools/pixel.js` → `createPixelTool`
 - `lib/tools/read.js` → `createReadTool`
 - `lib/tools/record.js` → `createRecordTool`
+- `lib/tools/registry.js` → `TOOL_FACTORIES` `createTools`
+- `lib/tools/snapshot.js` → `ACTIONS` `DESCRIPTION` `snapshotDirectory` `createSnapshotTool`
 - `lib/tools/state.js` → `createStateTool`
+- `lib/tools/system.js` → `ACTIONS` `DESCRIPTION` `createSystemTool`
 - `lib/tools/tray.js` → `createTrayTool`
 - `lib/tools/wait.js` → `createWaitTool`
 - `lib/tools/window.js` → `createWindowTool`

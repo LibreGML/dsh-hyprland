@@ -27,6 +27,7 @@
     "tables",
     "ensure",
     "a11y",
+    "clearTreeCache",
     "onlyActive"
    ],
    "imports": [
@@ -55,10 +56,12 @@
     "document",
     "attributes",
     "inspect",
-    "waitFor"
+    "waitFor",
+    "waitElement"
    ],
    "imports": [
-    "./client.js"
+    "./client.js",
+    "./element-match.js"
    ]
   },
   {
@@ -73,6 +76,20 @@
    "imports": [
     "../core/errors.js"
    ]
+  },
+  {
+   "path": "lib/a11y/element-match.js",
+   "layer": "a11y",
+   "purpose": "dsh-hyprland/a11y/element-match",
+   "exports": [
+    "WHICH",
+    "stateOf",
+    "valueText",
+    "stateSignature",
+    "matchesWhich",
+    "describeElement"
+   ],
+   "imports": []
   },
   {
    "path": "lib/a11y/session.js",
@@ -360,6 +377,26 @@
    "imports": []
   },
   {
+   "path": "lib/core/snapshot-store.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/snapshot-store",
+   "exports": [
+    "isSnapshotId",
+    "snapshotPath",
+    "saveSnapshot",
+    "listSnapshots",
+    "loadSnapshot",
+    "latestSnapshot",
+    "removeSnapshot",
+    "pruneSnapshots",
+    "LIMITS"
+   ],
+   "imports": [
+    "./errors.js",
+    "../desktop/snapshot.js"
+   ]
+  },
+  {
    "path": "lib/core/state-cache.js",
    "layer": "core",
    "purpose": "dsh-hyprland/core/state-cache",
@@ -592,6 +629,19 @@
     "../core/errors.js",
     "../a11y.js"
    ]
+  },
+  {
+   "path": "lib/desktop/snapshot.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/snapshot",
+   "exports": [
+    "SNAPSHOT_VERSION",
+    "captureState",
+    "matchWindow",
+    "diff",
+    "validateSnapshot"
+   ],
+   "imports": []
   },
   {
    "path": "lib/desktop/tray.js",
@@ -842,36 +892,36 @@
     "./service.js",
     "./skill.js",
     "./viewer.js",
-    "./tools/a11y.js",
-    "./tools/app.js",
-    "./tools/act.js",
-    "./tools/bar.js",
-    "./tools/browser.js",
-    "./tools/capture.js",
-    "./tools/clipboard.js",
-    "./tools/keys.js",
-    "./tools/lock.js",
-    "./tools/config.js",
-    "./tools/events.js",
-    "./tools/exec.js",
-    "./tools/help.js",
-    "./tools/record.js",
-    "./tools/bookmarks.js",
-    "./tools/history.js",
-    "./tools/firefox.js",
-    "./tools/input.js",
-    "./tools/layout.js",
-    "./tools/look.js",
-    "./tools/overview.js",
-    "./tools/pixel.js",
-    "./tools/read.js",
-    "./tools/lua.js",
-    "./tools/monitor.js",
-    "./tools/state.js",
-    "./tools/tray.js",
-    "./tools/window.js",
-    "./tools/wait.js",
-    "./tools/workspace.js"
+    "./tools/registry.js"
+   ]
+  },
+  {
+   "path": "lib/mcp/server.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/mcp/server",
+   "exports": [
+    "SUPPORTED_VERSIONS",
+    "PROTOCOL_VERSION",
+    "METHODS",
+    "LEGACY_METHODS",
+    "NOTIFICATIONS",
+    "UNSUPPORTED_PROTOCOL_VERSION",
+    "MISSING_REQUIRED_CLIENT_CAPABILITY",
+    "VERSION_KEY",
+    "CAPABILITIES_KEY",
+    "CLIENT_INFO_KEY",
+    "SERVER_INFO_KEY",
+    "serverVersion",
+    "structuredContentFor",
+    "requestVersion",
+    "createMcpServer",
+    "serveStdio"
+   ],
+   "imports": [
+    "../core/config.js",
+    "../core/errors.js",
+    "../service.js",
+    "../tools/registry.js"
    ]
   },
   {
@@ -938,6 +988,24 @@
     "SKILL_WHEN_TO_USE",
     "SKILL_CONTENT",
     "registerSkill"
+   ],
+   "imports": []
+  },
+  {
+   "path": "lib/system/procfs.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/system/procfs",
+   "exports": [
+    "nodeIo",
+    "readBattery",
+    "readLoad",
+    "readMemory",
+    "readThermal",
+    "readDisk",
+    "readUptime",
+    "parseStat",
+    "readProcesses",
+    "probe"
    ],
    "imports": []
   },
@@ -1312,6 +1380,68 @@
    ]
   },
   {
+   "path": "lib/tools/registry.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/registry",
+   "exports": [
+    "TOOL_FACTORIES",
+    "createTools"
+   ],
+   "imports": [
+    "./a11y.js",
+    "./act.js",
+    "./app.js",
+    "./bar.js",
+    "./bookmarks.js",
+    "./browser.js",
+    "./capture.js",
+    "./clipboard.js",
+    "./config.js",
+    "./events.js",
+    "./exec.js",
+    "./firefox.js",
+    "./help.js",
+    "./history.js",
+    "./input.js",
+    "./keys.js",
+    "./layout.js",
+    "./lock.js",
+    "./look.js",
+    "./lua.js",
+    "./monitor.js",
+    "./overview.js",
+    "./pixel.js",
+    "./read.js",
+    "./record.js",
+    "./snapshot.js",
+    "./state.js",
+    "./system.js",
+    "./tray.js",
+    "./wait.js",
+    "./window.js",
+    "./workspace.js"
+   ]
+  },
+  {
+   "path": "lib/tools/snapshot.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/snapshot",
+   "exports": [
+    "ACTIONS",
+    "DESCRIPTION",
+    "snapshotDirectory",
+    "createSnapshotTool"
+   ],
+   "imports": [
+    "../core/config.js",
+    "../core/errors.js",
+    "../core/snapshot-store.js",
+    "../desktop/snapshot.js",
+    "../hypr/lua.js",
+    "./helpers.js"
+   ]
+  },
+  {
    "path": "lib/tools/state.js",
    "layer": "tools",
    "purpose": "dsh-hyprland/tools/state",
@@ -1321,6 +1451,21 @@
    "imports": [
     "../core/errors.js",
     "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/system.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/system",
+   "exports": [
+    "ACTIONS",
+    "DESCRIPTION",
+    "createSystemTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js",
+    "../system/procfs.js"
    ]
   },
   {
@@ -1344,6 +1489,8 @@
     "createWaitTool"
    ],
    "imports": [
+    "../a11y/actions.js",
+    "../a11y/element-match.js",
     "../desktop/capture.js",
     "../hypr/instance.js",
     "../core/errors.js",
@@ -2108,7 +2255,7 @@
   },
   {
    "name": "hypr_browser",
-   "description": "Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: \"status\" reports whether the agent is reachable and where the profile is; \"enable\" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; \"text\" returns what the page says, and \"tree\"/\"find\" return the DOM elements with an id (tabs and frames are \"tabs\"); \"click\"/\"fill\"/\"type\"/\"key\"/\"select-option\"/\"check\"/\"scroll\"/\"hover\" act on one element and report whether anything changed; \"wait\" waits for text, an element state or an idle page; \"prompt\" answers a native alert/confirm/prompt, which stays open until it is accepted or dismissed. A control whose label means delete/remove/reset is refused without confirm:true.",
+   "description": "Read and drive the page inside Firefox through WebDriver BiDi, which is the only channel that sees the DOM: \"status\" reports whether the agent is reachable and where the profile is; \"enable\" (confirm:true) relaunches Firefox with the debugging port and reopens the page that was visible; \"text\" returns what the page says, and \"tree\"/\"find\" return the DOM elements with an id (tabs and frames are \"tabs\"); \"click\"/\"fill\"/\"type\"/\"key\"/\"select-option\"/\"check\"/\"scroll\"/\"hover\" act on one element and report whether anything changed; \"wait\" waits for text, an element state, an idle page, a navigation to start or the page to finish loading; \"prompt\" answers a native alert/confirm/prompt, which stays open until it is accepted or dismissed. A control whose label means delete/remove/reset is refused without confirm:true.",
    "params": [
     {
      "name": "action",
@@ -2243,9 +2390,11 @@
       "disappear",
       "idle",
       "visible",
-      "gone"
+      "gone",
+      "navigation",
+      "load"
      ],
-     "description": "wait: what to wait for."
+     "description": "wait: what to wait for; \"navigation\" for a new navigation to start, \"load\" for the page to finish loading."
     },
     {
      "name": "deltaY",
@@ -4009,6 +4158,58 @@
    ]
   },
   {
+   "name": "hypr_snapshot",
+   "description": "Save where the windows are and put them back later: \"capture\" writes the workspace, monitor, floating state, pin, fullscreen and position of every window that exists; \"diff\" reports what differs from a snapshot; \"restore\" applies that difference one window at a time and reports each result; \"list\" and \"delete\" manage the files. A snapshot only rearranges windows that still exist: it never reopens a closed window and never restores what an application holds inside itself, because the compositor cannot reach either. A window that is gone is reported as missing and the rest are still placed.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "capture",
+      "list",
+      "diff",
+      "restore",
+      "delete"
+     ],
+     "description": "The snapshot operation."
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The snapshot id from action \"list\"; omitted uses the newest one."
+    },
+    {
+     "name": "max",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "list: keep at most this many files, deleting the oldest (default 20)."
+    },
+    {
+     "name": "dry",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "restore: report the plan without moving any window."
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "capture: a note stored with the snapshot."
+    }
+   ],
+   "module": "lib/tools/snapshot.js",
+   "errors": [
+    "INTERNAL",
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
    "name": "hypr_state",
    "description": "Read Hyprland desktop state: version, monitors (logical boxes), workspaces, windows, active window/workspace, layer surfaces, input devices, key binds, submap, cursor position, config errors, loaded plugins, animation configuration, workspace rules, window decorations, global shortcuts, per-workspace layouts and synthetic-input availability. Every rectangle is a logical-layout rectangle; the same space used by hypr_capture frames and hypr_input coordinates. Use raw.command to reach any other hyprctl read command.",
    "params": [
@@ -4071,6 +4272,53 @@
    ]
   },
   {
+   "name": "hypr_system",
+   "description": "Read the machine itself: battery percentage and remaining time, load average, memory and swap, thermal zones, disk usage, uptime and the boot time, and the heaviest processes. Every reading is a read of /proc or /sys, so nothing has to be installed and nothing has to be granted; a reading this machine cannot answer (no battery, no thermal zone, a container without /sys) returns available:false with the reason instead of failing. \"capabilities\" reports which readings this machine has.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "capabilities",
+      "battery",
+      "load",
+      "memory",
+      "thermal",
+      "disk",
+      "uptime",
+      "processes"
+     ],
+     "description": "The reading to take."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "disk: the mount point to measure (default \"/\")."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "processes: how many to return, 1-500 (default 50)."
+    },
+    {
+     "name": "filter",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "processes: keep only processes whose command or name contains this text."
+    }
+   ],
+   "module": "lib/tools/system.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
    "name": "hypr_tray",
    "description": "Read and drive the tray (status notifier) icons a bar hosts, and the menus they own. A synthetic click on a tray icon reaches the bar widget, so an application-owned menu never opens from it: \"status\" lists every registered item with its menu object path; \"menu\" reads one item\\'s menu tree as entries with ids; \"click\" triggers one entry by id, which is what picking it in the menu does. Tray items without a dbusmenu, and items whose program opens no window, say so.",
    "params": [
@@ -4121,7 +4369,7 @@
   },
   {
    "name": "hypr_wait",
-   "description": "Wait without polling by hand: \"settle\" captures the screen (or one region) repeatedly and resolves once the pixels stop changing, which is what a rendering application or an animation needs; \"window\" waits for a window selector to appear and returns it; \"gone\" waits for it to disappear; \"layer\"/\"layer-gone\" wait for a layer surface such as rofi, wofi or fuzzel, which are launchers rather than windows. A timeout is a normal settled:false / matched:false answer.",
+   "description": "Wait without polling by hand: \"settle\" captures the screen (or one region) repeatedly and resolves once the pixels stop changing, which is what a rendering application or an animation needs; \"window\" waits for a window selector to appear and returns it; \"gone\" waits for it to disappear; \"layer\"/\"layer-gone\" wait for a layer surface such as rofi, wofi or fuzzel, which are launchers rather than windows; \"element\" waits for one control to appear, disappear, become enabled, checked, focused, expanded, visible, to read back a value or to change state at all (which:\"state\" compares the control\\'s own flags, not whether some text is on screen); \"text\"/\"a11y\" wait for text. A timeout is a normal settled:false / matched:false answer.",
    "params": [
     {
      "name": "action",
@@ -4136,7 +4384,8 @@
       "a11y",
       "text",
       "modal",
-      "value"
+      "value",
+      "element"
      ],
      "description": ""
     },
@@ -4206,7 +4455,30 @@
       "gone",
       "state"
      ],
-     "description": "a11y: what to wait for (default appear)."
+     "description": "a11y: what to wait for (default appear); \"state\" waits for an element state change."
+    },
+    {
+     "name": "which",
+     "type": "string",
+     "required": false,
+     "values": [
+      "appear",
+      "disappear",
+      "enabled",
+      "disabled",
+      "checked",
+      "unchecked",
+      "focused",
+      "unfocused",
+      "expanded",
+      "collapsed",
+      "visible",
+      "hidden",
+      "value",
+      "name",
+      "state"
+     ],
+     "description": "element: the state to wait for (appear, enabled, checked, focused, value, name, ...)."
     },
     {
      "name": "target",
