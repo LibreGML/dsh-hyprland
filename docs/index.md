@@ -33,19 +33,22 @@
 
 | 文件 | 内容 | 生成方式 |
 | --- | --- | --- |
-| [tools.md](./tools.md) | 32 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js`，正文小节手写 |
+| [developers.md](./developers.md) | 分层不变量、可执行的检查命令、配置键默认值全表、加工具的清单、发版流程、自更新机制 | 计数由源码与 `docs/tests.json` 派生，散文手工维护 |
+| [errors.md](./errors.md) | 38 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
+| [index.json](./index.json) | 机器可读版本：模块、工具、参数、返回、错误码、计数、每个数字的来源 | **完全生成**：模块、工具、参数、返回、错误码、计数、来源 |
+| [index.md](./index.md) | 这一页：按问题选文件、按身份选入口、文件清单、写作约定 | 文件清单与计数由源码派生，正文手工维护 |
+| [llms.txt](./llms.txt) | 助手入口：是什么、去哪找、工具一览、配置、失败码、规则 | 计数与工具表格由源码派生，分组与散文手工维护 |
+| [marketplace.md](./marketplace.md) | 在插件市场如何被收录、条目怎么写、版本规则与发版流程 | 手工维护 |
 | [modules.md](./modules.md) | 分层、每模块的导出与依赖、「症状 → 文件」、按层分组的模块表 | 由源码的 import/export 派生 |
 | [symbols.md](./symbols.md) | 每个导出符号 → 文件；每个文件 → 导出；入口点表 | 由源码的 export 派生 |
-| [errors.md](./errors.md) | 25 个错误码：含义、谁抛、怎么办；开关与表现 | 由 `Code.X` 的使用位置派生 |
-| [developers.md](./developers.md) | 分层不变量、可执行的检查命令、44 个配置键的默认值全表、加工具的清单、发版流程 | 手工维护，逐条实测 |
-| [marketplace.md](./marketplace.md) | 在插件市场如何被收录、条目怎么写、版本规则与发版流程 | 手工维护 |
-| [index.json](./index.json) | 上面几项的机器可读版本：模块、工具、参数、返回、错误码 | 由源码派生 |
-| [index.md](./index.md) | 这一页：按问题选文件、文件清单、写作约定 | 手工维护 |
-| [llms.txt](./llms.txt) | 助手入口：是什么、去哪找、32 个工具一览、配置、失败码、规则 | 计数由源码派生 |
-| [../README.md](../README.md) 与 [../README.zh.md](../README.zh.md) | 装上能做什么：按重要性排序的功能、安装、配置、安全、性能、验证 | 计数由源码派生，散文手工维护 |
+| [tests.json](./tests.json) | 实测计数：测试数、通过数、跳过数、失败数，以及产生它的命令 | **完全生成**：`npm run docs:tests` 真实跑 `npm test` 得到 |
+| [tools.md](./tools.md) | 37 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js`，正文小节手写 |
+| [../README.md](../README.md) | 装上能做什么：按重要性排序的功能、安装、配置、安全、性能、验证 | 计数、工具行、验证表由源码派生，散文手工维护 |
+| [../README.zh.md](../README.zh.md) | 装上能做什么：按重要性排序的功能、安装、配置、安全、性能、验证 | 计数、工具行、验证表由源码派生，散文手工维护 |
 | [../CHANGELOG.md](../CHANGELOG.md) | 每个版本改了什么，含未发布条目 | 手工维护，版本必须与 `package.json` 一致 |
-| [../market.en.md](../market.en.md) 与 [../market.zh.md](../market.zh.md) | 市场条目本身：功能列表、作者、安装方式 | 计数由源码派生 |
-| [../package.json](../package.json) | 版本、`dsh.bundle` 声明的平台、`description`（市场列表读到的那一行） | 手工维护 |
+| [../market.en.md](../market.en.md) | 市场条目本身：功能列表、作者、安装方式 | 计数与工具段落由源码派生，散文手工维护 |
+| [../market.zh.md](../market.zh.md) | 市场条目本身：功能列表、作者、安装方式 | 计数与工具段落由源码派生，散文手工维护 |
+| [../package.json](../package.json) | 版本、`dsh.bundle` 声明的平台、`description`（市场列表读到的那一行） | `description` 的工具数由源码派生，其余手工维护 |
 
 ## 约定
 

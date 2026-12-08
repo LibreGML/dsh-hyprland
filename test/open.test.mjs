@@ -1,83 +1,82 @@
 /**
- * hypr_bookmarks / hypr_history open: the final URL after a redirect.
+ * The target classifier: what this plugin hands to the desktop and what it
+ * refuses.
+ *
+ * A scheme that runs content is the case that matters: `xdg-open javascript:...`
+ * answers the scheme it was given, so the refusal has to happen here.
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createBookmarksTool } from '../lib/tools/bookmarks.js'
-import { createHistoryTool } from '../lib/tools/history.js'
-import { mkdtempSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { ALLOWED_SCHEMES, classifyTarget, openTarget, REFUSED_SCHEMES } from '../lib/core/open.js'
 
-const root = mkdtempSync(join(tmpdir(), 'dsh-opent-'))
-const profileDir = join(root, '.config', 'mozilla', 'firefox', 'p.default-release')
-mkdirSync(profileDir, { recursive: true })
-const env = { ...process.env, HOME: root }
-const database = join(profileDir, 'places.sqlite')
-
-// The real tree: a bookmark and a page, both on the URL that redirects.
-execFileSync('sqlite3', [database, [
-  'CREATE TABLE moz_places (id INTEGER PRIMARY KEY, url TEXT, title TEXT, visit_count INTEGER, last_visit_date INTEGER, hidden INTEGER DEFAULT 0, typed INTEGER DEFAULT 0, frecency INTEGER DEFAULT 0);',
-  'CREATE TABLE moz_bookmarks (id INTEGER PRIMARY KEY, type INTEGER, fk INTEGER, parent INTEGER, position INTEGER, title TEXT, dateAdded INTEGER, lastModified INTEGER);',
-  'CREATE TABLE moz_historyvisits (id INTEGER PRIMARY KEY, from_visit INTEGER, place_id INTEGER, visit_date INTEGER, visit_type INTEGER, session INTEGER, source INTEGER);',
-  "INSERT INTO moz_bookmarks VALUES (1,2,NULL,0,0,'',0,0),(2,2,NULL,1,0,'menu',0,0);",
-  "INSERT INTO moz_bookmarks VALUES (12,2,NULL,2,0,'Docs',0,0),(200,1,100,12,0,'Hyprland Wiki',1715873967192000,1715873967192000);",
-  "INSERT INTO moz_places VALUES (100,'https://wiki.hyprland.org/start/',NULL,3,1715873967192000,0,0,10);",
-  'INSERT INTO moz_historyvisits VALUES (10,NULL,100,1715873967192000,1,0,0);',
-].join(' ')])
-
-/** A fake browser that redirects, as wiki.hyprland.org does. */
-const service = {
-  env,
-  config: { browser: {}, dryRun: false },
-  browser: {
-    async goto(url) {
-      // Measured: the bookmark redirects to another host.
-      return {
-        action: 'open',
-        url,
-        navigatedTo: url.replace('wiki.hyprland.org', 'wiki.hypr.land'),
-        id: 'ctx',
-      }
-    },
-  },
-}
-const toolkit = { service, llm: { resolveModelInfo: () => Promise.resolve(undefined) }, config: {} }
-
-test('bookmarks open reports the final URL after a redirect', async () => {
-  const tool = createBookmarksTool(toolkit)
-  const value = await tool.execute({ action: 'open', query: 'Hyprland Wiki' }, {})
-  assert.equal(value.url, 'https://wiki.hyprland.org/start/')
-  // The page is not where the bookmark said, so the final URL is reported too.
-  assert.equal(value.navigatedTo, 'https://wiki.hypr.land/start/')
-  assert.equal(value.title, 'Hyprland Wiki')
-  assert.equal(value.matches, 1)
+test('a web URL is a URL', () => {
+  for (const target of ['https://example.com', 'http://a.b/c?d=1', 'mailto:x@y.z', 'tel:+123']) {
+    const found = classifyTarget(target)
+    assert.equal(found.kind, 'url', target)
+    assert.equal(found.reason, null, target)
+  }
+  assert.deepEqual(ALLOWED_SCHEMES, ['http', 'https', 'mailto', 'tel'])
 })
 
-test('history open reports the final URL too', async () => {
-  const tool = createHistoryTool(toolkit)
-  const value = await tool.execute({ action: 'open', url: 'https://wiki.hyprland.org/start/' }, {})
-  assert.equal(value.url, 'https://wiki.hyprland.org/start/')
-  assert.equal(value.navigatedTo, 'https://wiki.hypr.land/start/')
+test('a scheme that runs content is refused', () => {
+  // `javascript:` in a browser runs code in the page; `data:` carries its own
+  // document; `file:` reads the disk. None of them is a link to open.
+  for (const target of ['javascript:alert(1)', 'data:text/html,<b>x</b>', 'file:///etc/passwd', 'vbscript:x', 'about:blank']) {
+    const found = classifyTarget(target)
+    assert.equal(found.kind, 'refused', target)
+    assert.ok(found.reason.includes('scheme'), target)
+  }
+  assert.ok(REFUSED_SCHEMES.includes('javascript'))
+  assert.ok(REFUSED_SCHEMES.includes('file'))
 })
 
-test('an out-of-range index names the matches instead of opening one', async () => {
-  const tool = createBookmarksTool(toolkit)
-  await assert.rejects(() => tool.execute({ action: 'open', query: 'Hyprland Wiki', index: 5 }, {}), (error) => {
-    assert.equal(error.code, 'INVALID_ARGUMENT')
-    assert.match(error.message, /index 5 is out of range/)
-    return true
-  })
+test('an unknown scheme is refused with the list of allowed ones', () => {
+  const found = classifyTarget('sharepoint:foo')
+  assert.equal(found.kind, 'refused')
+  assert.ok(found.reason.includes('http'), found.reason)
 })
 
-test('dryRun opens nothing and names what it would open', async () => {
-  const dry = { ...service, config: { browser: {}, dryRun: true } }
-  const tool = createBookmarksTool({ ...toolkit, service: dry })
-  const value = await tool.execute({ action: 'open', query: 'Hyprland Wiki' }, {})
-  assert.equal(value.dryRun, true)
-  assert.equal(value.would.url, 'https://wiki.hyprland.org/start/')
-  assert.equal(value.would.title, 'Hyprland Wiki')
+test('a file that exists is a path and one that does not is not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-open-'))
+  const file = join(dir, 'note.txt')
+  writeFileSync(file, 'x')
+  assert.equal(classifyTarget(file).kind, 'path')
+  assert.equal(classifyTarget(dir).kind, 'path')
+  // A bare word is not a path: `xdg-open someword` hands it to a search, which is
+  // not opening the file the caller named.
+  const missing = classifyTarget('/nonexistent/dsh-probe')
+  assert.equal(missing.kind, 'unknown')
+  assert.ok(missing.reason.includes('no file'))
+  assert.equal(classifyTarget('someword').kind, 'unknown')
 })
 
-test.after(() => rmSync(root, { recursive: true, force: true }))
+test('a windows path is not a scheme and not a path here', () => {
+  // "C:\Windows" matches the scheme shape, and calling it an unknown "c:" scheme
+  // would be wrong: it is a path from another operating system.
+  const found = classifyTarget('C:\\Windows')
+  assert.equal(found.kind, 'unknown')
+  assert.ok(found.reason.includes('Windows'))
+})
+
+test('an empty target is unknown, not an error', () => {
+  assert.equal(classifyTarget('').kind, 'unknown')
+  assert.equal(classifyTarget('   ').kind, 'unknown')
+  assert.equal(classifyTarget(undefined).kind, 'unknown')
+})
+
+test('an open of a refused target throws before anything launches', async () => {
+  // The refusal happens in the classifier, so no process is ever started.
+  await assert.rejects(() => openTarget('javascript:alert(1)'), (error) => error.code === 'BLOCKED')
+  await assert.rejects(() => openTarget('/nonexistent/dsh-probe'), (error) => error.code === 'INVALID_ARGUMENT')
+})
+
+test('a dry run never launches anything', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-open-'))
+  const result = await openTarget(dir, process.env, { dryRun: true })
+  assert.equal(result.opened, false)
+  assert.equal(result.dryRun, true)
+  assert.equal(result.kind, 'path')
+})

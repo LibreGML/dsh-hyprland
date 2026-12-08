@@ -100,6 +100,17 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 | `snapshot.dir` | 插件缓存 | 路径 | 空表示 `<cache>/dsh-hyprland/snapshots`，与 ledger、captures 同根 |
 | `snapshot.max` | 20 | 1–200 | 保留的快照文件数，超出时先删损坏的、再删最旧的 |
 | `snapshot.restoreTimeoutMs` | 10000 | 1000–120000 | 恢复每个窗口的超时（ms） |
+| `devtools.enabled` | true | 布尔 | 是否启用 DevTools 通道（端口没在听时由 `status` 报告原因，不是失败） |
+| `devtools.port` | 6000 | 1024–65535 | RDP 端口，Firefox 的 `--start-debugger-server` 默认值 |
+| `devtools.allowLaunch` | true | 布尔 | 是否允许 `start` 用独立 profile 启一个可调试实例 |
+| `devtools.allowEval` | true | 布尔 | 是否允许 `evaluate` 在页面里执行 JavaScript |
+| `devtools.profile` | '' | 路径 | 启动用的 profile 目录，留空用插件缓存目录 |
+| `devtools.binary` | firefox | 字符串 | 启动的可执行文件 |
+| `devtools.dir` | '' | 路径 | 插件自己的 DevTools 目录，留空用缓存目录 |
+| `devtools.harDir` | '' | 路径 | `har` 的默认输出目录 |
+| `devtools.bodyLimitBytes` | 8388608 | 1 KiB–256 MiB | 单个 body 的上限，超出时截断并标 `truncated:true` |
+| `devtools.keepRequests` | 500 | 1–10000 | 保留的请求条数，超出时丢最旧的 |
+| `devtools.requestTimeoutMs` | 10000 | 200–120000 | 单次 RDP 请求的超时（ms） |
 | `perf.stateCacheMs` | 150 | 0–5000 | 状态缓存窗口（ms） |
 | `perf.captureCacheMs` | 200 | 0–5000 | 截图缓存窗口（ms） |
 | `perf.rssWarnMb` | 120 | 32–4096 | 内存预警（MiB） |
@@ -128,7 +139,7 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 
 | 入口 | 覆盖 | 需要 |
 | --- | --- | --- |
-| `node --test test/` | 159 个单元测试 | 无 |
+| `node --test test/` | 685 个单元测试（683 通过） | 无 |
 | `node scripts/smoke.mjs` | 只读连通性 | Hyprland |
 | `node scripts/acceptance.mjs` | 49 个真实窗口场景 | Hyprland + GTK/Qt |
 | `node scripts/live-verify.mjs` | 41 个严格场景 | Hyprland + Firefox |
@@ -156,29 +167,73 @@ npm publish --access public
 node -e "require('js-yaml').load(require('fs').readFileSync('data/plugins/<owner>__<repo>.yml','utf8'))"
 ```
 
-## 7. 重新生成派生文档
+## 7. 重新生成派生文档（自更新机制）
+
+文档里凡是**数字、清单、参数表**，都由脚本从源码派生，不手写。手改会在下一次生成时被覆盖，
+而 `--check` 会点名落后的那一页。
+
+### 什么时候必须重跑
+
+改完下面任意一项后**立刻**重跑，否则 CI 的 `test/docs.test.mjs` 与 `test/facts/docs-facts.test.mjs` 会失败：
+
+- 加/删工具、改工具名 → 工具数、工具清单、能力表、`llms.txt` 表格、`lib/skill.js` 的 playbook 表格
+- 加/删/改参数、改 `action` 列表、改参数 `description` → `docs/tools.md` 的参数表、各页的 action 列表
+- 加/删错误码、改 `Code.<NAME>` 的抛出点 → `docs/errors.md` 的「谁抛」列与码数
+- 加/删模块、改某个文件的 `export` → `docs/modules.md`、`docs/symbols.md`、`docs/index.json`
+- 加/删 `scripts/*-verify.mjs` 里的 `await check(...)` / `await scenario(...)` → 各页的场景数
+- 改 `package.json` 的 `version` → 只影响 `docs/index.json` 的包信息（不发版也会被读，但版本号本身不在派生文件里）
+
+### 两个命令
 
 ```bash
-node scripts/gen-docs.mjs          # 写全部派生文档
-node scripts/gen-docs.mjs --check  # 只报告漂移，不写；退出码 1 表示有页面落后
+npm run docs              # 写全部派生文档（不跑测试，秒级）
+npm run docs:check        # 只报告漂移，不写；退出码 1 表示有页面落后
+npm run docs:tests        # 真实跑 npm test，把实测计数写进 docs/tests.json（约 40 s）
+npm run docs:tests:check  # 跑测试并比对 docs/tests.json，退出码 1 表示计数变了
 ```
 
-**派生的是这些**，改源码后重跑即可，不要手改：
+`docs/tests.json` 是唯一需要真实运行的派生文件：单元测试数**无法静态数出来**——源码里
+563 个 `test(` 声明，实跑报 567，因为有测试在循环里生成。所以这个数字只有两种来源：
+真实的 `npm test` 运行（写进 `docs/tests.json`），或者没有（页面写「全部单元测试」而不是一个错的数字）。
 
-| 文件 | 派生内容 |
+**常规流程**：改源码 → `npm test` → `npm run docs:tests` → `npm run docs` → 提交。
+只改文档措辞、没动工具/参数/错误码时，`npm run docs` 一条足够。
+
+### 派生清单
+
+| 文件 | 派生内容 | 完全/部分 |
+| --- | --- | --- |
+| `docs/index.json` | 模块、工具、每个参数的名称/类型/必填/取值/说明、每个工具用到的错误码、`counts`（工具/码/套件/场景/测试）、`sources`（每个数字的来源） | **完全生成** |
+| `docs/modules.md` | 分层表、每层职责与依赖、每模块的导出与依赖 | **完全生成** |
+| `docs/symbols.md` | 每个导出符号 → 文件、每个文件 → 导出、入口点 | **完全生成** |
+| `docs/tools.md` | 一览表（action 数 / 参数数 / 源码）、每个工具的用途行与参数表、缺失小节自动追加 | 正文手法段落手写 |
+| `README.md` / `README.zh.md` | 工具数、套件数、`TOOLS-` 徽章、每个工具行的 action 列表（含计数）、能力表缺失行追加、验证表数字（单元测试/各套件场景数） | 分节标题与说明文字手写 |
+| `market.en.md` / `market.zh.md` | 工具数、缺失工具的段落追加 | 段落说明手写 |
+| `docs/llms.txt` | 工具数、`## The N tools` 标题、工具表格缺失行 | 分组与链接文字手写 |
+| `lib/skill.js` 的 `SKILL_CONTENT` | 工具数、工具表格缺失行 | playbook 段落手写 |
+| `docs/index.md` | 工具数、错误码数 | 正文手写 |
+| `docs/errors.md` | 错误码数、「谁抛」列（前三个文件 + 真实总数） | 含义/怎么办手写 |
+| `docs/developers.md` | 单元测试数、各套件场景数 | 正文手写 |
+| `locale/en.json` / `locale/zh.json` | 市场简介里的工具数 | 其余手写 |
+| `package.json` | `description` 里的工具数 | 其余手写 |
+| `docs/tests.json` | 实测的测试数、通过数、跳过数、失败数（`npm run docs:tests`） | **完全生成** |
+
+### 追加而不是重排
+
+工具行缺失时生成器**追加**到表格末尾，不猜它属于哪一组：分组是编辑决定，手动移到合适的分节即可，
+下一次生成不会把它挪回去。
+
+### 数字的唯一来源
+
+| 数字 | 来源 |
 | --- | --- |
-| `docs/index.json` | 模块、工具、每个参数的名称/类型/必填/取值、每个工具用到的错误码 |
-| `docs/modules.md` | 分层表、每层职责与依赖、每模块的导出与依赖 |
-| `docs/symbols.md` | 每个导出符号 → 文件、每个文件 → 导出、入口点 |
-| `docs/tools.md` | 一览表（action 数 / 参数数 / 源码），正文小节手写 |
-| `README.md` / `README.zh.md` | 工具数、套件数、`TOOLS-` 徽章 |
-| `docs/llms.txt` | 工具数、`## The N tools` 标题 |
-| `docs/index.md` / `docs/errors.md` | 工具数、错误码数 |
-| `locale/en.json` / `locale/zh.json` | 市场简介里的工具数 |
-| `package.json` | `description` 里的工具数（市场列表读到的那一行） |
+| 工具数 | `lib/tools/*.js` 里 `name:` 的个数（与 `TOOL_FACTORIES` 一致，`test/registration.test.mjs` 校验） |
+| 错误码数 | `lib/core/errors.js` 的 `Code` 块 |
+| 套件数 | `SUITES` 常量（`scripts/gen-docs.mjs`） |
+| 各套件场景数 | 该脚本里 `await check(...)` / `await scenario(...)` 的调用数（**必须有 `await`**，否则把 helper 定义也数进去） |
+| 单元测试数 | `docs/tests.json`，由真实的 `npm test` 运行产生 |
 
-**计数只有一个来源**：`index.tools.length`、`lib/core/errors.js` 的 `Code`、`SUITES`。页面里的数字由 `countDocs()` 与 `toolsDoc()` 写回，所以加一个工具、一个错误码或一套脚本时，**每份提到计数的文档都会跟着变**；漏掉的页面由 `--check` 点名，`test/docs.test.mjs` 让 CI 失败。
-
-`docs/tools.md` 的正文小节、`docs/developers.md`、`docs/marketplace.md`、`CHANGELOG.md` 是手写的：改参数语义时同步更新，但**数字不要手填**。
+**不要手填任何数字**：页面上出现的工具数、错误码数、场景数、测试数都由上面这些来源覆盖。
+手填的数字过时了，测试会失败，而失败点在 `test/docs.test.mjs` 与 `test/facts/docs-facts.test.mjs`。
 
 ## 8. 不该做的事

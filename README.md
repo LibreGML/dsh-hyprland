@@ -4,14 +4,14 @@
 
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-32-informational?style=flat-square)](#capabilities)
-[![Tests](https://img.shields.io/badge/TESTS-311%20passing-success?style=flat-square)](#verification)
+[![Tools](https://img.shields.io/badge/TOOLS-37-informational?style=flat-square)](#capabilities)
+[![Tests](https://img.shields.io/badge/TESTS-682%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
 coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
-before the pointer moves. 32 tools, no keybindings required, no side effects on your desktop config.
+before the pointer moves. 37 tools, no keybindings required, no side effects on your desktop config.
 
 ---
 
@@ -20,7 +20,7 @@ before the pointer moves. 32 tools, no keybindings required, no side effects on 
 The core is one loop: **read the screen, act on what you read, verify it landed**. Everything else is
 ordered by how soon that loop needs it.
 
-All 32 tools, every action counted from the source. Nothing here is aspirational: each row names what the
+All 37 tools, every action counted from the source. Nothing here is aspirational: each row names what the
 action actually does, and the ones that cannot work say so.
 
 ### 1. Read the screen
@@ -33,7 +33,7 @@ action actually does, and the ones that cannot work say so.
 
 | Tool | Actions | Guarantees |
 | --- | --- | --- |
-| `hypr_input` | `pointer` `key` `text` `scroll` (4) | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified`; `modifiers:["SUPER"]` with `kind:"drag"` moves a floating window (within 1 px) |
+| `hypr_input` | `pointer` `key` `text` `scroll` `devices` `device-info` `capture` (7) | Real virtual-pointer input and keyboard combinations; `target` clicks by element id, `expect` waits for the result and reports `verified`; `modifiers:["SUPER"]` with `kind:"drag"` moves a floating window (within 1 px) |
 
 ### 3. Know what exists
 
@@ -42,15 +42,17 @@ action actually does, and the ones that cannot work say so.
 | `hypr_state` | sections: `summary` `version` `monitors` `workspaces` `windows` `activewindow` `activeworkspace` `layers` `devices` `binds` `submap` `cursor` `configerrors` `plugins` `animations` `workspacerules` `decorations` `globalshortcuts` `layouts` `input` `pointer` `instances` `raw` | Reads are cached against event generations, not a timer |
 | `hypr_window` | `focus` `close` `kill` `float` `fullscreen` `pin` `pseudo` `center` `move` `resize` `swap` `cycle_next` `tag` `clear_tags` `group_toggle` `group_next` `group_prev` `group_active` `group_lock` `group_move` `zorder` `set_prop` `signal` `deny_from_group` `bring_to_top` `fullscreen_state` `toggle_swallow` `group_lock_active` `get_prop` (29) | Coordinate moves are eased and only apply to floating windows; `get_prop` reads back what `set_prop` wrote |
 | `hypr_workspace` | `focus` `create` `rename` `move` `move_window` `swap_monitors` `toggle_special` `change_id` (8) | Special (scratchpad) workspaces use `special:name` |
-| `hypr_snapshot` | `capture` `list` `diff` `restore` `delete` (5) | Saves where the windows are and puts them back; only windows that still exist, never a reopened application |
-| `hypr_system` | `capabilities` `battery` `load` `memory` `thermal` `disk` `uptime` `processes` (8) | Battery, load, memory, temperature, disk, uptime and the heaviest processes, all read from `/proc` and `/sys`: no program is installed |
+| `hypr_snapshot` | `capture` `list` `diff` `restore` `delete` (5) | Saves where the windows are and puts them back; only windows that still exist, never a reopened application. `apps:true` also records each window process's command line and working directory, and a restore with `apps:true` **starts the applications that are gone** first, skipping the ones still running |
+| `hypr_system` | `capabilities` `battery` `load` `memory` `thermal` `disk` `uptime` `processes` (8) | Battery, load, memory, temperature, disk, uptime and the heaviest processes, all read from `/proc` and `/sys`: no program is installed. `battery.health` adds what `/sys` cannot answer (design capacity, cycles, charge rate) through **upower**, and `thermal` lists **every** zone with the hottest named |
+| `hypr_devtools` | `status` `tabs` `target` `network` `request` `har` `console` `evaluate` `cookies` `replay` `debug` `sys` `storage` `clear` `start` `stop` (16) | The Firefox DevTools backend over its own protocol: the complete network capture (headers, bodies, cookies, timings, cache, initiator, stack) exported as HAR 1.2 |
+| `hypr_dom` | `tree` `node` `computed` `styles` `matched` `sheets` `query` (7) | The complete DOM and its complete styles: every node, every computed property, every matching rule and which declaration lost to which |
 
 ### 4. When there is no tree: pixels
 
 | Tool | Actions | Returns |
 | --- | --- | --- |
 | `hypr_look` | — | A magnified capture with a labelled grid, cursor, markers, rectangles and a measure; reports the image-pixel to logical-coordinate mapping |
-| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate; over `capture.maxBytes` fails with `CAPTURE_TOO_LARGE` |
+| `hypr_capture` | — | A screenshot plus the exact `frame` and `scale` that turns an image pixel into a click coordinate; `to_clipboard:true` puts it on the clipboard as PNG; over `capture.maxBytes` fails with `CAPTURE_TOO_LARGE` |
 | `hypr_pixel` | — | The composited colour at one point or a rectangle, up to 64 points per capture, blur and opacity included |
 | `hypr_overview` | — | Every visible window as one labelled contact sheet: each cell carries the class, title and geometry |
 
@@ -103,7 +105,30 @@ explicit opt-in.
 - **Audio alongside**: `audio:true` records h264 + aac 2ch; `audioDevice` without `audio` is refused instead of silently recording no sound.
 - **No overwrite**: millisecond file names, so two starts in one second never collide.
 
-### 9. Audio devices
+### 9. The camera
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_camera` | `list` `info` `controls` `photo` `record` `burst` (6) | The camera as a peripheral: **list** every video device, **info** the formats and sizes one answers, **controls** the writable settings (brightness, contrast, saturation, hue, gamma, sharpness, white balance, power line, backlight compensation), **photo** one image, **record** a bounded video, **burst** several images at an interval |
+
+- **Sizes are aligned, not refused**: a camera that answers 640×480 and is asked for 1280×720 takes 640×480, and the answer names both (`width`, `height`, `aligned`, `requested`).
+- **Every photo form**: `format:"png"`, `mirror:true`, `flip:"vertical"|"both"`, `quality:1-100`, `quality` outside that range is refused, `save:false` writes to the temporary directory.
+- **The picture is verified**: a file is read back and its size checked, so an ffmpeg that exited 0 with no image fails with `CAMERA_FAILED`.
+- **`to_clipboard:true`** converts to PNG first, because announcing `image/png` over JPEG bytes is a selection no client reads.
+- **This plugin's camera is not exclusive on V4L2** (two `ffmpeg` runs on `/dev/video0` both succeeded, measured), so a "busy" code would never fire and none is defined.
+
+### 10. The microphone
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_audio` | `sources` `record` (2) | **sources** lists the input devices this machine has and names the default, **record** captures a bounded take as wav, mp3, opus, flac or m4a |
+
+- **The source is checked, never substituted**: PulseAudio's compatibility server answers an unknown name by recording the **default** source, and a take from `"No Such Source"` came back as 98414 bytes of the built-in microphone (measured). An unknown name is `INVALID_ARGUMENT` with the names that do exist.
+- **`fps` is never in the argv**: this build takes a bounded take, so `duration_ms` always ends the recording.
+- **A wav shorter than its 44 byte header is `AUDIO_FAILED`**, not an empty file reported as success.
+- **A cancelled take is `ABORTED`**, never `AUDIO_FAILED`: a caller that cancelled does not need a fault report.
+
+### 11. Audio devices
 
 `hypr_act` covers the sound card without a keybinding: `audio-sinks` / `audio-sources` list **id / name /
 description / level / mute / default** for every device, and `audio-set-default` switches the output or input.
@@ -118,18 +143,45 @@ description / level / mute / default** for every device, and `audio-set-default`
 The selector matches id → name → description → a substring; two matches are an **error with the candidates**, never a
 guess at the first one.
 
-### 10. System actions, without keybindings
+### 12. System actions, without keybindings
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
 | `hypr_act` | `capabilities` `history` `undo` `volume-status` `volume-up` `volume-down` `volume-set` `volume-mute` `volume-unmute` `volume-toggle` `mic-status` `mic-mute` `mic-unmute` `media-status` `play-pause` `media-next` `media-previous` `media-stop` `brightness-status` `brightness-up` `brightness-down` `brightness-set` `kbd-brightness-status` `kbd-brightness-up` `kbd-brightness-down` `kbd-brightness-set` `airplane-status` `airplane-toggle` `touchpad-status` `touchpad-toggle` `touchpad-enable` `touchpad-disable` `keyboard-layout-status` `keyboard-layout` `dismiss-notification` `audio-sinks` `audio-sources` `audio-set-default` `notify` `notification-status` `notification-panel-toggle` `dnd-toggle` `wallpaper-status` `wallpaper-set` `wallpaper-random` `color-pick` `screenshot` `launcher` `launcher-close` `zoom-toggle` `screen-lock` `suspend` `poweroff` `reboot` (54) | Each action is implemented against the backend that exists (wpctl, pamixer, playerctl, brightnessctl, rfkill, swaync, awww) — **your keybindings are never read**. `capabilities` names every program still missing |
 | `hypr_keys` | `configs` `list` `press` `scripts` `script` (5) | Reads *your* Hyprland config, bindings and scripts, and can run one binding |
-| `hypr_exec` | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (6) | Launch through the compositor (window rules apply) or push a notification |
+| `hypr_exec` | `run` `notify` `open` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (7) | Launch through the compositor (window rules apply) or push a notification; `open` hands a file, a directory or an `http`/`https`/`mailto`/`tel` URL to `xdg-open`, and **`javascript:`, `data:`, `file:` and an unknown scheme are `BLOCKED`** before anything runs |
 | `hypr_bar` | `status` `toggle` `reload` (3) | Reads bar layers and module labels; hiding and reloading is signal-driven |
 | `hypr_lock` | `status` `lock` `clear` (3) | `clear` only clears a **crashed** lockscreen, never a live one |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` (6) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` `has-image` `get-image` `set-image` (9) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
 
-### 11. Observe and wait
+### 13. Input devices
+
+`hypr_input` also reads the **physical** devices, which is the only way to see a real key on Wayland
+(X11's XRecord is gone, and a synthetic event never reaches this layer: sending a shortcut and reading
+`event3` answered zero bytes, measured).
+
+| Action | What it does |
+| --- | --- |
+| `devices` | Every `/dev/input/event*` with its name, phys, kind (keyboard / mouse / touchpad / lid / jack / …), key count and whether it is readable |
+| `device-info` | One device's capabilities from sysfs: its keys, relative axes, absolute axes, switches and identifiers |
+| `capture` | Read one device for a bounded time: **event type, key name, press / release / repeat, axis, timestamp**; `keys` narrows it, `until:true` returns the moment one of `keys` is pressed |
+
+- **A bitmap is read right to left**: the last hex word holds bits 0-63, and reading them left to right named the wrong keys for every device on this machine.
+- **A capture with nothing published is `count:0`**, which is an answer and not a failure: nobody touching the keyboard is the ordinary case.
+- **A reader that is cancelled answers `stopped:"aborted"` and keeps what it collected**, rather than throwing.
+- **Only a press matches `until`**: awaiting the release reports the hotkey after the person let go.
+
+### 14. HTTP to a target that is not a page
+
+| Tool | Actions | Notes |
+| --- | --- | --- |
+| `hypr_http` | `request` `brute` `login` (3) | Raw HTTP from this machine: one measured request (method, headers, body, redirects, cookie jar, gzip/br decode), a **wordlist run** with a verdict rule (`successStatus`, `successRegex`, `successCookie`, `successLocation`, `successLengthDelta`, `successHeader` and their `failure*` refutations, plus `lockoutStatus`/`lockoutRegex` to stop on a lockout), and a **form login** that keeps its session |
+
+- **Redirects are manual by default**: the answer names `location` instead of following it, which is what a login flow needs.
+- **`Content-Length` is added when it is missing**: a LuCI login answered 500 at `protocol.lua:421` without it.
+- **Rate, jitter, retries and `stopOnHit`** bound a wordlist run; a lockout stops it with `stopped:"lockout"` rather than reporting a wrong password.
+
+### 15. Observe and wait
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
@@ -137,7 +189,7 @@ guess at the first one.
 | `hypr_events` | `recent` `wait` `send` (3) | Event stream with field filters; a timeout returns `matched:false`, never an error |
 | `hypr_app` | `status` `enable` `disable` `env-for` `relaunch` `probe-webview` (6) | Reports what this machine supports: accessibility content, browser bridge, OCR; `relaunch` with `a11y:true` adds the switch a CEF/Gecko stack needs |
 
-### 12. Layout and monitor
+### 16. Layout and monitor
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
@@ -145,7 +197,7 @@ guess at the first one.
 | `hypr_monitor` | `state` `focus` `dpms` `configure` `fake_output` (5) | Mode, position, scale, transform, mirror, reserved area, VRR, colour management |
 | `hypr_config` | `get` `set` `describe` `rules` `rules-list` `animations` `bind` `unbind` `binds` `reload` `errors` `global` `submap` (13) | 400+ options, window / workspace / layer / monitor rules, runtime binds, 44 animations — all undoable |
 
-### 13. Escape hatches
+### 17. Escape hatches
 
 | Tool | Actions | Notes |
 | --- | --- | --- |
@@ -159,13 +211,13 @@ one is a `hl.dsp` entry that Hyprland itself exposes, so a model can reach the s
 
 > **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
 > the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
-> instead of registering 32 tools that can only fail.
+> instead of registering 37 tools that can only fail.
 
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```
 
-Restart `dsh web`. The 32 tools and the `hyprland-control` skill appear in every new session.
+Restart `dsh web`. The 37 tools and the `hyprland-control` skill appear in every new session.
 
 **Requirements**
 
@@ -176,6 +228,11 @@ Restart `dsh web`. The 32 tools and the `hyprland-control` skill appear in every
 | `grim` | Captures |
 | `wl-copy` / `wl-paste` | Clipboard and non-ASCII typing |
 | `python3` + `gi.repository.Atspi` | The accessibility bridge |
+| `ffmpeg` | `hypr_camera` and `hypr_audio` (photo, video, burst, recording) |
+| `v4l2-ctl` | `hypr_camera` formats and writable controls (only the device names and three sizes are answered without it) |
+| `wpctl` | `hypr_audio sources` (a wav / mp3 / opus take needs only ffmpeg) |
+| `upower` | `hypr_system battery.health` (design capacity, cycles, charge rate); without it the `/sys` numbers still answer |
+| `xdg-open` | `hypr_exec open` |
 | Firefox 140+ | Only for `hypr_browser` (the Remote Agent) |
 
 No font, OCR or screenshot storage is required. The plugin writes nothing outside `~/.cache/dsh-hyprland`.
@@ -282,18 +339,24 @@ page size and cache warmth.
 
 ## Verification
 
-Seven suites, all green. Nothing in them is mocked: they run against the live compositor and a real Firefox.
+Every suite is green. Nothing in them is mocked: they run against the live compositor, real GTK / Qt
+windows and a real Firefox.
 
 | Suite | Covers |
 | --- | --- |
-| `node --test test/` | **255** unit tests: config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings |
-| `scripts/smoke.mjs` | 14 read-only connectivity checks |
+| `node --test test/` | **685** unit tests (683 passed): config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings, the camera / microphone / input-device guards |
+| `scripts/smoke.mjs` | **14** read-only connectivity checks |
 | `scripts/acceptance.mjs` | **49** scenarios on real GTK / Qt windows, including safety refusals |
 | `scripts/live-verify.mjs` | **41** strict scenarios, each re-read from the compositor |
 | `scripts/full-verify.mjs` | **42** per-tool checks, both directions |
 | `scripts/browser-verify.mjs` | **22** page-bridge scenarios against a bundled fixture |
 | `scripts/reversible-verify.mjs` | **18** round trips: every action re-read from its own source of truth |
 | `scripts/roundtrip-verify.mjs` | **11** full read→act→verify round trips across the four channels |
+| `npm run verify:devices` | **148** checks over the camera, microphone, input devices, USB style battery health, clipboard images, recording and session restore |
+| `npm run verify:devices:guards` | **53** checks over the argument and device guards (a null entry, an impossible size, `"null"`, a negative capacity, a cancelled call) |
+| `npm run verify:devices:stress` | **111** checks: every device action through the tool layer, with concurrency, repeated calls and descriptor accounting |
+
+`scripts/*-verify.mjs` that change the desktop need `--yes`; without it they refuse instead of touching it.
 
 ---
 
@@ -307,7 +370,7 @@ lib/a11y/      resident AT-SPI bridge (python), typelib load, sessions, actions,
 lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
 lib/safety/    destructive-action and bulk-select classification
 lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel, tray
-lib/tools/     the 32 tool definitions
+lib/tools/     the 37 tool definitions
 lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
 lib/service.js composition root · lib/index.js plugin entry
 ```

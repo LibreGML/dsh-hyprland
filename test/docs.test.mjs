@@ -180,6 +180,71 @@ test('every page lists all the tools', () => {
   }
 })
 
+test('the machine-readable counts equal the source', () => {
+  // docs/index.json is what a program reads instead of counting rows, so a
+  // count that disagrees with the source is a consumer answering "35 tools"
+  // while 36 are registered.
+  assert.equal(index.counts.tools, index.tools.length, 'counts.tools disagrees with the tool list')
+  const codes = readFileSync(root + 'lib/core/errors.js', 'utf8')
+  const block = /const Code = Object\.freeze\(\{([\s\S]*?)\n\}\)/.exec(codes)?.[1] ?? ''
+  const declared = [...block.matchAll(/^\s+([A-Z][A-Z0-9_]+):/gm)].length
+  assert.equal(index.counts.codes, declared, 'counts.codes disagrees with lib/core/errors.js')
+  // Every scenario figure is the `await check(...)` / `await scenario(...)`
+  // calls of that script, which is what the generator reads too.
+  for (const [suite, count] of Object.entries(index.counts.scenarios)) {
+    const source = readFileSync(root + 'scripts/' + suite + '.mjs', 'utf8')
+    const measured = [...source.matchAll(/^\s*await (?:check|scenario)\(/gm)].length
+    assert.equal(count, measured, suite + ' scenario count disagrees with its script')
+  }
+  // The unit-test count comes from a real run: it is either measured, or the
+  // page says "all unit tests" — never a typed number.
+  assert.ok(index.counts.tests === null || typeof index.counts.tests.tests === 'number', 'counts.tests is neither measured nor absent')
+  if (index.counts.tests !== null) {
+    assert.ok(index.counts.tests.pass <= index.counts.tests.tests, 'counts.tests.pass is above the total')
+  }
+})
+
+test('the measured unit tests match a real run', () => {
+  // docs/tests.json is the only number a static count cannot prove: the files
+  // declare 563 `test(` calls while a run reports 571. Regenerating it is a
+  // slow, separate step, so the file is compared, not rebuilt.
+  const recorded = JSON.parse(readFileSync(root + 'docs/tests.json', 'utf8'))
+  assert.equal(recorded.measuredBy, 'npm test', 'docs/tests.json does not say what measured it')
+  assert.ok(recorded.command.includes('node --test'), 'docs/tests.json does not name the command')
+  assert.ok(typeof recorded.counts.tests === 'number' && recorded.counts.tests > 0, 'docs/tests.json has no test count')
+  assert.ok(recorded.counts.pass <= recorded.counts.tests, 'docs/tests.json reports more passes than tests')
+  assert.equal(typeof recorded.ok, 'boolean', 'docs/tests.json does not say whether the suite was green')
+})
+
+test('the verification tables carry the measured numbers', () => {
+  // Every row's number was typed by hand and five of the seven disagreed with
+  // the script they describe, so both READMEs are read back here.
+  for (const file of ['README.md', 'README.zh.md']) {
+    const text = readFileSync(root + file, 'utf8')
+    for (const [suite, count] of Object.entries(index.counts.scenarios)) {
+      // Both spellings are accepted: the READMEs write `| `scripts/x.mjs` |`
+      // and the developer page writes `| `node scripts/x.mjs` |`. The number may
+      // also be wrapped in **, so the cell is read loosely.
+      const row = new RegExp('^\\| `(?:node )?scripts/' + suite + '\\.mjs` \\| [^|]*?([0-9]+)', 'm').exec(text)
+      assert.ok(row, file + ' has no row for ' + suite)
+      assert.equal(Number(row[1]), count, file + ' says ' + row[1] + ' for ' + suite + ' while the script runs ' + count)
+    }
+  }
+})
+
+test('the file list names every document', () => {
+  // The list was hand-written and stopped at nine pages, so docs/tests.json
+  // never appeared on the page a reader opens first.
+  const text = readFileSync(root + 'docs/index.md', 'utf8')
+  const start = text.indexOf('## 文件清单')
+  assert.ok(start > 0, 'docs/index.md has no file list')
+  const section = text.slice(start, text.indexOf('## 约定', start))
+  for (const entry of readdirSync(root + 'docs', { withFileTypes: true })) {
+    if (!entry.isFile() || entry.name.startsWith('.')) continue
+    assert.ok(section.includes('./' + entry.name + ')'), 'the file list does not name docs/' + entry.name)
+  }
+})
+
 test('the add-a-tool checklist names real files', () => {
   // The checklist said "run the command below" where the next section had none,
   // and told a reader to hand-edit a count the generator now derives: a step a

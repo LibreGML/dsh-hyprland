@@ -54,7 +54,10 @@ for (const version of versions) {
   // it does not know, -32602 for a value that is not a revision at all.
   const refused = reply.error?.code === -32022 || reply.error?.code === -32602
   const expected = version === '2026-07-28' || version === '2025-11-25' || version === '2025-06-18'
-  check('B ' + JSON.stringify(version), expected ? !refused && reply.result?.tools?.length === 32 : refused, (refused ? 'refused ' + reply.error.code : 'accepted') + (reply.result ? ' ttl=' + (reply.result.ttlMs ?? 'absent') : ''))
+  // The count is the table the plugin registers: a literal here made the test
+  // stale every time a tool was added.
+  const registered = (await import('../../lib/tools/registry.js')).TOOL_FACTORIES.length
+  check('B ' + JSON.stringify(version), expected ? !refused && reply.result?.tools?.length === registered : refused, (refused ? 'refused ' + reply.error.code : 'accepted') + (reply.result ? ' ttl=' + (reply.result.ttlMs ?? 'absent') : ''))
 }
 
 // C. cacheScope/ttlMs 在所有 cacheable 方法上

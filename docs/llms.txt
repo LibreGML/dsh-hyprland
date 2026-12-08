@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-> Hyprland computer-use plugin for DeepSeek Harness. **32 tools**, no keybinds, Linux only.
+> Hyprland computer-use plugin for DeepSeek Harness. **37 tools**, no keybinds, Linux only.
 > This is the entry point for an assistant: every answer starts here, then one file.
 
 ## 30-second orientation
@@ -25,7 +25,7 @@ Only `grim`, `slurp` and the clipboard helpers (\`wl-copy\`/\`wl-paste\`) are sp
 It refuses to load where Hyprland is not the compositor, and the bundle declares
 `dsh.bundle.platforms: ["linux"]`.
 
-## The 32 tools
+## The 37 tools
 
 Grouped by what they answer. Every tool name is a link into [docs/tools.md](docs/tools.md).
 
@@ -55,6 +55,8 @@ Grouped by what they answer. Every tool name is a link into [docs/tools.md](docs
 | [`hypr_workspace`](docs/tools.md#hypr_workspace) | 8 | switch, create, rename, move, special, swap monitors |
 | [`hypr_snapshot`](docs/tools.md#hypr_snapshot) | 5 | save where the windows are, diff and put them back |
 | [`hypr_system`](docs/tools.md#hypr_system) | 8 | battery, load, memory, thermal, disk, uptime, the heaviest processes |
+| [`hypr_devtools`](docs/tools.md#hypr_devtools) | 13 | the DevTools backend: the complete network capture as HAR 1.2, with headers, bodies, cookies, timings, cache and initiator |
+| [`hypr_dom`](docs/tools.md#hypr_dom) | 6 | the complete DOM and its complete styles: every node, every computed property, every matching rule |
 | [`hypr_layout`](docs/tools.md#hypr_layout) | 5 | read or set the layout, send a layout message |
 | [`hypr_monitor`](docs/tools.md#hypr_monitor) | 5 | configure, DPMS, fake outputs |
 | [`hypr_act`](docs/tools.md#hypr_act) | 45 | volume, media, brightness, notifications, wallpaper, screenshot, launcher, zoom |
@@ -160,6 +162,9 @@ controls always need `confirm: true`, and browser writes always verify.
 | `CAPTURE_FAILED` | grim missing, window hidden or off-screen, or the lockscreen owns the output | move the window into view first |
 | `BLOCKED` | a safety gate refused it | ask the user; never flip the gate to pass |
 | `NOT_SUPPORTED` | this build cannot do it | read the note; it names the working path |
+| [`hypr_http`](docs/tools.md#hypr_http) | 3 | Send HTTP to a target that is not a browser page, and run a credential list against it. |
+| [`hypr_audio`](docs/tools.md#hypr_audio) | 2 | Record from the microphone. |
+| [`hypr_camera`](docs/tools.md#hypr_camera) | 6 | Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval. |
 
 ## Rules an assistant should keep
 

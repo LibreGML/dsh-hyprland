@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-**32 tools that drive a Hyprland desktop like a person at the keyboard** — and, without a keybinding,
+**37 tools that drive a Hyprland desktop like a person at the keyboard** — and, without a keybinding,
 read the screen, click by element identity, inject real pointer and keyboard input, record the screen, switch
 audio devices, drive Firefox pages, **read the whole Firefox profile (open tabs, form history, cookies)**,
 arrange windows, sample pixels, and refuse a destructive control before it is clicked.
@@ -106,6 +106,25 @@ Firefox publishes none of this to a page — `window.Places` and `ChromeUtils` a
 
 ## The desktop itself
 
+- **`hypr_devtools`** — 13 actions: the Firefox DevTools backend over its own protocol (RDP, port 6000):
+  `status`, `tabs`, `target`, `network` (every request with its headers, bodies, cookies, timings, sizes,
+  cache and ServiceWorker state, redirect, initiator and stack), `request`, `har` (HAR 1.2), `console`,
+  `evaluate` (the value is read back, not just its resultID), `cookies` (what the page itself can read),
+  `replay` (re-send a recorded request with overridden method, headers or body, or inside the page with the
+  live session attached), `clear`, and `start`/`stop` for an instance with its own profile. A field the
+  backend did not report is `null` and listed in `unavailable`, never 0.
+- **`hypr_dom`** — 6 actions: the complete DOM and its complete styles — `tree` (every node, shadow roots
+  included, with the exact count and whether it was truncated), `node`, `computed` (the WHOLE CSSOM property
+  list, not a chosen set), `styles` (every matching rule with its source file and line, and which declaration
+  was overridden by which), `sheets`, `query` (as `querySelectorAll` matches it).
+- **`hypr_http`** — 3 actions: raw HTTP to a target that is not a browser page, byte for byte —
+  `request` (any method, header or body; redirects are NOT followed by default because the 302 of an
+  accepted login is the evidence, and a `Content-Length` is written because a CGI gateway answered 500
+  without one), `brute` (a user and a password list from inline text, `@file` or `{a,b}`/`{1..9}`, with a
+  concurrency, a delay and a per-second ceiling, judged by status, regex, length delta against a measured
+  baseline, session cookie, Location or response header, with `failureStatus`/`failureRegex` as a
+  refutation), and `login` (one form submission that keeps its session cookie for the next call). A hit
+  shows the password, a miss is masked.
 - **`hypr_state`** — monitors, workspaces, windows, focus, devices, binds, layers, submap, cursor, 44 animations
 - **`hypr_snapshot`** — 5 actions: save where the windows are, diff against a snapshot, and put them back one
   window at a time; it only rearranges windows that still exist, because the compositor cannot reopen a closed
@@ -172,6 +191,8 @@ Firefox publishes none of this to a page — `window.Places` and `ChromeUtils` a
 - **`hypr_lua`** — runs a Lua function body inside Hyprland's **own persistent state** (the same state the user's
   config has), so every `hl.*` API is reachable. This is the escape hatch for anything the typed tools do not cover.
 - **`hypr_help`** — the built-in reference: the coordinate model, the dispatcher table, window/workspace rules, event
+- **`hypr_audio`** — 2 actions: Record from the microphone.
+- **`hypr_camera`** — 6 actions: Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval.
   names, and the per-layout message vocabulary. **Ask it instead of guessing at an unfamiliar dispatcher.**
 
 ## Requirements

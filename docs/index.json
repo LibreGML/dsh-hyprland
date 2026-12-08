@@ -153,6 +153,28 @@
    ]
   },
   {
+   "path": "lib/browser/brute.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/brute",
+   "exports": [
+    "DEFAULT_CONCURRENCY",
+    "DEFAULT_LIMIT",
+    "DEFAULT_MAX_MISSES",
+    "parseStatusMatcher",
+    "statusMatches",
+    "judgeResponse",
+    "hasVerdict",
+    "buildRules",
+    "maskSecret",
+    "runBrute"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./http.js",
+    "./wordlist.js"
+   ]
+  },
+  {
    "path": "lib/browser/dom.js",
    "layer": "browser",
    "purpose": "dsh-hyprland/browser/dom",
@@ -212,6 +234,208 @@
    ]
   },
   {
+   "path": "lib/browser/http.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/http",
+   "exports": [
+    "DEFAULT_TIMEOUT_MS",
+    "DEFAULT_MAX_BODY_BYTES",
+    "REDIRECT_MODES",
+    "CookieJar",
+    "parseSetCookie",
+    "defaultPath",
+    "normalizeHeaders",
+    "headerValue",
+    "digestBody",
+    "decodeText",
+    "decodeContent",
+    "sendRequest",
+    "parseTarget",
+    "describePage"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-a11y.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-a11y",
+   "exports": [
+    "DEFAULT_MAX_NODES",
+    "DEFAULT_DEPTH",
+    "AUDIT_CHECKS",
+    "accessibleRow",
+    "accessibleDetail",
+    "auditRow",
+    "relationRows",
+    "A11yReader",
+    "A11yPicker",
+    "ConsoleListener"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-debugger.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-debugger",
+   "exports": [
+    "DEFAULT_FRAME_COUNT",
+    "DEFAULT_SOURCE_COUNT",
+    "DEFAULT_SOURCE_BYTES",
+    "ATTACH_SETTLE_MS",
+    "attachOptions",
+    "sourceRow",
+    "frameRow",
+    "checkLocation",
+    "DebuggerSession"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-dom.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-dom",
+   "exports": [
+    "DEFAULT_MAX_NODES",
+    "attributesToMap",
+    "parseSelector",
+    "matchesSelector",
+    "computedValue",
+    "DomReader"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-extra.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-extra",
+   "exports": [
+    "SIMULATE_TYPES",
+    "fontFaceRow",
+    "simulateRow",
+    "resolvedUrlRow",
+    "compatibilityRow",
+    "ExtraReader"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-network.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-network",
+   "exports": [
+    "DEFAULT_KEEP",
+    "DEFAULT_INCLUDE",
+    "RequestRecorder",
+    "decodeBody",
+    "matchesFilter"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-storage.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-storage",
+   "exports": [
+    "RESULT_KEY",
+    "asyncSource",
+    "asyncPollSource",
+    "DEFAULT_LIMIT",
+    "MAX_VALUE_CHARS",
+    "STORES",
+    "readStorageSource",
+    "writeStorageSource",
+    "removeStorageSource",
+    "clearStorageSource",
+    "listDatabasesSource",
+    "readIndexedDBSource",
+    "listCachesSource",
+    "readCacheSource",
+    "StorageReader"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-system.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-system",
+   "exports": [
+    "DEFAULT_LIMIT",
+    "DEFAULT_IMAGE_DIM",
+    "memoryRow",
+    "processRow",
+    "workerRow",
+    "addonRow",
+    "registrationRow",
+    "autocompleteRow",
+    "imageRow",
+    "SystemReader"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-target.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-target",
+   "exports": [
+    "DEFAULT_RESOURCES",
+    "RdpTarget",
+    "listTabs",
+    "pickTarget"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp-writer.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp-writer",
+   "exports": [
+    "MAX_HTML_BYTES",
+    "MAX_NODES",
+    "isDestructive",
+    "requireConfirm",
+    "checkHtml",
+    "checkNodes",
+    "DomWriter"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/rdp.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/rdp",
+   "exports": [
+    "DEFAULT_PORT",
+    "DEFAULT_TIMEOUT_MS",
+    "pack",
+    "FrameDecoder",
+    "RdpClient",
+    "probeRdp"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
    "path": "lib/browser/session.js",
    "layer": "browser",
    "purpose": "dsh-hyprland/browser/session",
@@ -247,6 +471,26 @@
     "deserialize",
     "BidiTransport",
     "probe"
+   ],
+   "imports": [
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/browser/wordlist.js",
+   "layer": "browser",
+   "purpose": "dsh-hyprland/browser/wordlist",
+   "exports": [
+    "ENCODINGS",
+    "MAX_ENTRIES",
+    "expandBraces",
+    "encodeValue",
+    "expandTemplate",
+    "pendingPlaceholders",
+    "readWords",
+    "coerceList",
+    "expandList",
+    "buildPairs"
    ],
    "imports": [
     "../core/errors.js"
@@ -290,12 +534,21 @@
    "layer": "core",
    "purpose": "dsh-hyprland/core/clipboard",
    "exports": [
+    "MAX_IMAGE_BYTES",
     "clipboardTypes",
     "historyAvailable",
     "readClipboardHistory",
-    "decodeClipboardEntry"
+    "decodeClipboardEntry",
+    "sniffImage",
+    "plausibleSize",
+    "clipboardHasImage",
+    "readClipboardImage",
+    "writeClipboardImage",
+    "clipboardImageDir",
+    "putCaptureOnClipboard"
    ],
    "imports": [
+    "./dependency.js",
     "./errors.js"
    ]
   },
@@ -365,6 +618,21 @@
     "./action-log.js",
     "./clipboard.js",
     "./device-note.js"
+   ]
+  },
+  {
+   "path": "lib/core/open.js",
+   "layer": "core",
+   "purpose": "dsh-hyprland/core/open",
+   "exports": [
+    "ALLOWED_SCHEMES",
+    "REFUSED_SCHEMES",
+    "classifyTarget",
+    "openTarget"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./dependency.js"
    ]
   },
   {
@@ -599,13 +867,32 @@
     "recordingStatus",
     "probeRecording",
     "fileSize",
-    "closeRecording"
+    "closeRecording",
+    "compositeSupport",
+    "startComposite"
    ],
    "imports": [
     "../core/errors.js",
     "../tools/helpers.js",
     "../core/dependency.js",
     "./act.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/session-restore.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/session-restore",
+   "exports": [
+    "parseCmdline",
+    "shouldRelaunch",
+    "captureApps",
+    "isRunning",
+    "restoreApps",
+    "waitForWindows",
+    "requireApps"
+   ],
+   "imports": [
+    "../core/errors.js"
    ]
   },
   {
@@ -658,6 +945,22 @@
    ],
    "imports": [
     "./act.js",
+    "../core/errors.js"
+   ]
+  },
+  {
+   "path": "lib/devtools/launch.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/devtools/launch",
+   "exports": [
+    "PREFS",
+    "defaultProfileDir",
+    "writePrefs",
+    "launchDevtools",
+    "stopDevtools",
+    "removeProfile"
+   ],
+   "imports": [
     "../core/errors.js"
    ]
   },
@@ -896,6 +1199,54 @@
    ]
   },
   {
+   "path": "lib/input/evdev.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/input/evdev",
+   "exports": [
+    "EV_SYN",
+    "EV_KEY",
+    "EV_REL",
+    "EV_ABS",
+    "EV_MSC",
+    "EV_SW",
+    "EV_LED",
+    "EV_SND",
+    "EV_REP",
+    "EVENT_SIZE",
+    "MAX_DURATION_MS",
+    "MAX_EVENTS",
+    "KINDS",
+    "parseEvents",
+    "typeName",
+    "describeEvent",
+    "parseBitmap",
+    "readDeviceCaps",
+    "listInputDevices",
+    "classify",
+    "deviceNode",
+    "deviceDir",
+    "filterEvents",
+    "matchKeys",
+    "captureEvents"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./keymap.js"
+   ]
+  },
+  {
+   "path": "lib/input/keymap.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/input/keymap",
+   "exports": [
+    "keyName",
+    "keyCode",
+    "keyNames",
+    "KEY_NAMES"
+   ],
+   "imports": []
+  },
+  {
    "path": "lib/mcp/server.js",
    "layer": "root",
    "purpose": "dsh-hyprland/mcp/server",
@@ -922,6 +1273,72 @@
     "../core/errors.js",
     "../service.js",
     "../tools/registry.js"
+   ]
+  },
+  {
+   "path": "lib/media/audio.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/media/audio",
+   "exports": [
+    "AUDIO_DIR",
+    "MAX_DURATION_MS",
+    "MIN_DURATION_MS",
+    "MIN_SAMPLE_RATE",
+    "MAX_SAMPLE_RATE",
+    "parseWpctlSources",
+    "pickAudioFormat",
+    "audioArgs",
+    "audioDir",
+    "audioPath",
+    "listAudioSources",
+    "recordAudio",
+    "mimeFor",
+    "fileSize"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/dependency.js"
+   ]
+  },
+  {
+   "path": "lib/media/camera.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/media/camera",
+   "exports": [
+    "CAMERA_DIR",
+    "DEFAULT_SIZES",
+    "MAX_DURATION_MS",
+    "MAX_FRAMES",
+    "MIN_INTERVAL_MS",
+    "MAX_IMAGE_BYTES",
+    "parseV4L2Controls",
+    "parseV4L2Formats",
+    "clampDimension",
+    "filterFilter",
+    "describeValue",
+    "pickControlOverrides",
+    "cameraArgs",
+    "recordArgs",
+    "burstArgs",
+    "devicePath",
+    "listCameras",
+    "failAborted",
+    "captureDir",
+    "capturePath",
+    "burstPattern",
+    "cameraInfo",
+    "applyControls",
+    "capturePhoto",
+    "recordVideo",
+    "burstPhotos",
+    "firstCameraNode",
+    "explainCameraFailure",
+    "fileSize"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/dependency.js",
+    "../desktop/act.js"
    ]
   },
   {
@@ -973,6 +1390,18 @@
     "./hypr/state.js",
     "./core/action-log.js",
     "./browser/session.js",
+    "./browser/rdp.js",
+    "./browser/rdp-target.js",
+    "./browser/rdp-dom.js",
+    "./browser/rdp-network.js",
+    "./browser/http.js",
+    "./browser/rdp-debugger.js",
+    "./browser/rdp-writer.js",
+    "./browser/rdp-system.js",
+    "./browser/rdp-storage.js",
+    "./browser/rdp-a11y.js",
+    "./browser/rdp-extra.js",
+    "./tools/devtools.js",
     "./core/registry.js",
     "./core/state-cache.js",
     "./wayland/virtual-pointer.js"
@@ -1008,6 +1437,24 @@
     "probe"
    ],
    "imports": []
+  },
+  {
+   "path": "lib/system/upower.js",
+   "layer": "root",
+   "purpose": "dsh-hyprland/system/upower",
+   "exports": [
+    "UPOwer_TIMEOUT_MS",
+    "parseUpowerInfo",
+    "listPowerDevices",
+    "readBatteryHealth",
+    "readThermalZones",
+    "hottestZone",
+    "upowerUnavailable"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/dependency.js"
+   ]
   },
   {
    "path": "lib/tools/a11y.js",
@@ -1047,6 +1494,21 @@
    "imports": [
     "../a11y/session.js",
     "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/audio.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/audio",
+   "exports": [
+    "ACTIONS",
+    "createAudioTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/dependency.js",
+    "../media/audio.js",
     "./helpers.js"
    ]
   },
@@ -1094,6 +1556,22 @@
    ]
   },
   {
+   "path": "lib/tools/camera.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/camera",
+   "exports": [
+    "ACTIONS",
+    "createCameraTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/dependency.js",
+    "../media/camera.js",
+    "../core/clipboard.js",
+    "./helpers.js"
+   ]
+  },
+  {
    "path": "lib/tools/capture.js",
    "layer": "tools",
    "purpose": "dsh-hyprland/tools/capture",
@@ -1131,6 +1609,44 @@
     "../hypr/dispatch.js",
     "../hypr/ledger.js",
     "../hypr/rules.js",
+    "../core/errors.js",
+    "./helpers.js"
+   ]
+  },
+  {
+   "path": "lib/tools/devtools.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/devtools",
+   "exports": [
+    "ACTIONS",
+    "DESCRIPTION",
+    "INCLUDE",
+    "createDevtoolsTool",
+    "parseInclude",
+    "evaluateInPage",
+    "summarizeResult",
+    "runDebugStep",
+    "runSysStep",
+    "runStorageStep"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js",
+    "../browser/rdp.js",
+    "../browser/http.js",
+    "../devtools/launch.js"
+   ]
+  },
+  {
+   "path": "lib/tools/dom.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/dom",
+   "exports": [
+    "ACTIONS",
+    "DESCRIPTION",
+    "createDomTool"
+   ],
+   "imports": [
     "../core/errors.js",
     "./helpers.js"
    ]
@@ -1202,6 +1718,7 @@
     "requireString",
     "optionalBoolean",
     "optionalInteger",
+    "integerInRange",
     "clamp",
     "rectangle",
     "captureAndAttach",
@@ -1230,6 +1747,23 @@
    ]
   },
   {
+   "path": "lib/tools/http.js",
+   "layer": "tools",
+   "purpose": "dsh-hyprland/tools/http",
+   "exports": [
+    "ACTIONS",
+    "DESCRIPTION",
+    "createHttpTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../browser/http.js",
+    "../browser/brute.js",
+    "../browser/wordlist.js",
+    "./helpers.js"
+   ]
+  },
+  {
    "path": "lib/tools/input.js",
    "layer": "tools",
    "purpose": "dsh-hyprland/tools/input",
@@ -1240,6 +1774,8 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../input/evdev.js",
+    "../input/keymap.js",
     "../hypr/text.js",
     "../a11y/actions.js",
     "../safety/risk.js",
@@ -1394,7 +1930,11 @@
     "./bar.js",
     "./bookmarks.js",
     "./browser.js",
+    "./audio.js",
+    "./camera.js",
     "./capture.js",
+    "./devtools.js",
+    "./dom.js",
     "./clipboard.js",
     "./config.js",
     "./events.js",
@@ -1402,6 +1942,7 @@
     "./firefox.js",
     "./help.js",
     "./history.js",
+    "./http.js",
     "./input.js",
     "./keys.js",
     "./layout.js",
@@ -1437,6 +1978,7 @@
     "../core/errors.js",
     "../core/snapshot-store.js",
     "../desktop/snapshot.js",
+    "../desktop/session-restore.js",
     "../hypr/lua.js",
     "./helpers.js"
    ]
@@ -1464,6 +2006,7 @@
    ],
    "imports": [
     "../core/errors.js",
+    "../system/upower.js",
     "./helpers.js",
     "../system/procfs.js"
    ]
@@ -2169,6 +2712,82 @@
    ]
   },
   {
+   "name": "hypr_audio",
+   "description": "Record from the microphone. \"sources\" lists the input devices this machine has and names the default, \"record\" captures a bounded take as wav, mp3, opus, flac or m4a. A recording always ends: duration_ms bounds it, so the call answers with a complete file.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "sources",
+      "record"
+     ],
+     "description": "The audio operation."
+    },
+    {
+     "name": "device",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "record: the source name or id; omitted records the default source."
+    },
+    {
+     "name": "duration_ms",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "record: how long to record, "
+    },
+    {
+     "name": "format",
+     "type": "string",
+     "required": false,
+     "values": [
+      "wav",
+      "mp3",
+      "opus",
+      "flac",
+      "m4a"
+     ],
+     "description": "record: container (default wav)."
+    },
+    {
+     "name": "sample_rate",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "record: sample rate "
+    },
+    {
+     "name": "channels",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "record: 1 for mono or 2 for stereo (default 2)."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "record: also write to this absolute path."
+    },
+    {
+     "name": "save",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Keep a copy in the plugin cache (default true); false writes to the temporary directory."
+    }
+   ],
+   "module": "lib/tools/audio.js",
+   "errors": [
+    "INVALID_ARGUMENT",
+    "NOT_SUPPORTED"
+   ]
+  },
+  {
    "name": "hypr_bar",
    "description": "Read the status bar (waybar/polybar) and control it. \"status\" lists every bar layer with its geometry and every module label, description and clickable centre read through AT-SPI; \"toggle\" hides or shows the bar (Waybar SIGUSR1); \"reload\" reloads it (SIGUSR2). Hiding the bar gives a clean full-screen capture.",
    "params": [
@@ -2460,6 +3079,145 @@
    ]
   },
   {
+   "name": "hypr_camera",
+   "description": "Drive the camera: \"list\" shows every video device, \"info\" shows the formats and sizes one device answers, \"controls\" shows the writable settings (brightness, contrast, white balance), \"photo\" takes one image, \"record\" records a bounded video, and \"burst\" takes several images at an interval. A size the device does not support is aligned to the nearest one it does and the answer names both.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "list",
+      "info",
+      "controls",
+      "photo",
+      "record",
+      "burst"
+     ],
+     "description": "The camera operation."
+    },
+    {
+     "name": "device",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "Device node or index (\"/dev/video0\" or \"0\"); omitted takes the first camera."
+    },
+    {
+     "name": "width",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "Requested width (default 640); a size the device lacks is aligned to the nearest one."
+    },
+    {
+     "name": "height",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "Requested height (default 480)."
+    },
+    {
+     "name": "fps",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "record: capture rate (default the device default)."
+    },
+    {
+     "name": "format",
+     "type": "string",
+     "required": false,
+     "values": [
+      "jpeg",
+      "png"
+     ],
+     "description": "photo: image format (default jpeg)."
+    },
+    {
+     "name": "quality",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "photo: jpeg quality 1-100 (default 85)."
+    },
+    {
+     "name": "duration_ms",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "record: how long to record, 100-"
+    },
+    {
+     "name": "frames",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "burst: how many images, 1-"
+    },
+    {
+     "name": "interval_ms",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "burst: gap between images, at least "
+    },
+    {
+     "name": "mirror",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Mirror the image left to right (a selfie view)."
+    },
+    {
+     "name": "flip",
+     "type": "string",
+     "required": false,
+     "values": [
+      "none",
+      "horizontal",
+      "vertical",
+      "both"
+     ],
+     "description": "Flip the image (default none)."
+    },
+    {
+     "name": "controls",
+     "type": "object",
+     "required": false,
+     "values": [],
+     "description": "Settings to apply first, e.g. {\"brightness\":60}. A name the device lacks is refused with the names it has."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "Also write to this absolute path (photo and record)."
+    },
+    {
+     "name": "save",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Keep a copy in the plugin cache (default true)."
+    },
+    {
+     "name": "to_clipboard",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "photo: put the image on the clipboard as PNG after taking it."
+    }
+   ],
+   "module": "lib/tools/camera.js",
+   "errors": [
+    "CAMERA_FAILED",
+    "INVALID_ARGUMENT",
+    "NOT_SUPPORTED"
+   ]
+  },
+  {
    "name": "hypr_capture",
    "description": "Capture the Hyprland screen and return the image itself to image-capable models. Captures run at scale 1 by default (one image pixel equals one logical layout pixel) and report frame {x,y,w,h}, so a pixel (px,py) maps to the layout coordinate (frame.x + px, frame.y + py) used by hypr_input. Targets: monitor, window, region or all.",
    "params": [
@@ -2548,6 +3306,13 @@
      "required": false,
      "values": [],
      "description": "Also write the image to this absolute path."
+    },
+    {
+     "name": "to_clipboard",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Put the captured image on the clipboard as PNG after taking it."
     }
    ],
    "module": "lib/tools/capture.js",
@@ -2557,7 +3322,7 @@
   },
   {
    "name": "hypr_clipboard",
-   "description": "Read or write the Wayland text clipboard. \"get\" returns the current text (capped), \"set\" replaces it, and \"paste\" writes text and pastes it into the focused window (or an explicit one) with Ctrl+V (Ctrl+Shift+V in terminals). \"history\" lists cliphist entries, \"decode\" returns one entry in full, \"types\" lists the offered MIME types.",
+   "description": "Read or write the Wayland text clipboard. \"get\" returns the current text (capped), \"set\" replaces it, and \"paste\" writes text and pastes it into the focused window (or an explicit one) with Ctrl+V (Ctrl+Shift+V in terminals). \"history\" lists cliphist entries, \"decode\" returns one entry in full, \"types\" lists the offered MIME types, \"has-image\" reports whether the clipboard holds an image, \"get-image\" writes that image to a file, and \"set-image\" puts a local image on the clipboard.",
    "params": [
     {
      "name": "action",
@@ -2569,7 +3334,10 @@
       "paste",
       "history",
       "decode",
-      "types"
+      "types",
+      "has-image",
+      "get-image",
+      "set-image"
      ],
      "description": ""
     },
@@ -2618,6 +3386,20 @@
      "required": false,
      "values": [],
      "description": "Read or write the PRIMARY selection instead of the clipboard."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "get-image: where to write the file; set-image: the image file to put on the clipboard."
+    },
+    {
+     "name": "save",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "get-image: keep the file in the plugin cache (default true); false writes to the temporary directory."
     }
    ],
    "module": "lib/tools/clipboard.js",
@@ -2748,6 +3530,673 @@
    ]
   },
   {
+   "name": "hypr_devtools",
+   "description": "Read and drive the Firefox DevTools backend over its own remote protocol (RDP, port 6000): the complete network capture of a page AND the complete DOM with its computed styles. \"status\" reports whether a backend is reachable and what it supports; \"start\" launches one with its own profile (the instance in use cannot be made debuggable afterwards); \"network\" records every request — url, method, request and response headers, bodies, cookies, timings, sizes, cache and ServiceWorker state, redirect, initiator and stack — and \"har\" writes the recording as HAR 1.2, which any capture tool opens. A field the backend did not report is null and listed in unavailable, never 0. \"cookies\" reads the page cookie jar as the page itself sees it; \"replay\" re-sends a recorded request with the fields you override, either as raw HTTP from this machine or inside the page so the live session is attached.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "status",
+      "tabs",
+      "target",
+      "network",
+      "request",
+      "har",
+      "console",
+      "evaluate",
+      "cookies",
+      "replay",
+      "debug",
+      "sys",
+      "storage",
+      "clear",
+      "start",
+      "stop"
+     ],
+     "description": "The operation to perform."
+    },
+    {
+     "name": "port",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "The RDP port of the backend (default 6000)."
+    },
+    {
+     "name": "tab",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "target: a tab index, or a title or URL substring (default: the first tab)."
+    },
+    {
+     "name": "profile",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: the profile directory to use (default: the plugin cache)."
+    },
+    {
+     "name": "homepage",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: the first page to open."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "required": false,
+     "values": [
+      "start",
+      "stop",
+      "dump"
+     ],
+     "description": "network: begin recording, end it, or list what it recorded (default dump)."
+    },
+    {
+     "name": "url",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "network: keep only requests whose URL contains this text."
+    },
+    {
+     "name": "method",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "network: keep only this HTTP method."
+    },
+    {
+     "name": "status",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "network: keep only this status, or a class such as 2xx."
+    },
+    {
+     "name": "mime",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "network: keep only this MIME type fragment."
+    },
+    {
+     "name": "xhr",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "network: keep only XHR/fetch requests."
+    },
+    {
+     "name": "thirdParty",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "network: keep only third-party requests."
+    },
+    {
+     "name": "cached",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "network: keep only requests answered from cache."
+    },
+    {
+     "name": "include",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "network: what to read per request, comma separated: headers, body, cookies, timings, stack (default all)."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "network/har/console: how many entries to return (1-5000)."
+    },
+    {
+     "name": "id",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "request: the resource id of one recorded request."
+    },
+    {
+     "name": "path",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "har: the file to write (default: the plugin cache)."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "evaluate: the expression to run in the page."
+    },
+    {
+     "name": "waitMs",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "network: after start, wait this long for new requests before answering; debug wait-for-pause: how long to wait (0-120000)."
+    },
+    {
+     "name": "decoded",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "network: include decoded bodies (default true)."
+    },
+    {
+     "name": "inPage",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "replay: send inside the page (the live session and its cookies are attached, same-origin only) instead of as raw HTTP from this machine."
+    },
+    {
+     "name": "cookie",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "replay: attach the plugin session jar from hypr_http, e.g. a session cookie a login saved."
+    },
+    {
+     "name": "insecure",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "replay: accept a self-signed TLS certificate."
+    },
+    {
+     "name": "redirect",
+     "type": "string",
+     "required": false,
+     "values": [
+      "manual",
+      "follow",
+      "error"
+     ],
+     "description": "replay: redirect policy (default manual)."
+    },
+    {
+     "name": "maxRedirects",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "replay: how many redirects to follow (0-20, default 5)."
+    },
+    {
+     "name": "overwriteHeaders",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "replay: replace every header with \"headers\" instead of merging into the recorded ones (default false)."
+    },
+    {
+     "name": "debugAction",
+     "type": "string",
+     "required": false,
+     "values": [
+      "attach",
+      "detach",
+      "interrupt",
+      "resume",
+      "sources",
+      "source",
+      "frames",
+      "frame",
+      "bindings",
+      "variable",
+      "breakpoint-set",
+      "breakpoint-remove",
+      "xhr-breakpoint-set",
+      "xhr-breakpoint-remove",
+      "pause-on-exceptions",
+      "event-logging",
+      "event-breakpoints",
+      "wait-for-pause"
+     ],
+     "description": "debug: the debugging step. attach, then sources and source read the script; a breakpoint-set holds a location; interrupt stops the page; frames read the pause (this backend answers none — see its \"unsupported\")."
+    },
+    {
+     "name": "actor",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "debug: the actor a step addresses (a source for source, a breakpoint for breakpoint-remove, a scope for bindings)."
+    },
+    {
+     "name": "xhrPath",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "debug xhr-breakpoint-set: the URL a request must match; omitted means every request."
+    },
+    {
+     "name": "line",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "debug: the 1-based line of a breakpoint-set."
+    },
+    {
+     "name": "column",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "debug: the 0-based column of a breakpoint-set (default 0)."
+    },
+    {
+     "name": "condition",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "debug: a breakpoint-set condition, evaluated as JavaScript."
+    },
+    {
+     "name": "maxLines",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "debug: source: how many lines to list (default 400)."
+    },
+    {
+     "name": "maxBytes",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "debug: source: how many bytes to return (default 512 KiB)."
+    },
+    {
+     "name": "maxVariables",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "debug: bindings: how many variables to return (default 2000)."
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "debug: variable: the variable name to read from a scope."
+    },
+    {
+     "name": "enabled",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "debug: event-logging and event-breakpoints: whether to turn it on."
+    },
+    {
+     "name": "ids",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "debug: event-breakpoints: comma separated event names to turn on."
+    },
+    {
+     "name": "when",
+     "type": "string",
+     "required": false,
+     "values": [
+      "next",
+      "step",
+      "finish",
+      "pause"
+     ],
+     "description": "debug: interrupt: where to stop (default next)."
+    },
+    {
+     "name": "scopeActor",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "debug: bindings/variable: the scope actor from \"frame\"."
+    },
+    {
+     "name": "sysAction",
+     "type": "string",
+     "required": false,
+     "values": [
+      "memory",
+      "memory-measure",
+      "memory-resident",
+      "memory-census",
+      "memory-gc",
+      "memory-cycle",
+      "memory-heap-snapshot",
+      "memory-alloc-start",
+      "memory-alloc-stop",
+      "memory-alloc-settings",
+      "processes",
+      "workers",
+      "addons",
+      "service-workers",
+      "prepare-capture",
+      "autocomplete",
+      "clear-console-cache",
+      "image",
+      "css-properties",
+      "a11y-traits",
+      "a11y-tree",
+      "a11y-controls",
+      "a11y-hydrate",
+      "a11y-audit",
+      "a11y-relations",
+      "fonts",
+      "manifest",
+      "simulate",
+      "query-selector",
+      "supports-highlighters",
+      "document-element",
+      "resolve-url",
+      "compatibility",
+      "pick-color",
+      "cancel-pick-color",
+      "a11y-pick",
+      "a11y-cancel-pick",
+      "a11y-highlight",
+      "a11y-unhighlight",
+      "a11y-tabbing-order",
+      "a11y-accessible-for",
+      "a11y-start-audit",
+      "console-listen",
+      "console-unlisten",
+      "trace-start",
+      "trace-stop"
+     ],
+     "description": "sys: what the browser is doing around the page. \"memory\" reports the breakdown and its shares; \"processes\"/\"workers\"/\"addons\" list what it runs; \"prepare-capture\" is the geometry of an element capture; \"autocomplete\" discovers a page API by prefix; \"image\" reads a URL back as a data URL; \"css-properties\" is the whole CSS database; \"trace-start\"/\"trace-stop\" write a performance profile."
+    },
+    {
+     "name": "property",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys css-properties: one property instead of the whole database, e.g. \"color\"."
+    },
+    {
+     "name": "node",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys prepare-capture: the node actor to measure (this backend answers no rect for one)."
+    },
+    {
+     "name": "cursor",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "sys autocomplete: the position in the text (default: its length)."
+    },
+    {
+     "name": "completeText",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys autocomplete: the text to complete, e.g. \"document.\" or \"window.nav\"."
+    },
+    {
+     "name": "storageAction",
+     "type": "string",
+     "required": false,
+     "values": [
+      "read",
+      "get",
+      "write",
+      "remove",
+      "clear",
+      "databases",
+      "indexeddb",
+      "caches",
+      "cache",
+      "snapshot"
+     ],
+     "description": "storage: what the page keeps. \"read\" lists one store (local or session); \"get\"/\"write\"/\"remove\"/\"clear\" take one key; \"databases\"/\"indexeddb\" read IndexedDB (a token a single-page app holds); \"caches\"/\"cache\" read a Service Worker cache; \"snapshot\" answers every store in one call. This build has NO storageActor, so the read goes through the page evaluator."
+    },
+    {
+     "name": "store",
+     "type": "string",
+     "required": false,
+     "values": [
+      "local",
+      "session"
+     ],
+     "description": "storage: which store (default local)."
+    },
+    {
+     "name": "key",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "storage get/write/remove: the key."
+    },
+    {
+     "name": "value",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "storage write: the value, as text."
+    },
+    {
+     "name": "database",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "storage indexeddb: the database name from \"databases\"."
+    },
+    {
+     "name": "objectStore",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "storage indexeddb: one object store instead of the store list."
+    },
+    {
+     "name": "cacheName",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "storage cache: the cache name from \"caches\"."
+    },
+    {
+     "name": "maxDim",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "sys image: the longest edge of the result (default 512)."
+    },
+    {
+     "name": "maxNodes",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "sys a11y-tree/a11y-controls: how many nodes to walk (default 2000)."
+    },
+    {
+     "name": "depth",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "sys a11y-tree/a11y-controls: how deep to walk (default 32)."
+    },
+    {
+     "name": "manifestUrl",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys manifest: the manifest URL to fetch."
+    },
+    {
+     "name": "base",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys resolve-url: the base URL to resolve against."
+    },
+    {
+     "name": "relative",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys resolve-url: the relative URL to resolve."
+    },
+    {
+     "name": "cssProperty",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys compatibility: the CSS property name to check."
+    },
+    {
+     "name": "cssValue",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys compatibility: the CSS value to check (grid, flex, backdrop-filter)."
+    },
+    {
+     "name": "checks",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys simulate: comma separated checks (CONTRAST, TEXT_LABEL, KEYBOARD); omitted means all three."
+    },
+    {
+     "name": "selector",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys query-selector: the CSS selector to match through the walker."
+    },
+    {
+     "name": "listeners",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "sys console-listen/console-unlisten: comma separated types (ConsoleAPI, PageError); omitted means both. NetworkActivity is refused on this build."
+    },
+    {
+     "name": "traces",
+     "type": "object",
+     "required": false,
+     "values": [],
+     "description": "sys trace-start: the traces to record (default one DOMEvent trace)."
+    },
+    {
+     "name": "body",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "replay: replace the recorded request body."
+    }
+   ],
+   "module": "lib/tools/devtools.js",
+   "errors": [
+    "BLOCKED",
+    "DEVTOOLS_NOT_ATTACHED",
+    "DEVTOOLS_PROTOCOL",
+    "INVALID_ARGUMENT",
+    "NOT_SUPPORTED"
+   ]
+  },
+  {
+   "name": "hypr_dom",
+   "description": "Read the complete DOM of the page in the browser, and its complete styles, from the Firefox Inspector backend: \"tree\" walks every node (shadow roots included) and reports the exact count, the attributes, the geometry and whether the walk was truncated; \"node\" is one node with its computed style and every applied rule; \"computed\" is the WHOLE computed style (every CSSOM property, not a chosen list); \"styles\" is every matching rule with its selector, specificity, source file and line and which declaration was overridden by which; \"sheets\" is every loaded style sheet; \"query\" is a CSS selector, as querySelectorAll would match it. A front end can diff the result against what it renders.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "tree",
+      "node",
+      "computed",
+      "styles",
+      "matched",
+      "sheets",
+      "query"
+     ],
+     "description": "The read to perform."
+    },
+    {
+     "name": "tab",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The tab to read: an index, or a title or URL substring (default: the first)."
+    },
+    {
+     "name": "selector",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "query: the CSS selector. node: an element selector instead of an actor."
+    },
+    {
+     "name": "actor",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "node/computed/styles: the node actor to read (from \"tree\")."
+    },
+    {
+     "name": "pseudo",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "computed: the pseudo element to explain, e.g. \"::before\" (this backend reads it as its own node)."
+    },
+    {
+     "name": "property",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "matched: read one CSS property instead of every one."
+    },
+    {
+     "name": "maxNodes",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "tree: how many nodes to visit at most (1-200000, default 5000)."
+    },
+    {
+     "name": "depth",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "tree: how deep to walk (1-128, default 64)."
+    },
+    {
+     "name": "shadow",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "tree: include shadow roots (default true)."
+    },
+    {
+     "name": "withStyles",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "tree: also read the computed style of every node (default false, it costs one request per node)."
+    }
+   ],
+   "module": "lib/tools/dom.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
    "name": "hypr_events",
    "description": "Read the Hyprland event stream or wait for one matching event before acting. \"recent\" returns buffered events; \"wait\" resolves the moment an event matches (no polling) and can attach a fresh snapshot. A timeout returns matched:false instead of an error. Events are the socket2 names (openwindow, closewindow, activewindow, workspacev2, focusedmonv2, movewindowv2, windowtitlev2, fullscreen, pin, urgent, submap, openlayer, custom, ...).",
    "params": [
@@ -2823,6 +4272,7 @@
      "values": [
       "run",
       "notify",
+      "open",
       "force_renderer_reload",
       "force_idle",
       "release_input_capture",
@@ -3125,6 +4575,369 @@
    ]
   },
   {
+   "name": "hypr_http",
+   "description": "Send HTTP to a target that is not a browser page, and run a credential list against it. \"request\" is one measured request — method, headers, body, redirect policy, timeout, cookie jar — answered with status, byte count, sha256 digest, timing and the page title; redirects are NOT followed by default because the 302 is a login acceptance. \"brute\" expands a user and a password list (inline, a file with @path, or braces like {a,b} and {1..9}), sends a request template with ${username}/${password} placeholders, runs it with a concurrency and a rate ceiling, and judges every answer with the rules you name (successStatus, successRegex, successCookie, successLocation, successLengthDelta, successHeader): a hit shows the password, a miss is masked. \"login\" submits one form, keeps its session cookie, and reports whether it was accepted. Cookies are kept across calls with cookie:true or in a file with cookieFile.",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "request",
+      "brute",
+      "login"
+     ],
+     "description": "The operation: request, brute or login."
+    },
+    {
+     "name": "url",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The target URL, e.g. http://192.168.1.1/cgi-bin/luci. brute: a template with ${username} and ${password}."
+    },
+    {
+     "name": "method",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The HTTP method (default: POST for brute and login, GET for request)."
+    },
+    {
+     "name": "headers",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "Headers, one \"Name: value\" per line. brute: placeholders are expanded here too."
+    },
+    {
+     "name": "body",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "The request body. brute: a template with ${username} and ${password}; omitted for login builds the form."
+    },
+    {
+     "name": "contentType",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "A Content-Type to send (e.g. application/x-www-form-urlencoded)."
+    },
+    {
+     "name": "redirect",
+     "type": "string",
+     "required": false,
+     "values": [
+      "manual",
+      "follow",
+      "error"
+     ],
+     "description": "Redirect policy (default manual: a 302 is reported, not followed)."
+    },
+    {
+     "name": "maxRedirects",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "redirect:follow: how many hops to follow (0-20, default 5)."
+    },
+    {
+     "name": "insecure",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Accept a self-signed TLS certificate (default false)."
+    },
+    {
+     "name": "timeoutMs",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "Per-request timeout (100-300000, default 10000)."
+    },
+    {
+     "name": "maxBodyBytes",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "How much of a response body is read before it is cut (default 2 MiB)."
+    },
+    {
+     "name": "decompress",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Undo gzip/deflate/br response encoding (default true)."
+    },
+    {
+     "name": "cookie",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Use the plugin session jar, so a login here is sent by the next request (default false)."
+    },
+    {
+     "name": "cookieFile",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "Read the cookie jar from this JSON file and write it back after the call."
+    },
+    {
+     "name": "saveCookies",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Store the Set-Cookie of the response in the jar (default true)."
+    },
+    {
+     "name": "includeBody",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "Return the response text (default true)."
+    },
+    {
+     "name": "bodyChars",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "request: how many response characters to return (default 4000)."
+    },
+    {
+     "name": "users",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute: username list — inline (commas or newlines), a file with @path, or braces like {a,b}."
+    },
+    {
+     "name": "passwords",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute: password list in the same forms as users."
+    },
+    {
+     "name": "combine",
+     "type": "string",
+     "required": false,
+     "values": [
+      "cartesian",
+      "zip",
+      "spray"
+     ],
+     "description": "brute: cartesian (every pair), zip (by position) or spray (one password for every user)."
+    },
+    {
+     "name": "encoding",
+     "type": "string",
+     "required": false,
+     "values": [
+      "none",
+      "url",
+      "form",
+      "json"
+     ],
+     "description": "brute/login: how a credential is encoded where it is substituted (default none)."
+    },
+    {
+     "name": "concurrency",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: parallel attempts (1-64, default 1; capped by the rate)."
+    },
+    {
+     "name": "delayMs",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: wait before every attempt (default 0)."
+    },
+    {
+     "name": "jitterMs",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: add up to this much random delay per attempt (default 0)."
+    },
+    {
+     "name": "rate",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: attempts per second ceiling (default 0: none)."
+    },
+    {
+     "name": "retries",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: how many times a failed connection is retried (0-5, default 0)."
+    },
+    {
+     "name": "maxAttempts",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: refuse a product larger than this (default 100000)."
+    },
+    {
+     "name": "stopOnHit",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "brute: stop after the first hit (default false)."
+    },
+    {
+     "name": "maxMisses",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: stop after this many misses in a row, for a lockout policy (default 0: never)."
+    },
+    {
+     "name": "successStatus",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute/login: status or class that means accepted, e.g. \"302\", \"2xx\" or \"200,302\"."
+    },
+    {
+     "name": "successRegex",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute/login: a regular expression the accepted body matches."
+    },
+    {
+     "name": "successCookie",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute/login: a cookie name that only an accepted response sets, e.g. sysauth."
+    },
+    {
+     "name": "successLocation",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute/login: text the Location header of an accepted response contains."
+    },
+    {
+     "name": "successLengthDelta",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: a body length difference from the baseline that means accepted."
+    },
+    {
+     "name": "successHeader",
+     "type": "object",
+     "required": true,
+     "values": [],
+     "description": "brute: a response header (and text) that means accepted."
+    },
+    {
+     "name": "failureStatus",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute/login: a status that means rejected, e.g. \"200\" for a login page that re-renders its form. A failure rule refutes a success rule."
+    },
+    {
+     "name": "failureRegex",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute/login: a regular expression a rejected body matches, e.g. \"login_password\". The reliable verdict when both answers are 200."
+    },
+    {
+     "name": "lockoutStatus",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute: a status that means the target locked the account, e.g. \"429\" or \"403\". A lockout stops the run instead of grinding the rest of the list."
+    },
+    {
+     "name": "lockoutRegex",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "brute: a body expression that means the target locked the account, e.g. \"超过.{0,8}次|too many attempts|try again later\". A lockout is a stop, not a miss."
+    },
+    {
+     "name": "baseline",
+     "type": "object",
+     "required": false,
+     "values": [],
+     "description": "brute: the request a bad credential gets, measured before the run. Needed for successLengthDelta."
+    },
+    {
+     "name": "userField",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "login: the username form field (default \"username\")."
+    },
+    {
+     "name": "passField",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "login: the password form field (default \"psd\")."
+    },
+    {
+     "name": "username",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "login: the username to submit."
+    },
+    {
+     "name": "password",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "login: the password to submit."
+    },
+    {
+     "name": "fields",
+     "type": "object",
+     "required": false,
+     "values": [],
+     "description": "login: extra form fields, e.g. {csrf: \"...\"}."
+    },
+    {
+     "name": "reveal",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "brute: show every attempted password instead of masking the misses (default false)."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "brute: how many per-attempt rows to return (default 50, 0 for none)."
+    },
+    {
+     "name": "out",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "Write the full result as JSON to this path."
+    }
+   ],
+   "module": "lib/tools/http.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
    "name": "hypr_input",
    "description": "Inject real input into Hyprland. pointer moves/clicks/drags/scrolls the shared cursor through a Wayland virtual pointer (exactly like a physical mouse: hit testing, focus, window dragging and client delivery all apply). key sends key combinations, text types characters (ASCII through key events, anything else through the clipboard and restores the previous clipboard). Coordinates are logical layout pixels, the same space as hypr_capture frames.",
    "params": [
@@ -3136,7 +4949,10 @@
       "pointer",
       "key",
       "text",
-      "scroll"
+      "scroll",
+      "devices",
+      "device-info",
+      "capture"
      ],
      "description": "Required unless target names an element, which implies activate."
     },
@@ -3369,6 +5185,7 @@
    "module": "lib/tools/input.js",
    "errors": [
     "BROWSER_FAILED",
+    "EVDEV_UNAVAILABLE",
     "HYPRLAND_ACTION_FAILED",
     "INPUT_FAILED",
     "INVALID_ARGUMENT",
@@ -4127,6 +5944,34 @@
      "description": "start: the audio source; omitted uses the default sink monitor."
     },
     {
+     "name": "mic",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "start: record from the MICROPHONE instead of the system monitor (sets audio with a source)."
+    },
+    {
+     "name": "micDevice",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start: the microphone name; omitted uses the default input source."
+    },
+    {
+     "name": "camera",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "start: also record the camera. This build cannot put it in the same file, so the answer names the separate clip."
+    },
+    {
+     "name": "cameraDevice",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "start with camera:true: the camera node or index (default the first camera)."
+    },
+    {
      "name": "format",
      "type": "string",
      "required": false,
@@ -4201,6 +6046,13 @@
      "required": false,
      "values": [],
      "description": "capture: a note stored with the snapshot."
+    },
+    {
+     "name": "apps",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "capture: also record the command line and working directory of each window process, so restore can relaunch them. restore: start the applications that are gone before placing the windows."
     }
    ],
    "module": "lib/tools/snapshot.js",
@@ -4885,5 +6737,32 @@
     "INVALID_ARGUMENT"
    ]
   }
- ]
+ ],
+ "counts": {
+  "tools": 37,
+  "codes": 38,
+  "suites": 7,
+  "scenarios": {
+   "smoke": 14,
+   "acceptance": 49,
+   "live-verify": 41,
+   "full-verify": 42,
+   "browser-verify": 22,
+   "reversible-verify": 18,
+   "roundtrip-verify": 11
+  },
+  "tests": {
+   "tests": 685,
+   "pass": 683,
+   "fail": 0,
+   "skipped": 2
+  }
+ },
+ "sources": {
+  "tools": "lib/tools/*.js",
+  "codes": "lib/core/errors.js",
+  "suites": "scripts/*-verify.mjs",
+  "scenarios": "the `await check(...)` and `await scenario(...)` calls of every suite script",
+  "tests": "docs/tests.json, written by scripts/gen-tests.mjs from a real `npm test` run"
+ }
 }

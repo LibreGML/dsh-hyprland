@@ -12,3 +12,4 @@ test/tmp/
 .fuzz/
 .factcheck/
 .scratch/
+.tmp/

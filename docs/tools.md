@@ -1,6 +1,6 @@
 # 工具参考
 
-> 32 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 37 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -11,18 +11,23 @@
 | [`hypr_a11y`](#hypr_a11y) | 21 | 29 | `lib/tools/a11y.js` |
 | [`hypr_act`](#hypr_act) | 54 | 28 | `lib/tools/act.js` |
 | [`hypr_app`](#hypr_app) | 6 | 7 | `lib/tools/app.js` |
+| [`hypr_audio`](#hypr_audio) | 2 | 8 | `lib/tools/audio.js` |
 | [`hypr_bar`](#hypr_bar) | 3 | 1 | `lib/tools/bar.js` |
 | [`hypr_bookmarks`](#hypr_bookmarks) | 4 | 7 | `lib/tools/bookmarks.js` |
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
-| [`hypr_capture`](#hypr_capture) | — | 11 | `lib/tools/capture.js` |
-| [`hypr_clipboard`](#hypr_clipboard) | 6 | 7 | `lib/tools/clipboard.js` |
+| [`hypr_camera`](#hypr_camera) | 6 | 16 | `lib/tools/camera.js` |
+| [`hypr_capture`](#hypr_capture) | — | 12 | `lib/tools/capture.js` |
+| [`hypr_clipboard`](#hypr_clipboard) | 9 | 9 | `lib/tools/clipboard.js` |
 | [`hypr_config`](#hypr_config) | 13 | 13 | `lib/tools/config.js` |
+| [`hypr_devtools`](#hypr_devtools) | 16 | 65 | `lib/tools/devtools.js` |
+| [`hypr_dom`](#hypr_dom) | 7 | 10 | `lib/tools/dom.js` |
 | [`hypr_events`](#hypr_events) | 3 | 7 | `lib/tools/events.js` |
-| [`hypr_exec`](#hypr_exec) | 6 | 12 | `lib/tools/exec.js` |
+| [`hypr_exec`](#hypr_exec) | 7 | 12 | `lib/tools/exec.js` |
 | [`hypr_firefox`](#hypr_firefox) | 10 | 8 | `lib/tools/firefox.js` |
 | [`hypr_help`](#hypr_help) | — | 1 | `lib/tools/help.js` |
 | [`hypr_history`](#hypr_history) | 5 | 11 | `lib/tools/history.js` |
-| [`hypr_input`](#hypr_input) | 4 | 29 | `lib/tools/input.js` |
+| [`hypr_http`](#hypr_http) | 3 | 48 | `lib/tools/http.js` |
+| [`hypr_input`](#hypr_input) | 7 | 29 | `lib/tools/input.js` |
 | [`hypr_keys`](#hypr_keys) | 5 | 8 | `lib/tools/keys.js` |
 | [`hypr_layout`](#hypr_layout) | 5 | 7 | `lib/tools/layout.js` |
 | [`hypr_lock`](#hypr_lock) | 3 | 3 | `lib/tools/lock.js` |
@@ -32,8 +37,8 @@
 | [`hypr_overview`](#hypr_overview) | — | 5 | `lib/tools/overview.js` |
 | [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
 | [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
-| [`hypr_record`](#hypr_record) | 3 | 10 | `lib/tools/record.js` |
-| [`hypr_snapshot`](#hypr_snapshot) | 5 | 5 | `lib/tools/snapshot.js` |
+| [`hypr_record`](#hypr_record) | 3 | 14 | `lib/tools/record.js` |
+| [`hypr_snapshot`](#hypr_snapshot) | 5 | 6 | `lib/tools/snapshot.js` |
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
 | [`hypr_system`](#hypr_system) | 8 | 4 | `lib/tools/system.js` |
 | [`hypr_tray`](#hypr_tray) | 3 | 5 | `lib/tools/tray.js` |
@@ -400,24 +405,27 @@
 | `attach` | boolean | — | — | Return the image to the model (default: when the routed model accepts images). |
 | `save` | boolean | — | — | Keep a copy in the plugin cache (default true). |
 | `path` | string | — | — | Also write the image to this absolute path. |
+| `to_clipboard` | boolean | — | — | Put the captured image on the clipboard as PNG after taking it. |
 
 ## `hypr_clipboard`
 
 - **用途**：Read or write the Wayland text clipboard.
-- **action**：`get` `set` `paste` `history` `decode` `types`
+- **action**：`get` `set` `paste` `history` `decode` `types` `has-image` `get-image` `set-image`
 - **返回**：{ text } / { entries[] } / { types[] } / { decoded }
 - **相关配置**：—
 - **源码**：`lib/tools/clipboard.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `get` `set` `paste` `history` `decode` `types` |  |
+| `action` | string | 是 | `get` `set` `paste` `history` `decode` `types` …(9) |  |
 | `text` | string | — | — | Text for set/paste. |
 | `window` | string | — | — | Window selector for paste (default focused window). |
 | `limit` | integer | — | — | Maximum characters returned by get (default 4000). |
 | `method` | string | — | `auto` `keys` `clipboard` | Typing method for paste (default auto). |
 | `id` | string | — | — | decode: cliphist entry id. |
 | `primary` | boolean | — | — | Read or write the PRIMARY selection instead of the clipboard. |
+| `path` | string | — | — | get-image: where to write the file; set-image: the image file to put on the clipboard. |
+| `save` | boolean | — | — | get-image: keep the file in the plugin cache (default true); false writes to the temporary directory. |
 
 ## `hypr_config`
 
@@ -464,14 +472,14 @@
 ## `hypr_exec`
 
 - **用途**：Launch an application (through Hyprland so window rules apply, or directly with argv to learn its pid), optionally wait for its window, and push a Hyprland notification.
-- **action**：`run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op`
+- **action**：`run` `notify` `open` `force_renderer_reload` `force_idle` `release_input_capture` `no_op`
 - **返回**：{ pid, window } / { sent }
 - **相关配置**：safety.allowExit, safety.allowPower
 - **源码**：`lib/tools/exec.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `run` `notify` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` |  |
+| `action` | string | 是 | `run` `notify` `open` `force_renderer_reload` `force_idle` `release_input_capture` …(7) |  |
 | `command` | string | — | — | Shell command for "run" (executed through the compositor). |
 | `argv` | array | — | — | Direct argv for "run" (no shell; returns the pid). |
 | `env` | object | — | — | Environment for the launched program, e.g. {GTK_MODULES: "gail:atk-bridge"} to expose accessibility. |
@@ -498,14 +506,14 @@
 ## `hypr_input`
 
 - **用途**：Inject real input into Hyprland.
-- **action**：`pointer` `key` `text` `scroll`
+- **action**：`pointer` `key` `text` `scroll` `devices` `device-info` `capture`
 - **返回**：{ applied, cursor:{x,y}, focus, verified, hint }
 - **相关配置**：input.enabled, safety.*
 - **源码**：`lib/tools/input.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | — | `pointer` `key` `text` `scroll` | Required unless target names an element, which implies activate. |
+| `action` | string | — | `pointer` `key` `text` `scroll` `devices` `device-info` …(7) | Required unless target names an element, which implies activate. |
 | `kind` | string | — | `move` `click` `dblclick` `rightclick` `middleclick` `down` …(12) | Pointer gesture (action "pointer"). |
 | `at` | — | — | — |  |
 | `clearDrag` | boolean | — | — | click: cancel a drag-and-drop stuck in the compositor first (it silently drops every button). |
@@ -724,6 +732,10 @@
 | `region` | — | — | — | start: logical rectangle when target is region. |
 | `audio` | boolean | — | — | start: also record audio (default record.audio). |
 | `audioDevice` | string | — | — | start: the audio source; omitted uses the default sink monitor. |
+| `mic` | boolean | — | — | start: record from the MICROPHONE instead of the system monitor (sets audio with a source). |
+| `micDevice` | string | — | — | start: the microphone name; omitted uses the default input source. |
+| `camera` | boolean | — | — | start: also record the camera. This build cannot put it in the same file, so the answer names the separate clip. |
+| `cameraDevice` | string | — | — | start with camera:true: the camera node or index (default the first camera). |
 | `format` | string | — | `mp4` `mkv` `webm` | start: container (default record.format). |
 | `framerate` | integer | — | — | start: frames per second (default record.framerate). |
 | `codec` | string | — | — | start: video codec (default record.codec); auto picks one for the format. |
@@ -906,8 +918,196 @@ read is `null`, never `NaN`.
 | `max` | integer | — | — | list: keep at most this many files, deleting the oldest (default 20). |
 | `dry` | boolean | — | — | restore: report the plan without moving any window. |
 | `label` | string | — | — | capture: a note stored with the snapshot. |
+| `apps` | boolean | — | — | capture: also record the command line and working directory of each window process, so restore can relaunch them. restore: start the applications that are gone before placing the windows. |
 
 A snapshot only rearranges windows that still exist: it never reopens a closed
 window and never restores what an application holds inside itself, because the
 compositor cannot reach either. A window that is gone is reported as `missing`
 and the rest are still placed, one dispatch at a time.
+
+## `hypr_devtools`
+
+- **用途**：Read and drive the Firefox DevTools backend over its own remote protocol (RDP, port 6000): the complete network capture of a page AND the complete DOM with its computed styles.
+- **action**：`status` `tabs` `target` `network` `request` `har` `console` `evaluate` `cookies` `replay` `debug` `sys` `storage` `clear` `start` `stop`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `status` `tabs` `target` `network` `request` `har` …(16) | The operation to perform. |
+| `port` | integer | — | — | The RDP port of the backend (default 6000). |
+| `tab` | string | — | — | target: a tab index, or a title or URL substring (default: the first tab). |
+| `profile` | string | — | — | start: the profile directory to use (default: the plugin cache). |
+| `homepage` | string | — | — | start: the first page to open. |
+| `mode` | string | — | `start` `stop` `dump` | network: begin recording, end it, or list what it recorded (default dump). |
+| `url` | string | — | — | network: keep only requests whose URL contains this text. |
+| `method` | string | — | — | network: keep only this HTTP method. |
+| `status` | string | — | — | network: keep only this status, or a class such as 2xx. |
+| `mime` | string | — | — | network: keep only this MIME type fragment. |
+| `xhr` | boolean | — | — | network: keep only XHR/fetch requests. |
+| `thirdParty` | boolean | — | — | network: keep only third-party requests. |
+| `cached` | boolean | — | — | network: keep only requests answered from cache. |
+| `include` | string | — | — | network: what to read per request, comma separated: headers, body, cookies, timings, stack (default all). |
+| `limit` | integer | — | — | network/har/console: how many entries to return (1-5000). |
+| `id` | integer | — | — | request: the resource id of one recorded request. |
+| `path` | string | — | — | har: the file to write (default: the plugin cache). |
+| `text` | string | — | — | evaluate: the expression to run in the page. |
+| `waitMs` | integer | — | — | network: after start, wait this long for new requests before answering; debug wait-for-pause: how long to wait (0-120000). |
+| `decoded` | boolean | — | — | network: include decoded bodies (default true). |
+| `inPage` | boolean | — | — | replay: send inside the page (the live session and its cookies are attached, same-origin only) instead of as raw HTTP from this machine. |
+| `cookie` | boolean | — | — | replay: attach the plugin session jar from hypr_http, e.g. a session cookie a login saved. |
+| `insecure` | boolean | — | — | replay: accept a self-signed TLS certificate. |
+| `redirect` | string | — | `manual` `follow` `error` | replay: redirect policy (default manual). |
+| `maxRedirects` | integer | — | — | replay: how many redirects to follow (0-20, default 5). |
+| `overwriteHeaders` | boolean | — | — | replay: replace every header with "headers" instead of merging into the recorded ones (default false). |
+| `debugAction` | string | — | `attach` `detach` `interrupt` `resume` `sources` `source` …(18) | debug: the debugging step. attach, then sources and source read the script; a breakpoint-set holds a location; interrupt stops the page; frames read the pause (this backend answers none — see its "unsupported"). |
+| `actor` | string | — | — | debug: the actor a step addresses (a source for source, a breakpoint for breakpoint-remove, a scope for bindings). |
+| `xhrPath` | string | — | — | debug xhr-breakpoint-set: the URL a request must match; omitted means every request. |
+| `line` | integer | — | — | debug: the 1-based line of a breakpoint-set. |
+| `column` | integer | — | — | debug: the 0-based column of a breakpoint-set (default 0). |
+| `condition` | string | — | — | debug: a breakpoint-set condition, evaluated as JavaScript. |
+| `maxLines` | integer | — | — | debug: source: how many lines to list (default 400). |
+| `maxBytes` | integer | — | — | debug: source: how many bytes to return (default 512 KiB). |
+| `maxVariables` | integer | — | — | debug: bindings: how many variables to return (default 2000). |
+| `name` | string | — | — | debug: variable: the variable name to read from a scope. |
+| `enabled` | boolean | — | — | debug: event-logging and event-breakpoints: whether to turn it on. |
+| `ids` | string | — | — | debug: event-breakpoints: comma separated event names to turn on. |
+| `when` | string | — | `next` `step` `finish` `pause` | debug: interrupt: where to stop (default next). |
+| `scopeActor` | string | — | — | debug: bindings/variable: the scope actor from "frame". |
+| `sysAction` | string | — | `memory` `memory-measure` `memory-resident` `memory-census` `memory-gc` `memory-cycle` …(46) | sys: what the browser is doing around the page. "memory" reports the breakdown and its shares; "processes"/"workers"/"addons" list what it runs; "prepare-capture" is the geometry of an element capture; "autocomplete" discovers a page API by prefix; "image" reads a URL back as a data URL; "css-properties" is the whole CSS database; "trace-start"/"trace-stop" write a performance profile. |
+| `property` | string | — | — | sys css-properties: one property instead of the whole database, e.g. "color". |
+| `node` | string | — | — | sys prepare-capture: the node actor to measure (this backend answers no rect for one). |
+| `cursor` | integer | — | — | sys autocomplete: the position in the text (default: its length). |
+| `completeText` | string | — | — | sys autocomplete: the text to complete, e.g. "document." or "window.nav". |
+| `storageAction` | string | — | `read` `get` `write` `remove` `clear` `databases` …(10) | storage: what the page keeps. "read" lists one store (local or session); "get"/"write"/"remove"/"clear" take one key; "databases"/"indexeddb" read IndexedDB (a token a single-page app holds); "caches"/"cache" read a Service Worker cache; "snapshot" answers every store in one call. This build has NO storageActor, so the read goes through the page evaluator. |
+| `store` | string | — | `local` `session` | storage: which store (default local). |
+| `key` | string | — | — | storage get/write/remove: the key. |
+| `value` | string | — | — | storage write: the value, as text. |
+| `database` | string | — | — | storage indexeddb: the database name from "databases". |
+| `objectStore` | string | — | — | storage indexeddb: one object store instead of the store list. |
+| `cacheName` | string | — | — | storage cache: the cache name from "caches". |
+| `maxDim` | integer | — | — | sys image: the longest edge of the result (default 512). |
+| `maxNodes` | integer | — | — | sys a11y-tree/a11y-controls: how many nodes to walk (default 2000). |
+| `depth` | integer | — | — | sys a11y-tree/a11y-controls: how deep to walk (default 32). |
+| `manifestUrl` | string | — | — | sys manifest: the manifest URL to fetch. |
+| `base` | string | — | — | sys resolve-url: the base URL to resolve against. |
+| `relative` | string | — | — | sys resolve-url: the relative URL to resolve. |
+| `cssProperty` | string | — | — | sys compatibility: the CSS property name to check. |
+| `cssValue` | string | — | — | sys compatibility: the CSS value to check (grid, flex, backdrop-filter). |
+| `checks` | string | — | — | sys simulate: comma separated checks (CONTRAST, TEXT_LABEL, KEYBOARD); omitted means all three. |
+| `selector` | string | — | — | sys query-selector: the CSS selector to match through the walker. |
+| `listeners` | string | — | — | sys console-listen/console-unlisten: comma separated types (ConsoleAPI, PageError); omitted means both. NetworkActivity is refused on this build. |
+| `traces` | object | — | — | sys trace-start: the traces to record (default one DOMEvent trace). |
+| `body` | string | — | — | replay: replace the recorded request body. |
+
+## `hypr_dom`
+
+- **用途**：Read the complete DOM of the page in the browser, and its complete styles, from the Firefox Inspector backend: "tree" walks every node (shadow roots included) and reports the exact count, the attributes, the geometry and whether the walk was truncated; "node" is one node with its computed style and every applied rule; "computed" is the WHOLE computed style (every CSSOM property, not a chosen list); "styles" is every matching rule with its selector, specificity, source file and line and which declaration was overridden by which; "sheets" is every loaded style sheet; "query" is a CSS selector, as querySelectorAll would match it.
+- **action**：`tree` `node` `computed` `styles` `matched` `sheets` `query`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `tree` `node` `computed` `styles` `matched` `sheets` …(7) | The read to perform. |
+| `tab` | string | — | — | The tab to read: an index, or a title or URL substring (default: the first). |
+| `selector` | string | — | — | query: the CSS selector. node: an element selector instead of an actor. |
+| `actor` | string | — | — | node/computed/styles: the node actor to read (from "tree"). |
+| `pseudo` | string | — | — | computed: the pseudo element to explain, e.g. "::before" (this backend reads it as its own node). |
+| `property` | string | — | — | matched: read one CSS property instead of every one. |
+| `maxNodes` | integer | — | — | tree: how many nodes to visit at most (1-200000, default 5000). |
+| `depth` | integer | — | — | tree: how deep to walk (1-128, default 64). |
+| `shadow` | boolean | — | — | tree: include shadow roots (default true). |
+| `withStyles` | boolean | — | — | tree: also read the computed style of every node (default false, it costs one request per node). |
+
+## `hypr_http`
+
+- **用途**：Send HTTP to a target that is not a browser page, and run a credential list against it.
+- **action**：`request` `brute` `login`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `request` `brute` `login` | The operation: request, brute or login. |
+| `url` | string | — | — | The target URL, e.g. http://192.168.1.1/cgi-bin/luci. brute: a template with ${username} and ${password}. |
+| `method` | string | — | — | The HTTP method (default: POST for brute and login, GET for request). |
+| `headers` | string | — | — | Headers, one "Name: value" per line. brute: placeholders are expanded here too. |
+| `body` | string | — | — | The request body. brute: a template with ${username} and ${password}; omitted for login builds the form. |
+| `contentType` | string | — | — | A Content-Type to send (e.g. application/x-www-form-urlencoded). |
+| `redirect` | string | — | `manual` `follow` `error` | Redirect policy (default manual: a 302 is reported, not followed). |
+| `maxRedirects` | integer | — | — | redirect:follow: how many hops to follow (0-20, default 5). |
+| `insecure` | boolean | — | — | Accept a self-signed TLS certificate (default false). |
+| `timeoutMs` | integer | — | — | Per-request timeout (100-300000, default 10000). |
+| `maxBodyBytes` | integer | — | — | How much of a response body is read before it is cut (default 2 MiB). |
+| `decompress` | boolean | — | — | Undo gzip/deflate/br response encoding (default true). |
+| `cookie` | boolean | — | — | Use the plugin session jar, so a login here is sent by the next request (default false). |
+| `cookieFile` | string | — | — | Read the cookie jar from this JSON file and write it back after the call. |
+| `saveCookies` | boolean | — | — | Store the Set-Cookie of the response in the jar (default true). |
+| `includeBody` | boolean | — | — | Return the response text (default true). |
+| `bodyChars` | integer | — | — | request: how many response characters to return (default 4000). |
+| `users` | string | — | — | brute: username list — inline (commas or newlines), a file with @path, or braces like {a,b}. |
+| `passwords` | string | — | — | brute: password list in the same forms as users. |
+| `combine` | string | — | `cartesian` `zip` `spray` | brute: cartesian (every pair), zip (by position) or spray (one password for every user). |
+| `encoding` | string | — | `none` `url` `form` `json` | brute/login: how a credential is encoded where it is substituted (default none). |
+| `concurrency` | integer | — | — | brute: parallel attempts (1-64, default 1; capped by the rate). |
+| `delayMs` | integer | — | — | brute: wait before every attempt (default 0). |
+| `jitterMs` | integer | — | — | brute: add up to this much random delay per attempt (default 0). |
+| `rate` | integer | — | — | brute: attempts per second ceiling (default 0: none). |
+| `retries` | integer | — | — | brute: how many times a failed connection is retried (0-5, default 0). |
+| `maxAttempts` | integer | — | — | brute: refuse a product larger than this (default 100000). |
+| `stopOnHit` | boolean | — | — | brute: stop after the first hit (default false). |
+| `maxMisses` | integer | — | — | brute: stop after this many misses in a row, for a lockout policy (default 0: never). |
+| `successStatus` | string | — | — | brute/login: status or class that means accepted, e.g. "302", "2xx" or "200,302". |
+| `successRegex` | string | — | — | brute/login: a regular expression the accepted body matches. |
+| `successCookie` | string | — | — | brute/login: a cookie name that only an accepted response sets, e.g. sysauth. |
+| `successLocation` | string | — | — | brute/login: text the Location header of an accepted response contains. |
+| `successLengthDelta` | integer | — | — | brute: a body length difference from the baseline that means accepted. |
+| `successHeader` | object | 是 | — | brute: a response header (and text) that means accepted. |
+| `failureStatus` | string | — | — | brute/login: a status that means rejected, e.g. "200" for a login page that re-renders its form. A failure rule refutes a success rule. |
+| `failureRegex` | string | — | — | brute/login: a regular expression a rejected body matches, e.g. "login_password". The reliable verdict when both answers are 200. |
+| `lockoutStatus` | string | — | — | brute: a status that means the target locked the account, e.g. "429" or "403". A lockout stops the run instead of grinding the rest of the list. |
+| `lockoutRegex` | string | — | — | brute: a body expression that means the target locked the account, e.g. "超过.{0,8}次\|too many attempts\|try again later". A lockout is a stop, not a miss. |
+| `baseline` | object | — | — | brute: the request a bad credential gets, measured before the run. Needed for successLengthDelta. |
+| `userField` | string | — | — | login: the username form field (default "username"). |
+| `passField` | string | — | — | login: the password form field (default "psd"). |
+| `username` | string | — | — | login: the username to submit. |
+| `password` | string | — | — | login: the password to submit. |
+| `fields` | object | — | — | login: extra form fields, e.g. {csrf: "..."}. |
+| `reveal` | boolean | — | — | brute: show every attempted password instead of masking the misses (default false). |
+| `limit` | integer | — | — | brute: how many per-attempt rows to return (default 50, 0 for none). |
+| `out` | string | — | — | Write the full result as JSON to this path. |
+
+## `hypr_audio`
+
+- **用途**：Record from the microphone.
+- **action**：`sources` `record`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `sources` `record` | The audio operation. |
+| `device` | string | — | — | record: the source name or id; omitted records the default source. |
+| `duration_ms` | integer | — | — | record: how long to record,  |
+| `format` | string | — | `wav` `mp3` `opus` `flac` `m4a` | record: container (default wav). |
+| `sample_rate` | integer | — | — | record: sample rate  |
+| `channels` | integer | — | — | record: 1 for mono or 2 for stereo (default 2). |
+| `path` | string | — | — | record: also write to this absolute path. |
+| `save` | boolean | — | — | Keep a copy in the plugin cache (default true); false writes to the temporary directory. |
+
+## `hypr_camera`
+
+- **用途**：Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval.
+- **action**：`list` `info` `controls` `photo` `record` `burst`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `list` `info` `controls` `photo` `record` `burst` | The camera operation. |
+| `device` | string | — | — | Device node or index ("/dev/video0" or "0"); omitted takes the first camera. |
+| `width` | integer | — | — | Requested width (default 640); a size the device lacks is aligned to the nearest one. |
+| `height` | integer | — | — | Requested height (default 480). |
+| `fps` | integer | — | — | record: capture rate (default the device default). |
+| `format` | string | — | `jpeg` `png` | photo: image format (default jpeg). |
+| `quality` | integer | — | — | photo: jpeg quality 1-100 (default 85). |
+| `duration_ms` | integer | — | — | record: how long to record, 100- |
+| `frames` | integer | — | — | burst: how many images, 1- |
+| `interval_ms` | integer | — | — | burst: gap between images, at least  |
+| `mirror` | boolean | — | — | Mirror the image left to right (a selfie view). |
+| `flip` | string | — | `none` `horizontal` `vertical` `both` | Flip the image (default none). |
+| `controls` | object | — | — | Settings to apply first, e.g. {"brightness":60}. A name the device lacks is refused with the names it has. |
+| `path` | string | — | — | Also write to this absolute path (photo and record). |
+| `save` | boolean | — | — | Keep a copy in the plugin cache (default true). |
+| `to_clipboard` | boolean | — | — | photo: put the image on the clipboard as PNG after taking it. |

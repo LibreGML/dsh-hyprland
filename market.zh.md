@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-**32 个工具，像坐在电脑前的人一样驱动 Hyprland**——不用快捷键就能读屏、按元素身份点击、注入真实的指针和
+**37 个工具，像坐在电脑前的人一样驱动 Hyprland**——不用快捷键就能读屏、按元素身份点击、注入真实的指针和
 键盘输入、录屏、切换音频设备、驱动 Firefox 页面、**读整个 Firefox profile（当前标签页、表单历史、Cookie）**、
 排列窗口、采样像素，并在点击之前拦住危险按钮。
 
@@ -98,6 +98,20 @@ Firefox **不会**把这些交给页面——content context 里 `window.Places`
   compositor 重不开已关闭的应用
 - **`hypr_system`**——8 个 action：电池百分比与剩余时间、负载、内存与 swap、温度、磁盘、运行时长、
   最重进程，全部读 `/proc` 与 `/sys`，不装程序也不要权限；桌面没有电池就返回 `available:false` 和原因
+- **`hypr_devtools`**——13 个 action：Firefox 的 DevTools 后端（自有协议，RDP 端口 6000）——
+  `status`、`tabs`、`target`、`network`（每个请求的头、体、cookie、耗时、大小、缓存与 ServiceWorker
+  状态、重定向、发起者与调用栈）、`request`、`har`（HAR 1.2）、`console`、`evaluate`（取回值，不只给
+  resultID）、`cookies`（页面能读到的 cookie）、`replay`（重放已记录请求，可改方法/头/体，或在页面内
+  带真实会话重放）、`clear`，以及用独立 profile 的 `start`/`stop`。后端没报的字段是 `null` 并列入
+  `unavailable`，**不写 0**。
+- **`hypr_dom`**——6 个 action：完整 DOM 与完整样式——`tree`（每个节点，含 shadow root，给出精确计数
+  与是否截断）、`node`、`computed`（**全部** CSSOM 属性，不是挑出来的几个）、`styles`（每条匹配规则
+  的来源文件与行号，以及哪条声明输给了哪条）、`sheets`、`query`（等同 `querySelectorAll`）。
+  `request`（任意方法/头/体，重定向默认**不跟随**，因为登录成功的 302 就是证据；自动补
+  `Content-Length`，因为 CGI 网关没有它会 500）、`brute`（用户与密码字典，内联/`@文件`/`{a,b}`/`{1..9}`
+  展开，带并发、延迟与每秒上限，判定用状态、正则、与 baseline 的长度差、会话 cookie、Location、
+  响应头；`failureStatus`/`failureRegex` 是否定规则，命中即判失败）、`login`（一次表单提交，保留
+  会话 cookie 给下一次请求）。命中显示密码，未命中打码。
 - **`hypr_state`**——显示器、工作区、窗口、焦点、设备、键位、层、子映射、光标、44 条动画（14 条被覆盖）、
   工作区规则、窗口装饰、全局快捷键；**读缓存按事件代数失效，不是按定时器**（实测：新窗口立刻出现，关掉的立刻消失）。
 - **`hypr_window`**——29 个 action：聚焦、关闭、浮动、全屏（并读出状态）、置顶、伪平铺、居中、移动、调整大小、
@@ -148,6 +162,9 @@ Firefox **不会**把这些交给页面——content context 里 `window.Places`
 - **`hypr_lua`**——在 Hyprland **自己的持久状态**里（和你的配置同一个状态）跑一段 Lua 函数体，所以每个 `hl.*`
   API 都能用。这是类型化工具覆盖不到时的兜底。
 - **`hypr_help`**——内置参考：坐标模型、dispatcher 表、窗口 / 工作区规则、事件名、每种布局的消息词汇。
+- **`hypr_http`**——3 个 action：Send HTTP to a target that is not a browser page, and run a credential list against it.
+- **`hypr_audio`**——2 个 action：Record from the microphone.
+- **`hypr_camera`**——6 个 action：Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval.
   **遇到不熟的 dispatcher 先问它，不要猜。**
 
 ## 环境要求

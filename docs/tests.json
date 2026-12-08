@@ -1,0 +1,11 @@
+{
+  "measuredBy": "npm test",
+  "command": "node --test test/*.test.mjs test/fuzz/*.test.mjs test/facts/*.test.mjs",
+  "counts": {
+    "tests": 685,
+    "pass": 683,
+    "fail": 0,
+    "skipped": 2
+  },
+  "ok": true
+}
