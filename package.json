@@ -15,10 +15,11 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib",
+    "lib/**/*.js",
+    "lib/**/*.py",
     "bin",
     "scripts",
-    "test",
+    "test/*.mjs",
     "locale",
     "docs/index.md",
     "docs/index.json",

@@ -1,7 +1,13 @@
-**/__pycache__/
-*.pyc
+# Test artifacts: a snapshot store the suite wrote while running is not part of
+# the package (22 files, 88 kB measured). `files` is a whitelist that still
+# carries everything under `test/`, and this is what narrows it.
+test/tmp/
+.tmp/
+.cache/
+.fuzz/
+.factcheck/
+.scratch/
+*.log
 *.tgz
-.DS_Store
-docs/ecosystem/
-docs/wiki/
-docs/**/node_modules/
+__pycache__/
+*.pyc
