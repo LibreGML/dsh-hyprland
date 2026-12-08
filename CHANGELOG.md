@@ -2,6 +2,73 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.26.0
+
+新增 **`hypr_send`**：把"给聊天工具发文件"这条路径固化成一条命令，走的是人手工的做法。
+
+### 路径（三步，每步都能单独失败）
+
+```
+1. put    在文件管理器里复制文件 → 剪贴板上留下 text/uri-list
+2. focus  点一下聊天窗口
+3. paste  按 Ctrl+V
+```
+
+`action:"files"` 一次做完三步；`windows` 列聊天窗口；`dry-run` 只报步骤不动任何东西。
+
+### 关键：放的是文件列表，不是一段路径文字
+
+```
+载荷:     text/uri-list，一个文件一行、CRLF 结尾的 file:// URI
+实测:     "file:///tmp/a.txt\r\nfile:///tmp/%E6%B5%8B%E8%AF%95%20%E6%96%87%E4%BB%B6.txt\r\n"
+系统读取: wl-paste --type text/uri-list 字节级一致
+```
+
+- **空格和中文名百分号编码**：没转义的空格会让客户端在空格处停住。
+- **缺失的文件在剪贴板变化前就拒绝**，不会少一个文件还照常粘贴。
+- **默认保持选区**（和文件管理器复制一样，可以多次粘贴）；`paste_once:true` 只服务一次，
+  之后剪贴板为空就是粘贴真的发生了的确认。
+
+### 真机实测（微信在运行，class `wechat` / title `Weixin`）
+
+```
+windows              1 个 => class: wechat, title: Weixin
+dry-run              三步: put on the clipboard -> focus the window -> press Ctrl+V
+files 真实粘贴        sent=1, mime=text/uri-list
+粘贴后剪贴板          仍在（微信读了，选区保持）
+系统剪贴板            "file:///tmp/wx-test/a.txt\r\n"
+```
+
+### 压测压出并修掉的 4 个真 bug
+
+1. **`run()` 的 argv 传错**：`run(['wl-copy', ...])` 把数组当 command 传给
+   `run(command, args)`，报 `The "file" argument must be of type string`。`wl-paste` 那处同错。
+2. **`clipboardTypes()` 返回数组，却当成对象读 `.types`**：读到 undefined，导致有 uri-list 的
+   剪贴板读回成空。
+3. **`paste-once` 默认 true，而工具自己又 readBack 一次**：那唯一一次粘贴被工具自己消耗掉，
+   真正接收方什么都拿不到。改为默认 false（文件管理器行为），`paste_once:true` 时不 readBack。
+4. **`devicePath` 之外，`fileUri` 漏了百分号编码**：空格不转义会让客户端停在空格。
+
+### 新增
+
+- `lib/desktop/send-files.js`：`fileUri` / `fileUriList` / `parseUriList` / `hasUriList` /
+  `findChatWindows` / `readPasteVerdict` / `sendFiles`
+- `lib/core/clipboard.js`：`writeClipboardFiles` / `readClipboardFiles`
+- `lib/tools/clipboard.js`：`has-files` / `get-files` / `set-files`（12 个 action）
+- `lib/tools/send.js`：`hypr_send`（工具数 37 → 38）
+- `test/send-files.test.mjs`（6 测试）、`scripts/send-files-verify.mjs`（真机 30/30）
+- `npm run verify:devices:send`
+
+### 最终状态
+
+```
+npm test                 691 测试，689 通过，0 失败
+docs:check               docs are in step with the source
+verify:devices:send      30/30（连跑两遍）
+工具数                    38
+版本                      0.26.0
+```
+
 ## 0.25.0
 
 文档全面对齐源码。这一版**没有新功能**，只是把两份 README 与实际实现逐项核对，修掉漂移。

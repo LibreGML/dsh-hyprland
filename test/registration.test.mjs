@@ -66,6 +66,7 @@ test('apply registers the full tool set with valid definitions', async () => {
     'hypr_http',
     'hypr_camera',
     'hypr_audio',
+    'hypr_send',
   ]
   assert.equal(tools.size, expected.length)
   for (const name of expected) assert.ok(tools.has(name), name + " is missing")

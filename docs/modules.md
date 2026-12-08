@@ -20,7 +20,7 @@
 | `browser` | `lib/browser/` | Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用与重启 | core |
 | `safety` | `lib/safety/` | 危险动作与批量选择分类 | core |
 | `desktop` | `lib/desktop/` | 领域能力：act / keys / shell / capture / look / overview / pixel | core, hypr, a11y, browser, safety |
-| `tools` | `lib/tools/` | 37 个工具的 schema 与执行入口 | core, desktop, browser, safety |
+| `tools` | `lib/tools/` | 38 个工具的 schema 与执行入口 | core, desktop, browser, safety |
 | `root` | `lib/` | 插件入口与跨域读模型 | 本层之下全部 |
 
 依赖方向单向：`core → hypr / wayland / a11y / browser / safety → desktop → tools → root`。
@@ -55,7 +55,7 @@
 | `lib/core/action-log.js` | `ActionLog` `snapshotPage` `snapshotContext` | — |
 | `lib/core/app-stack.js` | `STACK` `CHANNEL` `stackOf` `channelReadsTree` `channelHint` | — |
 | `lib/core/change-feed.js` | `ChangeFeed` | — |
-| `lib/core/clipboard.js` | `MAX_IMAGE_BYTES` `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` `sniffImage` `plausibleSize` `clipboardHasImage` `readClipboardImage` `writeClipboardImage` `clipboardImageDir` `putCaptureOnClipboard` | `./dependency.js` `./errors.js` |
+| `lib/core/clipboard.js` | `MAX_IMAGE_BYTES` `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` `sniffImage` `plausibleSize` `clipboardHasImage` `readClipboardImage` `writeClipboardImage` `fileUri` `fileUriList` `hasUriList` `parseUriList` `writeClipboardFiles` `readClipboardFiles` `clipboardImageDir` `putCaptureOnClipboard` | `./dependency.js` `./errors.js` |
 | `lib/core/config.js` | `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir` | — |
 | `lib/core/dependency.js` | `DEPENDENCIES` `dependencyMessage` `failMissing` `hasProgram` `missingDependencies` | `./errors.js` |
 | `lib/core/device-note.js` | `noteDeviceState` `knownDeviceState` `knownDevices` | — |
@@ -145,6 +145,7 @@
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/record.js` | `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` `compositeSupport` `startComposite` | `../core/errors.js` `../tools/helpers.js` `../core/dependency.js` `./act.js` |
+| `lib/desktop/send-files.js` | `findChatWindows` `readPasteVerdict` `sendFiles` | `../core/errors.js` `../core/clipboard.js` `../hypr/text.js` |
 | `lib/desktop/session-restore.js` | `parseCmdline` `shouldRelaunch` `captureApps` `isRunning` `restoreApps` `waitForWindows` `requireApps` | `../core/errors.js` |
 | `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
 | `lib/desktop/snapshot.js` | `SNAPSHOT_VERSION` `captureState` `matchWindow` `diff` `validateSnapshot` | — |
@@ -185,7 +186,8 @@
 | `lib/tools/pixel.js` | `createPixelTool` | `../desktop/pixel.js` `../core/errors.js` `./helpers.js` |
 | `lib/tools/read.js` | `createReadTool` | `../read.js` `./helpers.js` |
 | `lib/tools/record.js` | `createRecordTool` | `../core/errors.js` `./helpers.js` `../desktop/record.js` |
-| `lib/tools/registry.js` | `TOOL_FACTORIES` `createTools` | `./a11y.js` `./act.js` `./app.js` `./bar.js` `./bookmarks.js` `./browser.js` `./audio.js` `./camera.js` `./capture.js` `./devtools.js` `./dom.js` `./clipboard.js` `./config.js` `./events.js` `./exec.js` `./firefox.js` `./help.js` `./history.js` `./http.js` `./input.js` `./keys.js` `./layout.js` `./lock.js` `./look.js` `./lua.js` `./monitor.js` `./overview.js` `./pixel.js` `./read.js` `./record.js` `./snapshot.js` `./state.js` `./system.js` `./tray.js` `./wait.js` `./window.js` `./workspace.js` |
+| `lib/tools/registry.js` | `TOOL_FACTORIES` `createTools` | `./a11y.js` `./act.js` `./app.js` `./bar.js` `./bookmarks.js` `./browser.js` `./audio.js` `./camera.js` `./capture.js` `./devtools.js` `./dom.js` `./clipboard.js` `./config.js` `./events.js` `./exec.js` `./firefox.js` `./help.js` `./history.js` `./http.js` `./input.js` `./keys.js` `./layout.js` `./lock.js` `./look.js` `./lua.js` `./monitor.js` `./overview.js` `./pixel.js` `./read.js` `./record.js` `./send.js` `./snapshot.js` `./state.js` `./system.js` `./tray.js` `./wait.js` `./window.js` `./workspace.js` |
+| `lib/tools/send.js` | `createSendTool` | `../core/errors.js` `./helpers.js` `../desktop/send-files.js` |
 | `lib/tools/snapshot.js` | `ACTIONS` `DESCRIPTION` `snapshotDirectory` `createSnapshotTool` | `../core/config.js` `../core/errors.js` `../core/snapshot-store.js` `../desktop/snapshot.js` `../desktop/session-restore.js` `../hypr/lua.js` `./helpers.js` |
 | `lib/tools/state.js` | `createStateTool` | `../core/errors.js` `./helpers.js` |
 | `lib/tools/system.js` | `ACTIONS` `DESCRIPTION` `createSystemTool` | `../core/errors.js` `../system/upower.js` `./helpers.js` `../system/procfs.js` |

@@ -544,6 +544,12 @@
     "clipboardHasImage",
     "readClipboardImage",
     "writeClipboardImage",
+    "fileUri",
+    "fileUriList",
+    "hasUriList",
+    "parseUriList",
+    "writeClipboardFiles",
+    "readClipboardFiles",
     "clipboardImageDir",
     "putCaptureOnClipboard"
    ],
@@ -876,6 +882,21 @@
     "../tools/helpers.js",
     "../core/dependency.js",
     "./act.js"
+   ]
+  },
+  {
+   "path": "lib/desktop/send-files.js",
+   "layer": "desktop",
+   "purpose": "dsh-hyprland/desktop/send-files",
+   "exports": [
+    "findChatWindows",
+    "readPasteVerdict",
+    "sendFiles"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "../core/clipboard.js",
+    "../hypr/text.js"
    ]
   },
   {
@@ -1954,6 +1975,7 @@
     "./pixel.js",
     "./read.js",
     "./record.js",
+    "./send.js",
     "./snapshot.js",
     "./state.js",
     "./system.js",
@@ -1961,6 +1983,19 @@
     "./wait.js",
     "./window.js",
     "./workspace.js"
+   ]
+  },
+  {
+   "path": "lib/tools/send.js",
+   "layer": "tools",
+   "purpose": null,
+   "exports": [
+    "createSendTool"
+   ],
+   "imports": [
+    "../core/errors.js",
+    "./helpers.js",
+    "../desktop/send-files.js"
    ]
   },
   {
@@ -3337,7 +3372,10 @@
       "types",
       "has-image",
       "get-image",
-      "set-image"
+      "set-image",
+      "has-files",
+      "get-files",
+      "set-files"
      ],
      "description": ""
     },
@@ -3400,6 +3438,20 @@
      "required": false,
      "values": [],
      "description": "get-image: keep the file in the plugin cache (default true); false writes to the temporary directory."
+    },
+    {
+     "name": "paths",
+     "type": "array",
+     "required": false,
+     "values": [],
+     "description": "set-files: the files to put on the clipboard as text/uri-list, the way a file manager copy leaves them."
+    },
+    {
+     "name": "paste_once",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "set-files: serve one paste and exit (default false, the way a file manager copy keeps the selection). A one-shot list is told apart by the clipboard being empty after the paste."
     }
    ],
    "module": "lib/tools/clipboard.js",
@@ -6003,6 +6055,55 @@
    ]
   },
   {
+   "name": "hypr_send",
+   "description": "Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:\"files\"` does the whole path and reports which steps ran.`action:\"windows\"` lists the chat windows that are open, by class or title.`action:\"dry-run\"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\\n",
+   "params": [
+    {
+     "name": "action",
+     "type": "string",
+     "required": true,
+     "values": [
+      "files",
+      "windows",
+      "dry-run"
+     ],
+     "description": ""
+    },
+    {
+     "name": "paths",
+     "type": "array",
+     "required": false,
+     "values": [],
+     "description": "files/dry-run: the files to send, absolute or relative to the plugin working directory."
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "required": false,
+     "values": [],
+     "description": "Window selector to narrow the chat window by class or title (default the WeChat window)."
+    },
+    {
+     "name": "paste_once",
+     "type": "boolean",
+     "required": false,
+     "values": [],
+     "description": "files: serve one paste and exit (default false, as a file manager copy keeps the selection)."
+    },
+    {
+     "name": "settle_ms",
+     "type": "integer",
+     "required": false,
+     "values": [],
+     "description": "files: how long to wait after the paste before reading the clipboard (default 600, 200-10000)."
+    }
+   ],
+   "module": "lib/tools/send.js",
+   "errors": [
+    "INVALID_ARGUMENT"
+   ]
+  },
+  {
    "name": "hypr_snapshot",
    "description": "Save where the windows are and put them back later: \"capture\" writes the workspace, monitor, floating state, pin, fullscreen and position of every window that exists; \"diff\" reports what differs from a snapshot; \"restore\" applies that difference one window at a time and reports each result; \"list\" and \"delete\" manage the files. A snapshot only rearranges windows that still exist: it never reopens a closed window and never restores what an application holds inside itself, because the compositor cannot reach either. A window that is gone is reported as missing and the rest are still placed.",
    "params": [
@@ -6739,7 +6840,7 @@
   }
  ],
  "counts": {
-  "tools": 37,
+  "tools": 38,
   "codes": 38,
   "suites": 7,
   "scenarios": {

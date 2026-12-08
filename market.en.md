@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-**37 tools that drive a Hyprland desktop like a person at the keyboard** — and, without a keybinding,
+**38 tools that drive a Hyprland desktop like a person at the keyboard** — and, without a keybinding,
 read the screen, click by element identity, inject real pointer and keyboard input, record the screen, switch
 audio devices, drive Firefox pages, **read the whole Firefox profile (open tabs, form history, cookies)**,
 arrange windows, sample pixels, and refuse a destructive control before it is clicked.
@@ -193,6 +193,7 @@ Firefox publishes none of this to a page — `window.Places` and `ChromeUtils` a
 - **`hypr_help`** — the built-in reference: the coordinate model, the dispatcher table, window/workspace rules, event
 - **`hypr_audio`** — 2 actions: Record from the microphone.
 - **`hypr_camera`** — 6 actions: Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval.
+- **`hypr_send`** — 3 actions: Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n
   names, and the per-layout message vocabulary. **Ask it instead of guessing at an unfamiliar dispatcher.**
 
 ## Requirements

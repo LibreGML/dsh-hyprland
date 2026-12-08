@@ -42,7 +42,7 @@
 | [modules.md](./modules.md) | 分层、每模块的导出与依赖、「症状 → 文件」、按层分组的模块表 | 由源码的 import/export 派生 |
 | [symbols.md](./symbols.md) | 每个导出符号 → 文件；每个文件 → 导出；入口点表 | 由源码的 export 派生 |
 | [tests.json](./tests.json) | 实测计数：测试数、通过数、跳过数、失败数，以及产生它的命令 | **完全生成**：`npm run docs:tests` 真实跑 `npm test` 得到 |
-| [tools.md](./tools.md) | 37 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js`，正文小节手写 |
+| [tools.md](./tools.md) | 38 个工具：用途、action、每个参数的类型/必填/取值/说明、返回、配置、源码 | 参数解析自 `lib/tools/*.js`，正文小节手写 |
 | [../README.md](../README.md) | 装上能做什么：按重要性排序的功能、安装、配置、安全、性能、验证 | 计数、工具行、验证表由源码派生，散文手工维护 |
 | [../README.zh.md](../README.zh.md) | 装上能做什么：按重要性排序的功能、安装、配置、安全、性能、验证 | 计数、工具行、验证表由源码派生，散文手工维护 |
 | [../CHANGELOG.md](../CHANGELOG.md) | 每个版本改了什么，含未发布条目 | 手工维护，版本必须与 `package.json` 一致 |

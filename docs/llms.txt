@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-> Hyprland computer-use plugin for DeepSeek Harness. **37 tools**, no keybinds, Linux only.
+> Hyprland computer-use plugin for DeepSeek Harness. **38 tools**, no keybinds, Linux only.
 > This is the entry point for an assistant: every answer starts here, then one file.
 
 ## 30-second orientation
@@ -25,7 +25,7 @@ Only `grim`, `slurp` and the clipboard helpers (\`wl-copy\`/\`wl-paste\`) are sp
 It refuses to load where Hyprland is not the compositor, and the bundle declares
 `dsh.bundle.platforms: ["linux"]`.
 
-## The 37 tools
+## The 38 tools
 
 Grouped by what they answer. Every tool name is a link into [docs/tools.md](docs/tools.md).
 
@@ -165,6 +165,7 @@ controls always need `confirm: true`, and browser writes always verify.
 | [`hypr_http`](docs/tools.md#hypr_http) | 3 | Send HTTP to a target that is not a browser page, and run a credential list against it. |
 | [`hypr_audio`](docs/tools.md#hypr_audio) | 2 | Record from the microphone. |
 | [`hypr_camera`](docs/tools.md#hypr_camera) | 6 | Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval. |
+| [`hypr_send`](docs/tools.md#hypr_send) | 3 | Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n |
 
 ## Rules an assistant should keep
 

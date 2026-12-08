@@ -4,14 +4,14 @@
 
 [![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/libregml/dsh-hyprland)
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-37-informational?style=flat-square)](#capabilities)
+[![Tools](https://img.shields.io/badge/TOOLS-38-informational?style=flat-square)](#capabilities)
 [![Tests](https://img.shields.io/badge/TESTS-682%20passing-success?style=flat-square)](#verification)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 Reads the screen as **text and elements** instead of pixels, clicks by **element identity** instead of
 coordinates, drives **the page inside Firefox** over WebDriver BiDi, and refuses a destructive control
-before the pointer moves. 37 tools, no keybindings required, no side effects on your desktop config.
+before the pointer moves. 38 tools, no keybindings required, no side effects on your desktop config.
 
 ---
 
@@ -20,7 +20,7 @@ before the pointer moves. 37 tools, no keybindings required, no side effects on 
 The core is one loop: **read the screen, act on what you read, verify it landed**. Everything else is
 ordered by how soon that loop needs it.
 
-All 37 tools, every action counted from the source. Nothing here is aspirational: each row names what the
+All 38 tools, every action counted from the source. Nothing here is aspirational: each row names what the
 action actually does, and the ones that cannot work say so.
 
 ### 1. Read the screen
@@ -152,7 +152,7 @@ guess at the first one.
 | `hypr_exec` | `run` `notify` `open` `force_renderer_reload` `force_idle` `release_input_capture` `no_op` (7) | Launch through the compositor (window rules apply) or push a notification; `open` hands a file, a directory or an `http`/`https`/`mailto`/`tel` URL to `xdg-open`, and **`javascript:`, `data:`, `file:` and an unknown scheme are `BLOCKED`** before anything runs |
 | `hypr_bar` | `status` `toggle` `reload` (3) | Reads bar layers and module labels; hiding and reloading is signal-driven |
 | `hypr_lock` | `status` `lock` `clear` (3) | `clear` only clears a **crashed** lockscreen, never a live one |
-| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` `has-image` `get-image` `set-image` (9) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
+| `hypr_clipboard` | `get` `set` `paste` `history` `decode` `types` `has-image` `get-image` `set-image` `has-files` `get-files` `set-files` (12) | The Wayland clipboard and cliphist history; `paste` holds the clipboard until the client has read it |
 
 ### 13. Input devices
 
@@ -170,6 +170,29 @@ guess at the first one.
 - **A capture with nothing published is `count:0`**, which is an answer and not a failure: nobody touching the keyboard is the ordinary case.
 - **A reader that is cancelled answers `stopped:"aborted"` and keeps what it collected**, rather than throwing.
 - **Only a press matches `until`**: awaiting the release reports the hotkey after the person let go.
+
+### 13c. Sending files to a chat client
+
+`hypr_send` does what a person does by hand, in one call: **copy the file in a file manager**
+(which leaves `text/uri-list` on the clipboard), **click the chat window**, **press Ctrl+V**.
+
+| Action | What it does |
+| --- | --- |
+| `files` | The whole path: put the file list on the clipboard, focus the chat window, press Ctrl+V into it, and read the clipboard back |
+| `windows` | The chat windows that are open, by class or title (WeChat answers class `wechat`, title `Weixin`) |
+| `dry-run` | The three steps and the window, without touching anything |
+
+- **A file list, never a path as text**: the payload is `text/uri-list`, one CRLF terminated
+  `file://` URI per file. A path typed into the message field is sent as **words**.
+- **A space and a Chinese name are percent encoded** (`file:///tmp/%E6%B5%8B%E8%AF%95%20...`),
+  because an unescaped space makes a client stop at the space.
+- **A missing file is refused BEFORE the clipboard changes**, so nothing is pasted with one
+  file silently missing.
+- **The selection stays by default**, as a file manager's copy does; `paste_once:true` serves one
+  paste and exits, so an empty clipboard afterwards is the confirmation that the paste happened.
+- **The send itself is never claimed**: no chat client reports it to this layer, so what is
+  proven is the clipboard (measured: `wl-paste --type text/uri-list` holds the list byte for
+  byte, and the paste leaves it unchanged).
 
 ### 14. HTTP to a target that is not a page
 
@@ -211,13 +234,13 @@ one is a `hl.dsp` entry that Hyprland itself exposes, so a model can reach the s
 
 > **Hyprland only.** The package declares `dsh.bundle.platforms: ["linux"]`, so a non-Linux host refuses
 > the bundle outright; on a Linux desktop without Hyprland the plugin refuses to load with one clear message
-> instead of registering 37 tools that can only fail.
+> instead of registering 38 tools that can only fail.
 
 ```bash
 dsh plugin --profile web add dsh-hyprland
 ```
 
-Restart `dsh web`. The 37 tools and the `hyprland-control` skill appear in every new session.
+Restart `dsh web`. The 38 tools and the `hyprland-control` skill appear in every new session.
 
 **Requirements**
 
@@ -355,6 +378,7 @@ windows and a real Firefox.
 | `npm run verify:devices` | **148** checks over the camera, microphone, input devices, USB style battery health, clipboard images, recording and session restore |
 | `npm run verify:devices:guards` | **53** checks over the argument and device guards (a null entry, an impossible size, `"null"`, a negative capacity, a cancelled call) |
 | `npm run verify:devices:stress` | **111** checks: every device action through the tool layer, with concurrency, repeated calls and descriptor accounting |
+| `hypr_send` | `files` `windows` `dry-run` (3) | Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n |
 
 `scripts/*-verify.mjs` that change the desktop need `--yes`; without it they refuse instead of touching it.
 
@@ -370,7 +394,7 @@ lib/a11y/      resident AT-SPI bridge (python), typelib load, sessions, actions,
 lib/browser/   Firefox Remote Agent: BiDi transport, page session, DOM helper, sessionstore, enable
 lib/safety/    destructive-action and bulk-select classification
 lib/desktop/   domain capabilities: act, keys, shell, capture, look, overview, pixel, tray
-lib/tools/     the 37 tool definitions
+lib/tools/     the 38 tool definitions
 lib/read.js    cross-domain read model (DOM first, AT-SPI fallback)
 lib/service.js composition root · lib/index.js plugin entry
 ```

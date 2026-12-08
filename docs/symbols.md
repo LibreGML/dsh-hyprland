@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **693** 个导出，来自 **119** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **703** 个导出，来自 **121** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -167,6 +167,7 @@
 | `createPixelTool` | `lib/tools/pixel.js` |
 | `createReadTool` | `lib/tools/read.js` |
 | `createRecordTool` | `lib/tools/record.js` |
+| `createSendTool` | `lib/tools/send.js` |
 | `createSnapshotTool` | `lib/tools/snapshot.js` |
 | `createStateTool` | `lib/tools/state.js` |
 | `createSystemTool` | `lib/tools/system.js` |
@@ -267,10 +268,13 @@
 | `fileSize` | `lib/desktop/record.js` |
 | `fileSize` | `lib/media/audio.js` |
 | `fileSize` | `lib/media/camera.js` |
+| `fileUri` | `lib/core/clipboard.js` |
+| `fileUriList` | `lib/core/clipboard.js` |
 | `FILL_SOURCE` | `lib/browser/dom.js` |
 | `filterEvents` | `lib/input/evdev.js` |
 | `filterFilter` | `lib/media/camera.js` |
 | `filterWindows` | `lib/hypr/state.js` |
+| `findChatWindows` | `lib/desktop/send-files.js` |
 | `findLauncher` | `lib/desktop/act.js` |
 | `findProcesses` | `lib/a11y/session.js` |
 | `findProfile` | `lib/browser/sessionstore.js` |
@@ -290,6 +294,7 @@
 | `guard` | `lib/tools/helpers.js` |
 | `hasHyprland` | `lib/index.js` |
 | `hasProgram` | `lib/core/dependency.js` |
+| `hasUriList` | `lib/core/clipboard.js` |
 | `hasVerdict` | `lib/browser/brute.js` |
 | `headerValue` | `lib/browser/http.js` |
 | `HELP` | `lib/help.js` |
@@ -441,6 +446,7 @@
 | `parseStatusMatcher` | `lib/browser/brute.js` |
 | `parseTarget` | `lib/browser/http.js` |
 | `parseUpowerInfo` | `lib/system/upower.js` |
+| `parseUriList` | `lib/core/clipboard.js` |
 | `parseV4L2Controls` | `lib/media/camera.js` |
 | `parseV4L2Formats` | `lib/media/camera.js` |
 | `parseWpctlInspect` | `lib/desktop/audio.js` |
@@ -491,6 +497,7 @@
 | `readCacheSource` | `lib/browser/rdp-storage.js` |
 | `readCertificates` | `lib/browser/firefox.js` |
 | `readClipboard` | `lib/hypr/text.js` |
+| `readClipboardFiles` | `lib/core/clipboard.js` |
 | `readClipboardHistory` | `lib/core/clipboard.js` |
 | `readClipboardImage` | `lib/core/clipboard.js` |
 | `readConfigErrors` | `lib/hypr/state.js` |
@@ -513,6 +520,7 @@
 | `readMonitors` | `lib/hypr/state.js` |
 | `readOption` | `lib/hypr/state.js` |
 | `readPages` | `lib/browser/history.js` |
+| `readPasteVerdict` | `lib/desktop/send-files.js` |
 | `readPermissions` | `lib/browser/firefox.js` |
 | `readPlugins` | `lib/hypr/state.js` |
 | `readPrefs` | `lib/browser/firefox.js` |
@@ -596,6 +604,7 @@
 | `scrollTo` | `lib/a11y/actions.js` |
 | `select` | `lib/a11y/actions.js` |
 | `SELECTOR_HELP` | `lib/help.js` |
+| `sendFiles` | `lib/desktop/send-files.js` |
 | `sendRequest` | `lib/browser/http.js` |
 | `SERVER_INFO_KEY` | `lib/mcp/server.js` |
 | `serverVersion` | `lib/mcp/server.js` |
@@ -692,6 +701,7 @@
 | `wrapDispatch` | `lib/hypr/lua.js` |
 | `writeBind` | `lib/hypr/rules.js` |
 | `writeClipboard` | `lib/hypr/text.js` |
+| `writeClipboardFiles` | `lib/core/clipboard.js` |
 | `writeClipboardImage` | `lib/core/clipboard.js` |
 | `writeLayerRule` | `lib/hypr/rules.js` |
 | `writeMonitorRule` | `lib/hypr/rules.js` |
@@ -733,7 +743,7 @@
 - `lib/core/action-log.js` → `ActionLog` `snapshotPage` `snapshotContext`
 - `lib/core/app-stack.js` → `STACK` `CHANNEL` `stackOf` `channelReadsTree` `channelHint`
 - `lib/core/change-feed.js` → `ChangeFeed`
-- `lib/core/clipboard.js` → `MAX_IMAGE_BYTES` `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` `sniffImage` `plausibleSize` `clipboardHasImage` `readClipboardImage` `writeClipboardImage` `clipboardImageDir` `putCaptureOnClipboard`
+- `lib/core/clipboard.js` → `MAX_IMAGE_BYTES` `clipboardTypes` `historyAvailable` `readClipboardHistory` `decodeClipboardEntry` `sniffImage` `plausibleSize` `clipboardHasImage` `readClipboardImage` `writeClipboardImage` `fileUri` `fileUriList` `hasUriList` `parseUriList` `writeClipboardFiles` `readClipboardFiles` `clipboardImageDir` `putCaptureOnClipboard`
 - `lib/core/config.js` → `DEFAULT_MAX_CAPTURE_BYTES` `normalizeConfig` `Config` `resolveRuntimeRoot` `cacheDir` `captureDir`
 - `lib/core/dependency.js` → `DEPENDENCIES` `dependencyMessage` `failMissing` `hasProgram` `missingDependencies`
 - `lib/core/device-note.js` → `noteDeviceState` `knownDeviceState` `knownDevices`
@@ -750,6 +760,7 @@
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
 - `lib/desktop/record.js` → `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` `compositeSupport` `startComposite`
+- `lib/desktop/send-files.js` → `findChatWindows` `readPasteVerdict` `sendFiles`
 - `lib/desktop/session-restore.js` → `parseCmdline` `shouldRelaunch` `captureApps` `isRunning` `restoreApps` `waitForWindows` `requireApps`
 - `lib/desktop/shell.js` → `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession`
 - `lib/desktop/snapshot.js` → `SNAPSHOT_VERSION` `captureState` `matchWindow` `diff` `validateSnapshot`
@@ -812,6 +823,7 @@
 - `lib/tools/read.js` → `createReadTool`
 - `lib/tools/record.js` → `createRecordTool`
 - `lib/tools/registry.js` → `TOOL_FACTORIES` `createTools`
+- `lib/tools/send.js` → `createSendTool`
 - `lib/tools/snapshot.js` → `ACTIONS` `DESCRIPTION` `snapshotDirectory` `createSnapshotTool`
 - `lib/tools/state.js` → `createStateTool`
 - `lib/tools/system.js` → `ACTIONS` `DESCRIPTION` `createSystemTool`

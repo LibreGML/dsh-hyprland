@@ -1,6 +1,6 @@
 # 工具参考
 
-> 37 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
+> 38 个工具，每个工具：**用途 → action → 参数 → 返回 → 默认与拦截 → 源码**。
 > 参数取自 `lib/tools/*.js` 的 `toolParameters`，默认值取自 `lib/core/config.js`，两者不一致时以代码为准。
 > 机器可读：[index.json](./index.json)；错误码：[errors.md](./errors.md)。
 
@@ -17,7 +17,7 @@
 | [`hypr_browser`](#hypr_browser) | 25 | 23 | `lib/tools/browser.js` |
 | [`hypr_camera`](#hypr_camera) | 6 | 16 | `lib/tools/camera.js` |
 | [`hypr_capture`](#hypr_capture) | — | 12 | `lib/tools/capture.js` |
-| [`hypr_clipboard`](#hypr_clipboard) | 9 | 9 | `lib/tools/clipboard.js` |
+| [`hypr_clipboard`](#hypr_clipboard) | 12 | 11 | `lib/tools/clipboard.js` |
 | [`hypr_config`](#hypr_config) | 13 | 13 | `lib/tools/config.js` |
 | [`hypr_devtools`](#hypr_devtools) | 16 | 65 | `lib/tools/devtools.js` |
 | [`hypr_dom`](#hypr_dom) | 7 | 10 | `lib/tools/dom.js` |
@@ -38,6 +38,7 @@
 | [`hypr_pixel`](#hypr_pixel) | — | 5 | `lib/tools/pixel.js` |
 | [`hypr_read`](#hypr_read) | — | 11 | `lib/tools/read.js` |
 | [`hypr_record`](#hypr_record) | 3 | 14 | `lib/tools/record.js` |
+| [`hypr_send`](#hypr_send) | 3 | 5 | `lib/tools/send.js` |
 | [`hypr_snapshot`](#hypr_snapshot) | 5 | 6 | `lib/tools/snapshot.js` |
 | [`hypr_state`](#hypr_state) | — | 4 | `lib/tools/state.js` |
 | [`hypr_system`](#hypr_system) | 8 | 4 | `lib/tools/system.js` |
@@ -410,14 +411,14 @@
 ## `hypr_clipboard`
 
 - **用途**：Read or write the Wayland text clipboard.
-- **action**：`get` `set` `paste` `history` `decode` `types` `has-image` `get-image` `set-image`
+- **action**：`get` `set` `paste` `history` `decode` `types` `has-image` `get-image` `set-image` `has-files` `get-files` `set-files`
 - **返回**：{ text } / { entries[] } / { types[] } / { decoded }
 - **相关配置**：—
 - **源码**：`lib/tools/clipboard.js`
 
 | 参数 | 类型 | 必填 | 取值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `action` | string | 是 | `get` `set` `paste` `history` `decode` `types` …(9) |  |
+| `action` | string | 是 | `get` `set` `paste` `history` `decode` `types` …(12) |  |
 | `text` | string | — | — | Text for set/paste. |
 | `window` | string | — | — | Window selector for paste (default focused window). |
 | `limit` | integer | — | — | Maximum characters returned by get (default 4000). |
@@ -426,6 +427,8 @@
 | `primary` | boolean | — | — | Read or write the PRIMARY selection instead of the clipboard. |
 | `path` | string | — | — | get-image: where to write the file; set-image: the image file to put on the clipboard. |
 | `save` | boolean | — | — | get-image: keep the file in the plugin cache (default true); false writes to the temporary directory. |
+| `paths` | array | — | — | set-files: the files to put on the clipboard as text/uri-list, the way a file manager copy leaves them. |
+| `paste_once` | boolean | — | — | set-files: serve one paste and exit (default false, the way a file manager copy keeps the selection). A one-shot list is told apart by the clipboard being empty after the paste. |
 
 ## `hypr_config`
 
@@ -1111,3 +1114,16 @@ and the rest are still placed, one dispatch at a time.
 | `path` | string | — | — | Also write to this absolute path (photo and record). |
 | `save` | boolean | — | — | Keep a copy in the plugin cache (default true). |
 | `to_clipboard` | boolean | — | — | photo: put the image on the clipboard as PNG after taking it. |
+
+## `hypr_send`
+
+- **用途**：Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n
+- **action**：`files` `windows` `dry-run`
+
+| 参数 | 类型 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `action` | string | 是 | `files` `windows` `dry-run` |  |
+| `paths` | array | — | — | files/dry-run: the files to send, absolute or relative to the plugin working directory. |
+| `window` | string | — | — | Window selector to narrow the chat window by class or title (default the WeChat window). |
+| `paste_once` | boolean | — | — | files: serve one paste and exit (default false, as a file manager copy keeps the selection). |
+| `settle_ms` | integer | — | — | files: how long to wait after the paste before reading the clipboard (default 600, 200-10000). |

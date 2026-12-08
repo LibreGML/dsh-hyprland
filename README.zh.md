@@ -3,13 +3,13 @@
 **面向 DeepSeek Harness 的 Hyprland 电脑操作插件。**
 
 [![License: GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-blue?style=flat-square)](LICENSE)
-[![Tools](https://img.shields.io/badge/TOOLS-37-informational?style=flat-square)](#功能)
+[![Tools](https://img.shields.io/badge/TOOLS-38-informational?style=flat-square)](#功能)
 [![Tests](https://img.shields.io/badge/TESTS-682%20passing-success?style=flat-square)](#验证)
 [![Hyprland](https://img.shields.io/badge/HYPRLAND-0.57%2B-7aa2f7?style=flat-square)](https://hyprland.org)
 [![Node](https://img.shields.io/badge/NODE-%E2%89%A522-339933?style=flat-square)](https://nodejs.org)
 
 把屏幕读成**文字与元素**而不是像素，按**元素身份**点击而不是坐标，通过 WebDriver BiDi 直接驱动
-**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。37 个工具，不依赖任何快捷键，不改动你的桌面配置。
+**Firefox 里的页面**，并在指针移动之前拒绝破坏性控件。38 个工具，不依赖任何快捷键，不改动你的桌面配置。
 
 ---
 
@@ -17,7 +17,7 @@
 
 核心只有一个循环：**读屏、对读到的内容动手、再验证是否真的生效**。其余工具按它多久会用到排序。
 
-37 个工具、每个 action 都是从源码数出来的。这里没有吹的东西：每一行都写清这个 action 真的做什么，
+38 个工具、每个 action 都是从源码数出来的。这里没有吹的东西：每一行都写清这个 action 真的做什么，
 做不到的会明说做不到。
 
 ### 1. 读屏
@@ -165,6 +165,27 @@ undefined，`about:` 页面也没法远程跳过去。每个数据库都**先复
 - **被取消的读取报 `stopped:"aborted"` 并保留已收集的事件**，而不是抛错。
 - **只有按下才命中 `until`**：等松开就等于在人松手之后才报热键。
 
+### 13c. 给聊天工具发文件
+
+`hypr_send` 一次调用做完人手工做的事：**在文件管理器里复制文件**（剪贴板上留下 `text/uri-list`）、
+**点一下聊天窗口**、**按 Ctrl+V**。
+
+| action | 做什么 |
+| --- | --- |
+| `files` | 全路径：把文件列表放到剪贴板、聚焦聊天窗口、往里按 Ctrl+V，并把剪贴板读回 |
+| `windows` | 当前打开的聊天窗口，按 class 或 title 找（微信是 class `wechat`、title `Weixin`）|
+| `dry-run` | 只报三个步骤和窗口，什么都不动 |
+
+- **放的是文件列表，不是一段路径文字**：载荷是 `text/uri-list`，一个文件一行、CRLF 结尾的
+  `file://` URI。往输入框里打一段路径，发出去的是**文字**。
+- **空格和中文名会百分号编码**（`file:///tmp/%E6%B5%8B%E8%AF%95%20...`），因为没转义的空格
+  会让客户端在空格处停住。
+- **缺失的文件在剪贴板变化之前就拒绝**，不会出现少了一个文件却没提示的粘贴。
+- **默认保持选区**，和文件管理器的复制一样；`paste_once:true` 只服务一次粘贴就退出，之后剪贴板
+  为空就是粘贴真的发生了的确认。
+- **从不声称已发送**：没有聊天客户端会把这个报告给本层，所以能证明的是剪贴板（实测
+  `wl-paste --type text/uri-list` 字节级一致，粘贴后它不变或为空）。
+
 ### 14. 对不是页面的目标发 HTTP
 
 | 工具 | action | 说明 |
@@ -207,7 +228,7 @@ undefined，`about:` 页面也没法远程跳过去。每个数据库都**先复
 dsh plugin --profile web add dsh-hyprland
 ```
 
-重启 `dsh web` 后，每个新会话都会出现这 37 个工具与 `hyprland-control` 技能。
+重启 `dsh web` 后，每个新会话都会出现这 38 个工具与 `hyprland-control` 技能。
 
 **环境要求**
 
@@ -341,6 +362,7 @@ hyprland:
 | `npm run verify:devices` | **148** 项：摄像头、麦克风、输入设备、类 USB 电池健康、剪贴板图像、录制、会话恢复 |
 | `npm run verify:devices:guards` | **53** 项：参数与设备守卫（null 项、不可能的尺寸、`"null"`、负容量、被取消的调用）|
 | `npm run verify:devices:stress` | **111** 项：每个设备 action 都走工具层，含并发、重复调用和描述符统计 |
+| `hypr_send` | `files` `windows` `dry-run` (3) | Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n |
 
 `scripts/*-verify.mjs` 里会改动桌面的脚本需要 `--yes`；不带就拒绝执行，不碰你的桌面。
 
@@ -354,7 +376,7 @@ lib/a11y/      常驻 AT-SPI 桥（python）、会话、动作
 lib/browser/   Firefox Remote Agent：BiDi 传输、页面会话、DOM 助手、sessionstore、启用
 lib/safety/    危险动作与批量选择分类
 lib/desktop/   领域能力：act、keys、shell、capture、look、overview、pixel
-lib/tools/     37 个工具定义
+lib/tools/     38 个工具定义
 lib/read.js    跨域读模型（DOM 优先、AT-SPI 兜底）
 lib/service.js 组合根 · lib/index.js 插件入口
 ```

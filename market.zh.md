@@ -1,6 +1,6 @@
 # dsh-hyprland
 
-**37 个工具，像坐在电脑前的人一样驱动 Hyprland**——不用快捷键就能读屏、按元素身份点击、注入真实的指针和
+**38 个工具，像坐在电脑前的人一样驱动 Hyprland**——不用快捷键就能读屏、按元素身份点击、注入真实的指针和
 键盘输入、录屏、切换音频设备、驱动 Firefox 页面、**读整个 Firefox profile（当前标签页、表单历史、Cookie）**、
 排列窗口、采样像素，并在点击之前拦住危险按钮。
 
@@ -165,6 +165,7 @@ Firefox **不会**把这些交给页面——content context 里 `window.Places`
 - **`hypr_http`**——3 个 action：Send HTTP to a target that is not a browser page, and run a credential list against it.
 - **`hypr_audio`**——2 个 action：Record from the microphone.
 - **`hypr_camera`**——6 个 action：Drive the camera: "list" shows every video device, "info" shows the formats and sizes one device answers, "controls" shows the writable settings (brightness, contrast, white balance), "photo" takes one image, "record" records a bounded video, and "burst" takes several images at an interval.
+- **`hypr_send`**——3 个 action：Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n
   **遇到不熟的 dispatcher 先问它，不要猜。**
 
 ## 环境要求
