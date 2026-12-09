@@ -6,20 +6,24 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from '../lib/index.js'
 import { DEPENDENCIES } from '../lib/core/dependency.js'
+import { normalizeConfig } from '../lib/core/config.js'
+import { HyprlandService } from '../lib/service.js'
+import { createTools } from '../lib/tools/registry.js'
 
 // A PATH with nothing on it: every program is missing, which is the case this
 // has to report clearly instead of pretending the desktop is empty.
 const empty = mkdtempSync(join(tmpdir(), 'dsh-nodeps-'))
-const tools = new Map()
 const disposers = []
 const original = process.env.PATH
 process.env.PATH = empty
-apply(
-  { logger: { info() {}, warn() {} }, tools: { register: (d) => tools.set(d.name, d) }, inject: () => ({ dispose() {} }), effect: (factory) => { const dispose = factory(); if (typeof dispose === 'function') disposers.push(dispose); return { dispose: () => {} } }, attachments: undefined, llm: undefined },
-  { instance: '', viewer: { enabled: false } },
-)
+// The tools are built from the FACTORY TABLE, not through apply(): apply refuses
+// to mount where no Hyprland instance is reachable, and reporting a missing
+// program does not need a session — it reads PATH. A checkout in CI is exactly
+// the machine this has to work on.
+const service = new HyprlandService({ config: normalizeConfig({}), log: () => {} })
+disposers.push(() => service.dispose())
+const tools = new Map(createTools({ service, llm: null, config: normalizeConfig({}) }).map((tool) => [tool.name, tool]))
 
 test.after(async () => {
   // The plugin registers the service through effect so it can be disposed: a

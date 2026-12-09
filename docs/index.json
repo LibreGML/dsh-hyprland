@@ -889,8 +889,12 @@
    "layer": "desktop",
    "purpose": "dsh-hyprland/desktop/send-files",
    "exports": [
+    "isChatWindow",
     "findChatWindows",
     "readPasteVerdict",
+    "isLockedLabels",
+    "readOpenChat",
+    "messageFieldPoint",
     "sendFiles"
    ],
    "imports": [
@@ -6056,7 +6060,7 @@
   },
   {
    "name": "hypr_send",
-   "description": "Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:\"files\"` does the whole path and reports which steps ran.`action:\"windows\"` lists the chat windows that are open, by class or title.`action:\"dry-run\"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\\n",
+   "description": "Send files to a chat client the way a person does it by hand:put the file list on the clipboard through a GTK4 `Gdk.FileList` provider (what afile manager copy leaves; `wl-copy` is the fallback, and a client pastes that as words),focus the chat window, and press Ctrl+V into it.`action:\"files\"` does the whole path and reports which steps ran.`action:\"windows\"` lists the chat windows that are open, by class or title.`action:\"dry-run\"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.The RECIPIENT cannot be chosen: the window title is always the application, never thechat name, so the file goes to whatever conversation is on screen (measured: a filewent into a group chat that happened to be open). `openChat` reports the labels theclient publishes, and `note` says so. A locked client is refused (best-effort).\\n",
    "params": [
     {
      "name": "action",
@@ -6853,8 +6857,8 @@
    "roundtrip-verify": 11
   },
   "tests": {
-   "tests": 685,
-   "pass": 683,
+   "tests": 697,
+   "pass": 695,
    "fail": 0,
    "skipped": 2
   }

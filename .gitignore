@@ -1,15 +1,65 @@
+# What this repository does NOT carry, and why each line is here.
+#
+# The rule for every entry: it is produced by a tool (install, run, build, test,
+# editor) rather than written by a maintainer, or it is local state that differs
+# per machine. A file a maintainer writes belongs in git even when it is small, and
+# anything the package needs at RUNTIME is excluded here only because .npmignore
+# or package.json `files` ships it anyway.
+
+# --- Dependencies: installed by npm, never part of the source ----------------
 node_modules/
-*.log
-.cache/
+.npm/
+
+# --- Reference clones of the projects this plugin drives ---------------------
+# Upstream sources read while implementing; they are fetched on demand with
+# scripts/fetch-ecosystem.sh and are never shipped in the package.
 docs/ecosystem/
 docs/wiki/
-__pycache__/
-*.pyc
+
+# --- Run and build output --------------------------------------------------
+*.log
 *.tgz
-.DS_Store
-*.swp
+.cache/
+*.tsbuildinfo
+
+# --- Test and development scratch ------------------------------------------
+# Written by the suites and by throwaway probes; every one is recreated.
 test/tmp/
+tmp/
+.tmp/
 .fuzz/
 .factcheck/
 .scratch/
-.tmp/
+coverage/
+.nyc_output/
+
+# --- Python bytecode -------------------------------------------------------
+# The AT-SPI bridge and the clipboard helper are Python; the interpreter writes
+# these next to the source on first run.
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- Local environment and credentials -------------------------------------
+# A token, a registry credential or a certificate is never part of the source.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.npmrc
+
+# --- Editor and operating-system files -------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# --- Patch and merge residue -----------------------------------------------
+# A conflict leaves these behind; the resolved file is the source of truth.
+*.orig
+*.rej

@@ -1,9 +1,14 @@
 import { normalizeConfig } from '../../lib/core/config.js'
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { HyprlandService } from '../../lib/service.js'
 import { createTools } from '../../lib/tools/registry.js'
 
-const config = normalizeConfig({ snapshot: { dir: '/home/tzgml/Mycode/dsh-hyprland/.fuzz/snaps', max: 3 } })
+// The snapshot store is written next to the suite, not at a checkout path this
+// machine happens to have: a hard-coded one wrote into another user's tree (and
+// failed outright anywhere else).
+const SNAPS = fileURLToPath(new URL('../../.fuzz/snaps', import.meta.url))
+const config = normalizeConfig({ snapshot: { dir: SNAPS, max: 3 } })
 const service = new HyprlandService({ config, env: process.env, log: () => {} })
 const tools = new Map(createTools({ service, llm: null, config }).map((t) => [t.name, t]))
 const exec = { signal: new AbortController().signal, agent: null }

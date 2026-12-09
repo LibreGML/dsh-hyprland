@@ -167,7 +167,7 @@ undefined，`about:` 页面也没法远程跳过去。每个数据库都**先复
 
 ### 13c. 给聊天工具发文件
 
-`hypr_send` 一次调用做完人手工做的事：**在文件管理器里复制文件**（剪贴板上留下 `text/uri-list`）、
+`hypr_send` 一次调用做完人手工做的事：**像文件管理器复制那样把文件列表放到剪贴板**、
 **点一下聊天窗口**、**按 Ctrl+V**。
 
 | action | 做什么 |
@@ -176,15 +176,34 @@ undefined，`about:` 页面也没法远程跳过去。每个数据库都**先复
 | `windows` | 当前打开的聊天窗口，按 class 或 title 找（微信是 class `wechat`、title `Weixin`）|
 | `dry-run` | 只报三个步骤和窗口，什么都不动 |
 
-- **放的是文件列表，不是一段路径文字**：载荷是 `text/uri-list`，一个文件一行、CRLF 结尾的
-  `file://` URI。往输入框里打一段路径，发出去的是**文字**。
+- **走 GTK4 的 `Gdk.FileList` provider，不能只用 `text/uri-list`**：`wl-copy` 会同时宣告
+  `text/plain`（同样的字节），微信 Linux 客户端读到的就是这段文字，把 URI **当消息文字**粘进输入框
+  （实测）；换成文件管理器那种 provider 之后，同一个客户端显示的是**文件卡片**（实测）。
+  没有 `python3-gi` 的机器回退到 `wl-copy`。
 - **空格和中文名会百分号编码**（`file:///tmp/%E6%B5%8B%E8%AF%95%20...`），因为没转义的空格
   会让客户端在空格处停住。
 - **缺失的文件在剪贴板变化之前就拒绝**，不会出现少了一个文件却没提示的粘贴。
-- **默认保持选区**，和文件管理器的复制一样；`paste_once:true` 只服务一次粘贴就退出，之后剪贴板
-  为空就是粘贴真的发生了的确认。
+- **`paste_once:true` 走 `wl-copy`**：provider 会把列表一直保持到被替换，所以一次性请求交给
+  回退路径，而不是交一个永远不会自动清空的列表。
 - **从不声称已发送**：没有聊天客户端会把这个报告给本层，所以能证明的是剪贴板（实测
   `wl-paste --type text/uri-list` 字节级一致，粘贴后它不变或为空）。
+- **home 之外的文件会列进 `outsideHome`**：微信对 `/tmp` 里的文件**不保证**成卡片——同一份
+  文件、同一个 provider，一次按**路径文字**粘贴、另一次是文件卡片（两次都实测到），所以
+  `/tmp` 路径测的是剪贴板、不是发送。要稳定发送，把文件放在 `$HOME` 下。
+- **聊天客户端自己的内嵌 WebView 不是聊天窗口**：微信的 `com.tencent.wechatappex` 窗口标题也是
+  `WeChat`，粘贴落进了那个搜索页而聊天输入框仍是空的（实测）；按 class 判定，并且 class 就是
+  客户端的窗口排在最前。
+- **窗口焦点不等于输入框焦点**：粘贴前先点输入框（窗口高度 92% 处）并等 300ms；不点的时候粘贴完全
+  落空，而调用仍会报成功（实测）。指针的归一化基准是 `layoutBox()`，不是窗口自身几何——传窗口几何会把
+  点击送到别处。
+- **按键派发的选择器要先解析**：`send_shortcut` 收原始 `class:wechat` 答 ok:true 却不粘贴，经
+  `windowSelector()` 解析成 `address:0x...` 后才落（实测）。
+- **只粘贴一次**：客户端拿到列表后仍留在剪贴板，重试会粘第二份（实测）。
+- **不能指定收件人**：窗口标题永远是 `Weixin`，不是会话名，所以这一层**无法选择**聊天——
+  文件进的是屏幕上**当前打开的那个**。实测停在群聊时贴进了群、停在私聊时贴进了私聊。结果里的
+  `openChat` 是客户端自己报的标签，`note` 会说明这一点。
+- **客户端锁屏时会拒绝（best-effort）**：标签里出现 `is locked` 就以 `NOT_SUPPORTED` 拒绝。
+  a11y 树没刷新时会报上一次的状态，所以这条不做保证；读不到树时也不做判断。
 
 ### 14. 对不是页面的目标发 HTTP
 
@@ -239,6 +258,7 @@ dsh plugin --profile web add dsh-hyprland
 | `grim` | 截图 |
 | `wl-copy` / `wl-paste` | 剪贴板与非 ASCII 输入 |
 | `python3` + `gi.repository.Atspi` | 无障碍桥 |
+| `python3` + `gi.repository.Gtk 4.0` | `hypr_send` 的 GTK4 剪贴板 provider（缺它回退到 `wl-copy`，微信会把路径当文字粘） |
 | `ffmpeg` | `hypr_camera` 与 `hypr_audio`（拍照、录像、连拍、录音） |
 | `v4l2-ctl` | `hypr_camera` 的格式与可写参数（只有设备名和三种尺寸不需要它） |
 | `wpctl` | `hypr_audio sources`（录 wav / mp3 / opus 只需 ffmpeg） |
@@ -362,7 +382,7 @@ hyprland:
 | `npm run verify:devices` | **148** 项：摄像头、麦克风、输入设备、类 USB 电池健康、剪贴板图像、录制、会话恢复 |
 | `npm run verify:devices:guards` | **53** 项：参数与设备守卫（null 项、不可能的尺寸、`"null"`、负容量、被取消的调用）|
 | `npm run verify:devices:stress` | **111** 项：每个设备 action 都走工具层，含并发、重复调用和描述符统计 |
-| `hypr_send` | `files` `windows` `dry-run` (3) | Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n |
+| `hypr_send` | `files` `windows` `dry-run` (3) | Send files to a chat client the way a person does it by hand:put the file list on the clipboard through a GTK4 `Gdk.FileList` provider (what a file manager copy leaves; `wl-copy` is the fallback, and a client pastes that as words),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message. |
 
 `scripts/*-verify.mjs` 里会改动桌面的脚本需要 `--yes`；不带就拒绝执行，不碰你的桌面。
 

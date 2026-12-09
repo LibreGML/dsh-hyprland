@@ -1,22 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { apply } from '../lib/index.js'
-import { TOOL_FACTORIES } from '../lib/tools/registry.js'
+import { apply, hasHyprland } from '../lib/index.js'
+import { normalizeConfig } from '../lib/core/config.js'
+import { createTools, TOOL_FACTORIES } from '../lib/tools/registry.js'
 
-test('apply registers the full tool set with valid definitions', async () => {
-  const tools = new Map()
-  const disposers = []
-  const ctx = {
-    logger: { info: () => {}, warn: () => {} },
-    tools: { register: (definition) => { tools.set(definition.name, definition); return () => {} } },
-    inject: () => ({ dispose: () => {} }),
-    effect: (factory) => { const dispose = factory(); if (typeof dispose === 'function') disposers.push(dispose); return { dispose: () => {} } },
-    attachments: undefined,
-    llm: undefined,
-  }
-  apply(ctx, { instance: 'nonexistent', runtimeDir: '/nonexistent', viewer: { enabled: false } })
+// The definitions are built from the FACTORY TABLE, not through apply(): apply
+// refuses to mount where no Hyprland instance is reachable (that check is its own
+// test), so building the tools is what a machine without a session can still do —
+// and a checkout tested in CI is exactly that machine.
+const tools = new Map()
+for (const definition of createTools({ service: { config: normalizeConfig({}) }, llm: null, config: normalizeConfig({}) })) {
+  tools.set(definition.name, definition)
+}
+
+test('the factory table builds the full tool set with valid definitions', async () => {
   // The count is the registry's, not a number typed here: a tool added to the
-  // table is registered, and a factory that stopped being listed is caught.
+  // table is present, and a factory that stopped being listed is caught.
   assert.equal(tools.size, TOOL_FACTORIES.length)
   for (const definition of tools.values()) {
     assert.equal(typeof definition.name, 'string')
@@ -75,7 +74,26 @@ test('apply registers the full tool set with valid definitions', async () => {
     assert.equal(typeof tool.execute, "function")
     assert.equal(typeof tool.parameters, "object")
   }
-  for (const dispose of disposers) await dispose()
+})
+
+// apply() is the mount path, and it has its own gate: it refuses where no
+// Hyprland instance is reachable. That gate is tested in host.test.mjs, so this
+// test only runs where it can actually mount, and says why it skipped.
+test('apply registers every factory it is given', { skip: hasHyprland() === false ? 'no Hyprland session in this environment' : false }, () => {
+  const registered = new Map()
+  const disposers = []
+  const ctx = {
+    logger: { info: () => {}, warn: () => {} },
+    tools: { register: (definition) => { registered.set(definition.name, definition); return () => {} } },
+    inject: () => ({ dispose: () => {} }),
+    effect: (factory) => { const dispose = factory(); if (typeof dispose === 'function') disposers.push(dispose); return { dispose: () => {} } },
+    attachments: undefined,
+    llm: undefined,
+  }
+  apply(ctx, { viewer: { enabled: false } })
+  assert.equal(registered.size, TOOL_FACTORIES.length)
+  for (const definition of registered.values()) assert.equal(typeof definition.execute, 'function')
+  for (const dispose of disposers) dispose()
 })
 
 const TYPES = new Set(['object', 'array', 'string', 'number', 'integer', 'boolean', 'null'])

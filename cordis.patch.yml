@@ -3,7 +3,7 @@
 # this layer; rows here can be overridden by id in later layers.
 #
 # Configuration lives on this row. Every value is optional; defaults are
-# declared by the plugin's Config schema (lib/config.js). Example:
+# declared by the plugin's Config schema (lib/core/config.js). Example:
 #
 #   config:
 #     instance: ""              # Hyprland instance signature override

@@ -2,6 +2,182 @@
 
 本项目遵循语义化版本：`major` 改配置键名、参数语义或 `dsh.bundle`；`minor` 加工具或 action；`patch` 只修 bug。
 
+## 0.26.4
+
+别人 clone 或从 npm 安装能不能真的跑起来——实测后修掉 4 处只有本机能跑的地方。
+
+### 1. 测试里写死了本机绝对路径（最严重）
+
+```
+test/a11y-stack.test.mjs:  sys.path.insert(0, '/home/tzgml/Mycode/dsh-hyprland/lib/a11y')
+test/fuzz/tools-fuzz.test.mjs: snapshot dir 同样写死
+```
+
+两份都改成按文件自身位置推导（`fileURLToPath(new URL(...))`），在别的路径下也能跑。
+验证：把工作树复制到 `/tmp/portability-check` 后，全量 696 项照样通过。
+
+### 2. `python3` 不是登记的依赖
+
+无障碍桥和 GTK4 剪贴板 provider 都是 Python 进程，但 `DEPENDENCIES` 里没有 `python3`。
+缺它时报错不会告诉用户装什么。现已登记，并说明没有它时哪些能力仍可用。
+
+### 3. 安装说明漏了 GTK4 的 gi 绑定
+
+`hypr_send` 的 provider 需要 `gi.repository.Gtk 4.0`，缺它会**静默回退**到 `wl-copy`——
+而微信会把那条路径**当文字**粘进输入框。README 的依赖表已补上这一行。
+
+### 4. `apply` 忽略了配置里的 `runtimeDir`
+
+`apply` 用全局 `hasHyprland()` 判断，而配置里本就有 `runtimeDir`（还有 `resolveRuntimeRoot`
+负责解析）。结果是：用户把插件指向非默认路径时，**明明有会话也被拒绝加载**。现已按配置解析。
+
+### 5. `cordis.patch.yml` 指向不存在的文件
+
+注释里写 `lib/config.js`，实际是 `lib/core/config.js`。已修正，并全量扫描本项目文件里的
+`lib/*.js` 引用（0 处失效）。
+
+### 6. 3 项测试要求真实会话，CI 跑不过
+
+`hasHyprland sees the running compositor`、`apply registers every factory`、`dependency.test` 
+都要真实 Hyprland。现在：工具定义改由 `createTools` 直接构建（不连会话），需要会话的两项
+`skip` 并写明原因。无 Hyprland 下 `npm test` 现在 **697 项 / 693 通过 / 0 失败 / 4 跳过**。
+
+### 7. `.commit-msg.txt` 曾误提交进仓库
+
+Release 0.6.0 的提交消息被 `git add` 进仓库，已 `git rm` 并删除文件；`.gitignore` 一并重写。
+
+### 可移植性实测
+
+```
+复制工作树到另一个路径（3.9M，不含 1.5G ecosystem）
+  docs --check    通过
+  有 Hyprland     697 项 / 695 通过 / 0 失败 / 2 跳过
+  无 Hyprland     697 项 / 693 通过 / 0 失败 / 4 跳过（CI 场景）
+npm pack -> 干净项目 npm install -> require() 成功
+  导出: Config, apply, hasHyprland, inject, name
+  clipboard-files.py 与 MCP 入口都在，无 __pycache__
+```
+
+## 0.26.3
+
+继续实测，找出三个**上一轮没测到**的问题。
+
+### 1. 插件会把文件贴进「当前打开的那个聊天」
+
+这是最危险的一条。窗口标题永远是 `Weixin`，不是会话名，所以这一层**无法选择**会话：
+
+```
+实测：停在群聊「原神牛逼(6)」时调用，报告#1.txt 直接贴进了那个群
+实测：停在私聊「刘彻 10.28」时调用，同样贴进了私聊
+```
+
+结果里新增 `openChat`（客户端自己报的标签）与 `note` 明确说明这一点，避免调用方误以为能指定收件人。
+
+### 2. 客户端锁屏时会拒绝（best-effort）
+
+微信 Linux 版会锁定，`AT-SPI` 里能看到 `Weixin for Linux is locked.`。锁定时没有输入框，
+粘贴无处可落。现在标签里出现 `is locked` / `Unlock to Continue` 就以 `NOT_SUPPORTED` 拒绝。
+
+**这条是 best-effort，不是保证**：a11y 树没刷新时会报**上一次**的状态
+（实测：界面已经显示聊天，树里仍说 `locked`）。读不到树时不做判断——
+否则一台本来正常的机器会被无故拒绝。
+
+### 3. 微信会自己收进托盘，窗口随时可能消失
+
+实测中窗口多次消失（`hyprctl clients` 里只剩 firefox）。此时调用会正确报
+`NOT_SUPPORTED: no chat window is open`，并从托盘 `Show` 可恢复。
+
+### 4. `#` 和 `?` 在 URI 里没有编码
+
+`encodeURI` 不会编码这两个字符，但它们在**路径段**里是普通字符，RFC 3986 要求编码：
+不编码时严格客户端会在 `#` 处截断 URI，去找一个错误的名字。微信这次容忍了，
+但已修正为 `%23` / `%3F`，实测 `报告#1.txt` 仍能正常发送（09:45、09:49 两条记录）。
+
+### 顺带验证通过的
+
+- 无聊天窗口时拒绝并列出当前窗口。
+- 全量测试 696 项 / 694 通过 / 0 失败；验证脚本 35/35。
+
+### 仍然存在的限制（不是 bug，是设计边界）
+
+- 不能指定收件人：文件进哪个聊天取决于屏幕上开着哪个。
+- `hypr_send` 不会替你按 Send。
+- `/tmp` 下的文件不保证成卡片。
+
+## 0.26.2
+
+真机实测「粘贴 → 点 Send → 消息进聊天记录」全链路：修掉三个让粘贴**静默落空**的 bug。
+
+### 1. 指针归一化基准错了（最严重）
+
+`moveTo(x, y, box)` 的 box 是**归一化基准**，不是窗口几何。传窗口自身几何会把点击送到别处，
+输入框永远拿不到焦点，而调用仍报成功。改用 `service.layoutBox()`，与 `hypr_input` 一致：
+
+```
+box = { x: 0, y: 0, w: 1536, h: 864 }   整屏布局盒，不是 { x: 16, y: 43, w: 668, h: 811 }
+```
+
+### 2. 窗口焦点不等于输入框焦点
+
+先点输入框（窗口高度 92% 处）再粘贴；点击后等 300ms，让客户端处理完点击。
+实测：不点击时粘贴完全落空，但 `read` 仍答 true。
+
+### 3. 按键派发的选择器必须解析
+
+`send_shortcut` 收原始 `class:wechat` 会答 ok:true 却不粘贴；经 `service.windowSelector()`
+解析成 `address:0x...` 后再发才落。
+
+### 顺带修掉
+
+- **pid 复用误杀**：过期 pid 文件直接 SIGTERM 会杀掉无辜进程（实测杀掉了一个无关进程）。
+  现在先核对 `/proc/<pid>/cmdline` 是 provider 才替换，并扫描全部旧持有者。
+- **目录被当文件粘贴**：目录会以文字形式粘进输入框。现在 `writeClipboardFiles` 拒绝目录。
+- **粘贴重试会重复**：客户端拿到列表后仍留在剪贴板，重试粘了第二份。改为单次派发。
+- **provider 就绪等待**：SET 之后立刻 Ctrl+V 会落空，写入后等 250ms 并确认可读。
+
+### 实测证据
+
+```
+连续 3 次：粘贴 -> 点 Send -> 聊天记录各出现一条文件卡片
+验证脚本：35/35     全量测试：694 通过 / 0 失败
+```
+
+## 0.26.1
+
+真机实测微信发文件：修掉让「文件变成一段路径文字」的几个 bug。
+
+### 实测：wl-copy 的列表被微信当文字，GTK4 provider 才是文件卡片
+
+```
+wl-copy --type text/uri-list   微信输入框: "file:///tmp/.../dsh%20%E5%8F%91..."  ← 文字
+Gdk.FileList provider          微信输入框: [dsh-微信发文件测试.txt  61B]        ← 文件卡片
+```
+
+wl-copy 会同时宣告 text/plain（同样的字节），微信 Linux 客户端读到的就是这段文字。
+改法：writeClipboardFiles 先走 GTK4（lib/desktop/clipboard-files.py，Gdk.FileList），
+provider 进程 detached 常驻（Wayland 的剪贴板由持有进程提供），pid 文件让下一次写入替换它；
+没有 python3-gi 的机器回退到 wl-copy。
+
+### 实测：/tmp 里的文件被微信按「路径文字」粘贴
+
+同一份文件、同一个 provider：放在 $HOME 下是文件卡片，放在 /tmp 下是路径文字。
+结果新增 outsideHome，并把这句话写进 note：/tmp 路径测的是剪贴板，不是发送。
+
+### 实测：聊天客户端自己的内嵌 WebView 被当成聊天窗口
+
+com.tencent.wechatappex 的窗口标题也是 WeChat，粘贴落进了那个搜索页，聊天输入框仍为空。
+isChatWindow 按 class 拒绝它；findChatWindows 让 class 就是客户端的窗口排在最前，
+并报告 candidates / ambiguous / candidateWindows。
+
+### 修掉
+
+- paste_once:true 仍可用：它走 wl-copy（provider 不会自己清空）。
+- provider 的 stdin/stdout/stderr 管道在握手后销毁，不再每次泄漏 6 个 fd。
+- scripts/send-files-verify.mjs 的真实粘贴改在 home 下的缓存目录建文件（沙箱只读时回退 /tmp，
+  由 outsideHome 断言报告），真机 32/32。
+- test/send-files.test.mjs 加两个回归：内嵌 WebView 不是聊天窗口、class 精确匹配优先。
+
+
 ## 0.26.0
 
 新增 **`hypr_send`**：把"给聊天工具发文件"这条路径固化成一条命令，走的是人手工的做法。

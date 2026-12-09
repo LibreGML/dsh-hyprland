@@ -1,6 +1,6 @@
 {
   "name": "dsh-hyprland",
-  "version": "0.26.0",
+  "version": "0.26.4",
   "description": "Computer-use plugin for Hyprland inside DeepSeek Harness: read screen text and element ids, click by identity, drive Firefox pages over WebDriver BiDi, arrange windows and wait on state. 38 tools, no keybinds.",
   "license": "GPL-3.0-only",
   "type": "module",
@@ -68,6 +68,7 @@
   },
   "scripts": {
     "docs": "node scripts/gen-docs.mjs",
+    "fetch:ecosystem": "bash scripts/fetch-ecosystem.sh",
     "docs:tests": "node scripts/gen-tests.mjs",
     "docs:tests:check": "node scripts/gen-tests.mjs --check",
     "docs:check": "node scripts/gen-docs.mjs --check",
@@ -83,7 +84,7 @@
     "verify:devices:send": "node scripts/send-files-verify.mjs --yes"
   },
   "author": {
-    "name": "\u845b\u58a8\u6797",
+    "name": "葛墨林",
     "url": "https://libregml.github.io"
   },
   "homepage": "https://github.com/LibreGML/dsh-hyprland#readme",

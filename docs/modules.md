@@ -145,7 +145,7 @@
 | `lib/desktop/overview.js` | `overview` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/pixel.js` | `parsePixel` `samplePixels` `sampleImage` `samplePixel` | `../core/errors.js` `./capture.js` `../hypr/instance.js` |
 | `lib/desktop/record.js` | `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` `compositeSupport` `startComposite` | `../core/errors.js` `../tools/helpers.js` `../core/dependency.js` `./act.js` |
-| `lib/desktop/send-files.js` | `findChatWindows` `readPasteVerdict` `sendFiles` | `../core/errors.js` `../core/clipboard.js` `../hypr/text.js` |
+| `lib/desktop/send-files.js` | `isChatWindow` `findChatWindows` `readPasteVerdict` `isLockedLabels` `readOpenChat` `messageFieldPoint` `sendFiles` | `../core/errors.js` `../core/clipboard.js` `../hypr/text.js` |
 | `lib/desktop/session-restore.js` | `parseCmdline` `shouldRelaunch` `captureApps` `isRunning` `restoreApps` `waitForWindows` `requireApps` | `../core/errors.js` |
 | `lib/desktop/shell.js` | `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession` | `../core/errors.js` `../a11y.js` |
 | `lib/desktop/snapshot.js` | `SNAPSHOT_VERSION` `captureState` `matchWindow` `diff` `validateSnapshot` | — |

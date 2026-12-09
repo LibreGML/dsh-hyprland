@@ -1,13 +1,24 @@
-# Test artifacts: a snapshot store the suite wrote while running is not part of
-# the package (22 files, 88 kB measured). `files` is a whitelist that still
-# carries everything under `test/`, and this is what narrows it.
+# What the package leaves out of its tarball, on top of `files` in package.json.
+#
+# `files` is a WHITELIST, so this file only narrows what that list already
+# carries: test/*.mjs brings test/tmp/ with it, and lib/**/*.py brings the
+# bytecode the interpreter writes next to the bridge.
+
+# A snapshot store the suite writes while running (22 files, 88 kB measured).
 test/tmp/
+
+# Bytecode the Python bridge and the clipboard helper produce on first run.
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs and packed tarballs are output, never input.
+*.log
+*.tgz
+
+# Development scratch that sits inside a whitelisted directory.
 .tmp/
 .cache/
 .fuzz/
 .factcheck/
 .scratch/
-*.log
-*.tgz
-__pycache__/
-*.pyc

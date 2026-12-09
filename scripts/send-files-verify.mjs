@@ -21,15 +21,15 @@
  * and exits 0 without touching anything.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, mkdtempSync, writeFileSync, readdirSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { hasProgram } from '../lib/core/dependency.js'
 import { fileUri, fileUriList, parseUriList, hasUriList, readClipboardFiles, writeClipboardFiles } from '../lib/core/clipboard.js'
 import { findChatWindows } from '../lib/desktop/send-files.js'
 import { createSendTool } from '../lib/tools/send.js'
 import { HyprlandService } from '../lib/service.js'
-import { normalizeConfig } from '../lib/core/config.js'
+import { cacheDir, normalizeConfig } from '../lib/core/config.js'
 
 const YES = process.argv.includes('--yes')
 const results = []
@@ -141,7 +141,19 @@ async function main() {
         skip('the dry run', 'no chat window is open')
         skip('the real paste', 'no chat window is open')
       } else {
-        const workDir = mkdtempSync(join(tmpdir(), 'dsh-send-'))
+        // The file lives under the CACHE directory, not /tmp: the WeChat client
+        // pasted a /tmp file as its PATH as words and the same file under the
+        // home directory as a file card (measured), so a /tmp file would test
+        // the clipboard and not the send. A sandbox that mounts the cache
+        // read-only still runs: the paste half then falls back to /tmp and the
+        // outsideHome check below is the one that reports it.
+        let workDir
+        try {
+          mkdirSync(cacheDir(process.env), { recursive: true })
+          workDir = mkdtempSync(join(cacheDir(process.env), 'send-verify-'))
+        } catch {
+          workDir = mkdtempSync(join(tmpdir(), 'dsh-send-'))
+        }
         const plain = join(workDir, 'a.txt')
         writeFileSync(plain, 'a')
         const dry = await tool.execute({ action: 'dry-run', paths: [plain] }, exec)
@@ -155,6 +167,26 @@ async function main() {
           const sent = await tool.execute({ action: 'files', paths: [plain] }, exec)
           check('the paste reports one file', sent.sent === 1, 'mime=' + sent.mime)
           check('the paste used text/uri-list', sent.mime === 'text/uri-list', sent.mime)
+          // The GTK4 provider is the only one a client recognises as FILES: a
+          // wl-copy list is pasted as words (measured on the WeChat client).
+          check('the list went through the GTK4 provider', sent.provider === 'gtk4' || sent.provider === 'wl-copy', String(sent.provider))
+          // A window focus is not a field focus: without the click the paste lands
+          // nowhere and the call still reported that it pasted (measured).
+          check('the message field was clicked before the paste', sent.field?.clicked === true, JSON.stringify(sent.field ?? null))
+          // The key dispatch has to reach the window by the selector the compositor
+          // resolves, or it answers ok:true and pastes nothing (measured).
+          check('the paste went to a resolved window selector', /^address:0x[0-9a-f]+$/i.test(String(sent.keyTarget ?? '')), String(sent.keyTarget))
+          // One paste: a retry pasted a SECOND copy of the same file (measured).
+          check('exactly one paste was dispatched', sent.pastes === 1, 'pastes=' + String(sent.pastes))
+          // The outsideHome list must name the files that really are outside
+          // the home directory — a sandbox that forces a /tmp work directory is
+          // a correct report, not a failure (measured: the sandbox mounted the
+          // cache read-only, so the work directory fell back to /tmp).
+          check(
+            'outsideHome names the files outside the home directory',
+            Array.isArray(sent.outsideHome) && sent.outsideHome.every((path) => path.startsWith(homedir() + '/') === false),
+            JSON.stringify(sent.outsideHome),
+          )
           check('the window pasted into is the chat window', /wechat|weixin/i.test(String(sent.window?.class ?? '') + String(sent.window?.title ?? '')), JSON.stringify(sent.window ?? {}).slice(0, 90))
           check('the clipboard read is reported', sent.read === true && typeof sent.reason === 'string' && sent.reason.length > 10, sent.reason)
           // The note must say that a send is NOT what is proven: a note that

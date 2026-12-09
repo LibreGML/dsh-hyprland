@@ -173,8 +173,8 @@ guess at the first one.
 
 ### 13c. Sending files to a chat client
 
-`hypr_send` does what a person does by hand, in one call: **copy the file in a file manager**
-(which leaves `text/uri-list` on the clipboard), **click the chat window**, **press Ctrl+V**.
+`hypr_send` does what a person does by hand, in one call: **put the file list on the clipboard**
+the way a file manager's copy does, **click the chat window**, **press Ctrl+V**.
 
 | Action | What it does |
 | --- | --- |
@@ -182,17 +182,43 @@ guess at the first one.
 | `windows` | The chat windows that are open, by class or title (WeChat answers class `wechat`, title `Weixin`) |
 | `dry-run` | The three steps and the window, without touching anything |
 
-- **A file list, never a path as text**: the payload is `text/uri-list`, one CRLF terminated
-  `file://` URI per file. A path typed into the message field is sent as **words**.
+- **A GTK4 `Gdk.FileList` provider, not just `text/uri-list`**: `wl-copy` advertises
+  `text/plain` with the same bytes, and the WeChat Linux client pastes that as **words**
+  (measured: its input held `file:///tmp/...` as text); the same list from a file manager's
+  kind of provider made the client show a **file card**. `wl-copy` stays the fallback for a
+  machine without `python3-gi`.
 - **A space and a Chinese name are percent encoded** (`file:///tmp/%E6%B5%8B%E8%AF%95%20...`),
   because an unescaped space makes a client stop at the space.
 - **A missing file is refused BEFORE the clipboard changes**, so nothing is pasted with one
   file silently missing.
-- **The selection stays by default**, as a file manager's copy does; `paste_once:true` serves one
-  paste and exits, so an empty clipboard afterwards is the confirmation that the paste happened.
+- **`paste_once:true` uses `wl-copy`**: the provider keeps the list until it is replaced,
+  so a one-shot request is served by the fallback instead of a list that never empties.
 - **The send itself is never claimed**: no chat client reports it to this layer, so what is
   proven is the clipboard (measured: `wl-paste --type text/uri-list` holds the list byte for
   byte, and the paste leaves it unchanged).
+- **A file outside the home directory is named in `outsideHome`**: the WeChat client is NOT
+  guaranteed to show a `/tmp` file as a file card — the same file through the same provider
+  was pasted as its PATH as words once and as a file card another time (both measured), so a
+  `/tmp` path tests the clipboard and not the send. Keep files under `$HOME` for a
+  reliable send.
+- **A chat client's own embedded WebView is not the chat window**: `com.tencent.wechatappex`
+  answers title `WeChat`, and a paste went into that search page while the chat input stayed
+  empty (measured); the class decides, and a window whose class is the client ranks first.
+- **A window focus is not a field focus**: the field is clicked (92% of the window height) and
+  the click is allowed to settle before the paste; without it the paste landed nowhere while the
+  call still reported success (measured). The pointer is normalised against `layoutBox()`, not the
+  window's own geometry — the window geometry put the click somewhere else.
+- **The key dispatch needs a RESOLVED selector**: a raw `class:wechat` answered ok:true and pasted
+  nothing, while the same key after `windowSelector()` pasted the file card (measured).
+- **One paste only**: the client keeps the list on the clipboard, so a retry pasted a second copy
+  (measured).
+- **The recipient cannot be chosen**: the window title is always `Weixin`, never the chat name, so
+  this layer CANNOT pick a conversation — the file goes to whatever chat is on screen (measured: a
+  file went into a group chat that happened to be open, and into a private chat another time).
+  `openChat` reports the labels the client publishes, and `note` says so.
+- **A locked client is refused (best-effort)**: labels carrying `is locked` answer `NOT_SUPPORTED`.
+  An accessibility tree that has not refreshed reports the PREVIOUS state, so this is not a
+  guarantee, and an unreadable tree makes no judgement at all.
 
 ### 14. HTTP to a target that is not a page
 
@@ -251,6 +277,7 @@ Restart `dsh web`. The 38 tools and the `hyprland-control` skill appear in every
 | `grim` | Captures |
 | `wl-copy` / `wl-paste` | Clipboard and non-ASCII typing |
 | `python3` + `gi.repository.Atspi` | The accessibility bridge |
+| `python3` + `gi.repository.Gtk 4.0` | The GTK4 clipboard provider `hypr_send` uses; without it the list falls back to `wl-copy`, which a client pastes as words |
 | `ffmpeg` | `hypr_camera` and `hypr_audio` (photo, video, burst, recording) |
 | `v4l2-ctl` | `hypr_camera` formats and writable controls (only the device names and three sizes are answered without it) |
 | `wpctl` | `hypr_audio sources` (a wav / mp3 / opus take needs only ffmpeg) |
@@ -367,7 +394,7 @@ windows and a real Firefox.
 
 | Suite | Covers |
 | --- | --- |
-| `node --test test/` | **685** unit tests (683 passed): config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings, the camera / microphone / input-device guards |
+| `node --test test/` | **697** unit tests (695 passed): config defaults, state cache, change feed, element registry, action log, BiDi transport, mozLz4, DOM selectors, key tables, Wayland encodings, the camera / microphone / input-device guards |
 | `scripts/smoke.mjs` | **14** read-only connectivity checks |
 | `scripts/acceptance.mjs` | **49** scenarios on real GTK / Qt windows, including safety refusals |
 | `scripts/live-verify.mjs` | **41** strict scenarios, each re-read from the compositor |
@@ -378,7 +405,7 @@ windows and a real Firefox.
 | `npm run verify:devices` | **148** checks over the camera, microphone, input devices, USB style battery health, clipboard images, recording and session restore |
 | `npm run verify:devices:guards` | **53** checks over the argument and device guards (a null entry, an impossible size, `"null"`, a negative capacity, a cancelled call) |
 | `npm run verify:devices:stress` | **111** checks: every device action through the tool layer, with concurrency, repeated calls and descriptor accounting |
-| `hypr_send` | `files` `windows` `dry-run` (3) | Send files to a chat client the way a person does it by hand:put the file list on the clipboard (`text/uri-list`, what a file manager copy leaves),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message.\n |
+| `hypr_send` | `files` `windows` `dry-run` (3) | Send files to a chat client the way a person does it by hand:put the file list on the clipboard through a GTK4 `Gdk.FileList` provider (what a file manager copy leaves; `wl-copy` is the fallback, and a client pastes that as words),focus the chat window, and press Ctrl+V into it.`action:"files"` does the whole path and reports which steps ran.`action:"windows"` lists the chat windows that are open, by class or title.`action:"dry-run"` names the steps and the window without touching anything.A file whose path is not here is refused BEFORE the clipboard changes.`paste_once:true` serves one paste and exits, so an empty clipboard after thepaste is the confirmation; the default keeps the selection, as a file manager does.Nothing here is typed into the field: a path typed as text is sent as a message. |
 
 `scripts/*-verify.mjs` that change the desktop need `--yes`; without it they refuse instead of touching it.
 

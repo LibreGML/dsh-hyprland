@@ -139,7 +139,7 @@ core → hypr / wayland / a11y / browser / safety → desktop → tools → inde
 
 | 入口 | 覆盖 | 需要 |
 | --- | --- | --- |
-| `node --test test/` | 685 个单元测试（683 通过） | 无 |
+| `node --test test/` | 697 个单元测试（695 通过） | 不需要会话：无 Hyprland 时 2 项跳过并说明原因 |
 | `node scripts/smoke.mjs` | 只读连通性 | Hyprland |
 | `node scripts/acceptance.mjs` | 49 个真实窗口场景 | Hyprland + GTK/Qt |
 | `node scripts/live-verify.mjs` | 41 个严格场景 | Hyprland + Firefox |

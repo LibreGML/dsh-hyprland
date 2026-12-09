@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import { STACK, stackOf } from '../lib/core/app-stack.js'
 
 /**
@@ -68,8 +69,13 @@ const CASES = [
   { name: 'thunar', command: 'thunar', env: { GTK_MODULES: 'gail:atk-bridge', GNOME_ACCESSIBILITY: '1' }, stack: STACK.GTK3, minNodes: 5 },
 ]
 
+// The bridge is imported by a CHILD python process, so the path has to be the
+// one this checkout really has: a hard-coded checkout path made every scenario
+// fail on any other machine (it named /home/tzgml/... wherever it ran).
+const A11Y = fileURLToPath(new URL('../lib/a11y', import.meta.url))
+
 const SERVICE = String.raw`import sys, json
-sys.path.insert(0, '/home/tzgml/Mycode/dsh-hyprland/lib/a11y')
+sys.path.insert(0, ` + JSON.stringify(A11Y) + String.raw`)
 import bridge
 print(json.dumps(bridge.op_apps({})))
 `
@@ -81,7 +87,7 @@ function python() {
 
 function tree(app) {
   const code = String.raw`import sys, json
-sys.path.insert(0, '/home/tzgml/Mycode/dsh-hyprland/lib/a11y')
+sys.path.insert(0, ` + JSON.stringify(A11Y) + String.raw`)
 import bridge
 print(json.dumps(bridge.op_tree({'app': '` + app + String.raw`', 'depth': 10, 'maxNodes': 600})))
 `

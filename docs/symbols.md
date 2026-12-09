@@ -1,6 +1,6 @@
 # 符号索引
 
-> 每个导出符号一行：`符号` → `文件`。共 **703** 个导出，来自 **121** 个模块。
+> 每个导出符号一行：`符号` → `文件`。共 **707** 个导出，来自 **121** 个模块。
 > 反向查询（文件 → 导出）见 [modules.md](./modules.md)，机器可读见 [index.json](./index.json)。
 
 ## 按符号名
@@ -315,11 +315,13 @@
 | `installViewer` | `lib/viewer.js` |
 | `integerInRange` | `lib/tools/helpers.js` |
 | `INTERACTIVE_ROLES` | `lib/browser/dom.js` |
+| `isChatWindow` | `lib/desktop/send-files.js` |
 | `isDestructive` | `lib/browser/rdp-writer.js` |
 | `isDestructive` | `lib/desktop/keys.js` |
 | `isDestructive` | `lib/tools/keys.js` |
 | `isDestructiveScript` | `lib/desktop/keys.js` |
 | `isEnabled` | `lib/a11y/session.js` |
+| `isLockedLabels` | `lib/desktop/send-files.js` |
 | `isOnScreen` | `lib/a11y.js` |
 | `isRunning` | `lib/desktop/session-restore.js` |
 | `isSnapshotId` | `lib/core/snapshot-store.js` |
@@ -392,6 +394,7 @@
 | `media` | `lib/desktop/act.js` |
 | `mediaStatus` | `lib/desktop/act.js` |
 | `memoryRow` | `lib/browser/rdp-system.js` |
+| `messageFieldPoint` | `lib/desktop/send-files.js` |
 | `METHODS` | `lib/mcp/server.js` |
 | `microToIso` | `lib/browser/firefox.js` |
 | `mimeFor` | `lib/media/audio.js` |
@@ -518,6 +521,7 @@
 | `readLoad` | `lib/system/procfs.js` |
 | `readMemory` | `lib/system/procfs.js` |
 | `readMonitors` | `lib/hypr/state.js` |
+| `readOpenChat` | `lib/desktop/send-files.js` |
 | `readOption` | `lib/hypr/state.js` |
 | `readPages` | `lib/browser/history.js` |
 | `readPasteVerdict` | `lib/desktop/send-files.js` |
@@ -760,7 +764,7 @@
 - `lib/desktop/overview.js` → `overview`
 - `lib/desktop/pixel.js` → `parsePixel` `samplePixels` `sampleImage` `samplePixel`
 - `lib/desktop/record.js` → `defaultRecordingDir` `recordingPath` `recordingArgs` `startRecording` `stopRecording` `recordingStatus` `probeRecording` `fileSize` `closeRecording` `compositeSupport` `startComposite`
-- `lib/desktop/send-files.js` → `findChatWindows` `readPasteVerdict` `sendFiles`
+- `lib/desktop/send-files.js` → `isChatWindow` `findChatWindows` `readPasteVerdict` `isLockedLabels` `readOpenChat` `messageFieldPoint` `sendFiles`
 - `lib/desktop/session-restore.js` → `parseCmdline` `shouldRelaunch` `captureApps` `isRunning` `restoreApps` `waitForWindows` `requireApps`
 - `lib/desktop/shell.js` → `BAR_SIGNAL_TOGGLE` `BAR_SIGNAL_RELOAD` `barLayers` `readBars` `signalBars` `barsVisible` `withBarsHidden` `BAR_TOGGLE_HINT` `lockStatus` `clearCrashedLock` `lockSession`
 - `lib/desktop/snapshot.js` → `SNAPSHOT_VERSION` `captureState` `matchWindow` `diff` `validateSnapshot`
